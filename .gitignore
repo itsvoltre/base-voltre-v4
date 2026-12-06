@@ -1,0 +1,50 @@
+# ------------------------------------------------------------
+#  Base Voltre V4 - .gitignore
+# ------------------------------------------------------------
+
+# Secrets / configuration locale
+server.cfg
+.env
+.env.*
+**/config.local.*
+**/*.secret
+
+# Dependances
+node_modules/
+**/node_modules/
+.pnp.*
+.yarn/
+
+# Builds / sorties generees (a regenerer avec `npm run build`)
+dist/
+build/
+**/dist/
+out/
+
+# Binaires compiles (.NET / C#)
+bin/
+obj/
+*.net.dll
+
+# Caches d'images generees (regenerables via voltre-image-maker)
+# NB: les crochets de [voltre] sont echappes (classe de caracteres en gitignore)
+**/voltre-cache/images/
+**/voltre-cache/home/
+**/voltre-cache/temp/
+**/voltre-ui/web/images/
+**/voltre-image-maker/images/
+**/voltre-image-maker/temp/
+
+# Logs / divers
+*.log
+*.stackdump
+*.rar
+npm-debug.log*
+yarn-error.log
+
+# OS / editeurs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.replxx_history

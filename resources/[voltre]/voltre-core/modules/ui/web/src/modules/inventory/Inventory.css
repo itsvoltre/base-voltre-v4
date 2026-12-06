@@ -1,0 +1,3345 @@
+/* ============================================================================
+   NEW INVENTORY v2 — CSS Grid Layout, No Transform Hacks
+   Sections: Global / Grid / Left / Center / Right / Hub / Context / Modals
+   ============================================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+
+/* ============================================================================
+   GLOBAL — Overlay, transitions, user-select, scrollbars
+   ============================================================================ */
+.ni-overlay {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 9999;
+  font-family: 'Outfit', sans-serif;
+  color: white;
+  pointer-events: none;
+
+  /* Fond des éléments du panneau gauche : noir à 65% (80% pour les états actifs).
+     Les contours sont plus marqués que --bg-secondary : sans fond de panneau,
+     ils se détachent directement sur le décor du jeu. */
+  --ni-surface: rgba(0, 0, 0, 0.65);
+  --ni-surface-strong: rgba(0, 0, 0, 0.8);
+  --ni-edge: rgba(255, 255, 255, 0.10);
+  --ni-edge-soft: rgba(255, 255, 255, 0.055);
+
+  /* Le panneau gauche sort de l'écran pendant son animation — on évite
+     qu'il génère une barre de défilement. */
+  overflow: hidden;
+
+  /* CSS Grid — 3 colonnes, celle du milieu dimensionnée par son contenu et les
+     deux latérales à parts égales : le panneau central (et donc le ped, placé
+     en dur à screenX 0.50 par le Lua) tombe au centre de l'écran quelle que
+     soit la largeur des panneaux latéraux. */
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 20px;
+  padding: 30px;
+}
+.ni-overlay.ni-visible { pointer-events: all; }
+.ni-overlay, .ni-overlay * { user-select: none; -webkit-user-select: none; }
+.ni-overlay input, .ni-overlay select { user-select: text; -webkit-user-select: text; }
+
+/* ---- Scrollbar ---- */
+.ni-overlay ::-webkit-scrollbar { width: 3px; }
+.ni-overlay ::-webkit-scrollbar-track { background: transparent; }
+.ni-overlay ::-webkit-scrollbar-thumb { background: var(--ni-accent, rgba(255, 255, 255, 0.1)); border-radius: 2px; }
+.ni-overlay ::-webkit-scrollbar-thumb:hover { background: var(--ni-accent, var(--text-tertiary)); }
+
+/* ============================================================================
+   ANIMATION — ouverture / fermeture
+   - Uniquement transform + opacity : tout reste sur le compositeur, aucune
+     remise en page pendant l'animation.
+   - Les classes d'animation ne vivent que le temps de l'entrée (.ni-showing)
+     ou de la sortie (.ni-hiding) : une fois ouvert, l'overlay n'a plus que
+     .ni-visible, donc plus de will-change ni de calques gardés en mémoire.
+   - Panneaux gauche / droit : même entrée que le centre (fondu, légère
+     montée et mise à l'échelle), les trois apparaissent ensemble.
+   - Le contenu du centre (cases, boutons) se révèle en cascade derrière.
+   ============================================================================ */
+.ni-overlay {
+  --ni-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ni-ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+}
+
+.ni-overlay.ni-showing .ni-left,
+.ni-overlay.ni-showing .ni-right,
+.ni-overlay.ni-showing .ni-hub,
+.ni-overlay.ni-showing .ni-center,
+.ni-overlay.ni-hiding .ni-left,
+.ni-overlay.ni-hiding .ni-right,
+.ni-overlay.ni-hiding .ni-hub,
+.ni-overlay.ni-hiding .ni-center { will-change: transform, opacity; }
+
+/* --- Ouverture --- */
+.ni-overlay.ni-showing .ni-left  { animation: niCenterIn 0.5s var(--ni-ease-out) both; }
+/* Coffre : il peut s'ouvrir bien après l'inventaire, l'entrée est donc liée
+   à son apparition et non à .ni-showing. */
+.ni-overlay:not(.ni-hiding) .ni-right { animation: niCenterIn 0.5s var(--ni-ease-out) both; }
+.ni-overlay.ni-showing .ni-hub   { animation: niRiseIn 0.45s var(--ni-ease-out) 0.08s both; }
+.ni-overlay.ni-showing .ni-center { animation: niCenterIn 0.5s var(--ni-ease-out) 0.06s both; }
+
+/* Cascade du centre : cases d'équipement puis boutons d'action */
+.ni-overlay.ni-showing .ni-equip-slot,
+.ni-overlay.ni-showing .ni-action-btn {
+  animation: niPopIn 0.38s var(--ni-ease-out) both;
+  animation-delay: calc(0.14s + var(--ni-i, 0) * 0.035s);
+}
+.ni-overlay.ni-showing .ni-equip-col > :nth-child(1) { --ni-i: 0; }
+.ni-overlay.ni-showing .ni-equip-col > :nth-child(2) { --ni-i: 1; }
+.ni-overlay.ni-showing .ni-equip-col > :nth-child(3) { --ni-i: 2; }
+.ni-overlay.ni-showing .ni-equip-col > :nth-child(4) { --ni-i: 3; }
+.ni-overlay.ni-showing .ni-equip-col > :nth-child(5) { --ni-i: 4; }
+.ni-overlay.ni-showing .ni-equip-col > :nth-child(6) { --ni-i: 5; }
+/* La case tenue est centrée par translateX(-50%) : variante qui le conserve */
+.ni-overlay.ni-showing .ni-equipment > .ni-outfit-slot { --ni-i: 2; animation-name: niPopInCentered; }
+.ni-overlay.ni-showing .ni-action-btn:nth-child(1) { --ni-i: 5; }
+.ni-overlay.ni-showing .ni-action-btn:nth-child(2) { --ni-i: 6; }
+.ni-overlay.ni-showing .ni-action-btn:nth-child(3) { --ni-i: 7; }
+.ni-overlay.ni-showing .ni-action-btn:nth-child(4) { --ni-i: 8; }
+
+/* Don rapide : fondu seul, sans déplacement — une case mesurée pendant une
+   translation renverrait un rectangle faux et le ped se poserait à côté.
+   Liée elle aussi à l'apparition : un joueur qui arrive plus tard se fond. */
+.ni-overlay:not(.ni-hiding) .ni-give-cell {
+  animation: niFadeIn 0.35s ease both;
+  animation-delay: calc(0.1s + var(--ni-i, 0) * 0.05s);
+}
+.ni-overlay.ni-showing .ni-give-cell:nth-child(2) { --ni-i: 1; }
+.ni-overlay.ni-showing .ni-give-cell:nth-child(3) { --ni-i: 2; }
+.ni-overlay.ni-showing .ni-give-cell:nth-child(n+4) { --ni-i: 3; }
+
+/* --- Fermeture : plus courte que l'ouverture, sans cascade --- */
+.ni-overlay.ni-hiding .ni-left   { animation: niCenterOut 0.24s var(--ni-ease-in) forwards; }
+.ni-overlay.ni-hiding .ni-right  { animation: niCenterOut 0.24s var(--ni-ease-in) forwards; }
+.ni-overlay.ni-hiding .ni-hub    { animation: niRiseOut 0.26s var(--ni-ease-in) forwards; }
+.ni-overlay.ni-hiding .ni-center { animation: niCenterOut 0.24s var(--ni-ease-in) forwards; }
+.ni-overlay.ni-hiding .ni-give-grid { animation: niFadeOut 0.22s ease forwards; }
+
+@keyframes niCenterIn {
+  from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.97); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes niCenterOut {
+  from { opacity: 1; transform: none; }
+  to   { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.98); }
+}
+@keyframes niRiseIn {
+  from { opacity: 0; transform: translate3d(0, 24px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes niRiseOut {
+  from { opacity: 1; transform: none; }
+  to   { opacity: 0; transform: translate3d(0, 16px, 0); }
+}
+@keyframes niPopIn {
+  from { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.92); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes niPopInCentered {
+  from { opacity: 0; transform: translate3d(-50%, 8px, 0) scale(0.92); }
+  to   { opacity: 1; transform: translateX(-50%); }
+}
+@keyframes niFadeIn  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes niFadeOut { from { opacity: 1; } to { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ni-overlay.ni-showing *, .ni-overlay.ni-hiding * { animation-duration: 0.01s !important; animation-delay: 0s !important; }
+}
+
+/* ============================================================================
+   SHARED PANEL BASE
+   ============================================================================ */
+.ni-panel {
+  width: 650px;
+  background: var(--bg-primary);
+  border: 1px solid var(--bg-tertiary);
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  height: 85vh;
+  max-height: 85vh;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.03),
+    0 12px 48px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 var(--bg-secondary);
+}
+
+/* ---- Panel header ---- */
+.ni-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--bg-secondary);
+  flex-shrink: 0;
+}
+.ni-panel-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ni-panel-title-icon {
+  width: 30px; height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--ni-accent-20, rgba(100,100,100,0.20)), transparent);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.ni-panel-title-icon svg { color: var(--ni-accent, #646464); }
+.ni-panel-title-icon.ni-panel-title-logo {
+  background: transparent;
+  width: 34px; height: 28px;
+}
+.ni-panel-title-icon.ni-panel-title-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
+}
+.ni-panel-title h2 {
+  font-size: 15px; font-weight: 600;
+  color: white; letter-spacing: 0.3px; margin: 0;
+}
+.ni-weight-info {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 12px; color: var(--text-secondary); font-weight: 400;
+  background: rgba(255,255,255,0.03); padding: 5px 10px;
+  border-radius: 8px; border: 1px solid var(--bg-secondary);
+}
+.ni-weight-info svg {
+  color: var(--ni-accent, #646464);
+}
+
+/* ---- Jauge de charge : arc ouvert en bas, se remplit de gauche a droite ----
+   L'icone de poids au centre remplace le pourcentage : le remplissage seul
+   dit la charge. Le detail en kg reste dans l'infobulle native. */
+.ni-weight-gauge {
+  position: relative;
+  width: 40px; height: 40px;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.ni-weight-gauge-ring {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  /* 135° : depart en bas a gauche, arrivee en bas a droite apres 270° */
+  transform: rotate(135deg);
+  overflow: visible;
+}
+.ni-weight-gauge-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.09);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.ni-weight-gauge-fill {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.35s cubic-bezier(0.16, 1, 0.3, 1), stroke 0.25s ease;
+}
+.ni-weight-gauge-icon {
+  position: relative;
+  color: #fff;
+}
+
+/* ---- Search & Filters ---- */
+.ni-search-row {
+  display: flex; align-items: center; gap: 6px;
+  margin-bottom: 12px; flex-shrink: 0;
+}
+.ni-search-input {
+  flex: 1; display: flex; align-items: center; gap: 8px;
+  background: rgba(0,0,0,0.3); border: 1px solid var(--bg-tertiary);
+  border-radius: 8px; padding: 9px 12px; transition: all 0.2s ease;
+}
+.ni-search-input:focus-within {
+  border-color: var(--ni-accent, #646464);
+  background: var(--ni-accent-5, rgba(100,100,100,0.05));
+  box-shadow: 0 0 0 3px var(--ni-accent-12, rgba(100,100,100,0.12));
+}
+/* Icône blanche, texte au ton des boutons de catégorie non sélectionnés */
+.ni-search-input svg { color: #fff; flex-shrink: 0; }
+.ni-search-input input {
+  background: none; border: none; outline: none;
+  color: var(--text-secondary); font-size: 13px; width: 100%; font-family: inherit;
+}
+.ni-search-input input::placeholder { color: var(--text-secondary); }
+.ni-filters { display: flex; gap: 3px; }
+.ni-filter-btn {
+  background: rgba(255,255,255,0.03); border: 1px solid var(--bg-secondary);
+  border-radius: 8px; color: var(--text-secondary); cursor: pointer;
+  padding: 8px 10px; display: flex; align-items: center; justify-content: center;
+  transition: transform 0.2s cubic-bezier(0.16,1,0.3,1), border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, color 0.15s ease;
+  will-change: transform;
+}
+.ni-filter-btn:hover {
+  background: var(--bg-secondary);
+  color: rgba(255, 255, 255, 0.8);
+}
+.ni-filter-btn:hover svg {
+  color: rgba(255, 255, 255, 0.8);
+}
+/* Icônes vectorielles : elles suivent la couleur du bouton (grises au repos,
+   plus claires au survol, blanches une fois actif). */
+.ni-filter-icon {
+  flex-shrink: 0;
+  pointer-events: none;
+  transition: color 0.15s ease;
+}
+.ni-filter-btn {
+  position: relative;
+  overflow: hidden;
+}
+.ni-filter-btn.active {
+  background: var(--bg-tertiary);
+  border-color: var(--bg-tertiary);
+  color: #fff;
+  font-weight: 600;
+}
+.ni-filter-btn.active svg { color: #fff; }
+/* Marqueur d'onglet actif : petit trait accent colle au bord gauche du bouton.
+   Il s'ouvre depuis le centre a la selection — ancre a mi-hauteur, c'est sa
+   hauteur qui croit, donc il s'etire vers le haut et le bas a la fois. */
+.ni-filter-btn.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 16px;
+  border-radius: 0 4px 4px 0;
+  background: var(--ni-accent, #646464);
+  animation: niFilterMark 0.34s cubic-bezier(0.16,1,0.3,1);
+}
+@keyframes niFilterMark {
+  from { height: 0; opacity: 0; }
+  to   { height: 16px; opacity: 1; }
+}
+.ni-filter-btn:active {
+  transform: scale(0.96);
+  transition-duration: 0.08s;
+}
+
+/* ============================================================================
+   PANNEAUX PLATS (.ni-flat) — inventaire joueur et coffres
+   Pas de fond de panneau, chaque élément porte le sien : noir à 65%
+   d'opacité, jamais transparent (y compris au survol).
+   .ni-left / .ni-right ne portent que la largeur, le côté et l'animation.
+   ============================================================================ */
+/* 5 colonnes de slots carrés. Largeur du panneau et taille de case :
+   (600 − 4 de gouttière de défilement − 4×5 d'écart) / 5 ≈ 115px par case. */
+.ni-panel.ni-left,
+.ni-panel.ni-right {
+  width: 600px;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  padding: 0;
+  overflow: visible;
+}
+.ni-panel.ni-left  { justify-self: end; }
+.ni-panel.ni-right { justify-self: start; }
+
+/* ---- Header : carte compacte, plus de trait de séparation flottant ---- */
+.ni-flat .ni-panel-header {
+  background: var(--ni-surface);
+  border: 1px solid var(--ni-edge);
+  border-radius: 10px;
+  padding: 7px 12px;
+  margin-bottom: 6px;
+}
+.ni-flat .ni-panel-title { gap: 10px; }
+.ni-flat .ni-panel-title-icon { width: 30px; height: 30px; border-radius: 7px; }
+.ni-flat .ni-panel-title-icon.ni-panel-title-logo { width: 35px; height: 29px; }
+.ni-flat .ni-panel-title h2 { font-size: 16px; }
+
+/* ---- Recherche & filtres ---- */
+.ni-flat .ni-search-row { margin-bottom: 7px; gap: 5px; }
+.ni-flat .ni-search-input {
+  background: var(--ni-surface);
+  border-color: var(--ni-edge);
+  padding: 9px 13px; border-radius: 10px;
+}
+.ni-flat .ni-search-input input { font-size: 14px; }
+.ni-flat .ni-search-input:focus-within {
+  background: var(--ni-surface);
+  border-color: var(--ni-accent, #646464);
+  box-shadow: 0 0 0 3px var(--ni-accent-12, rgba(100,100,100,0.12));
+}
+/* Glyphe plus grand a encombrement egal : la marge interieure se resserre
+   d'autant, le bouton garde donc la hauteur du champ de recherche a cote. */
+.ni-flat .ni-filter-btn {
+  background: var(--ni-surface);
+  border-color: var(--ni-edge);
+  padding: 7px 10px; border-radius: 10px;
+}
+.ni-flat .ni-filter-icon { width: 18px; height: 24px; }
+.ni-flat .ni-filter-btn:hover,
+.ni-flat .ni-filter-btn.active { background: var(--ni-surface-strong); }
+
+/* ---- Slots : fond identique qu'ils soient pleins ou vides ---- */
+.ni-flat .ni-grid { gap: 5px; padding-right: 4px; }
+.ni-flat .ni-item-slot {
+  background: var(--ni-surface);
+  border: 1px solid var(--ni-edge);
+  border-radius: 10px;
+}
+.ni-flat .ni-item-slot:hover { background: var(--ni-surface-strong); }
+/* Case vide : même dessin, juste un contour plus discret — pas de pointillés */
+.ni-flat .ni-item-slot.ni-slot-empty {
+  background: var(--ni-surface);
+  border: 1px solid var(--ni-edge-soft);
+}
+/* ...mais le survol reste celui d'une case pleine (cf. .ni-slot-empty:hover) */
+.ni-flat .ni-item-slot.ni-slot-empty:hover {
+  background: var(--ni-surface-strong);
+  border: 1px solid var(--ni-accent, #646464);
+}
+/* Un item en cours de déplacement reste opaque : c'est le contour qui change */
+.ni-flat .ni-item-slot.ni-dragging { opacity: 1; background: var(--ni-surface); }
+
+.ni-flat .ni-item-content { padding: 5px; border-radius: 10px; }
+.ni-flat .ni-item-content img { width: 58%; height: 58%; margin-bottom: 11%; }
+
+/* Quantité : pastille accent en haut à droite */
+.ni-flat .ni-item-count {
+  top: 5px; right: 5px;
+  padding: 2px 5px; min-width: 18px;
+  font-size: 11px; border-radius: 6px;
+  background: var(--ni-accent, #646464); color: #fff;
+}
+/* Poids : texte nu en haut à gauche, sans pastille */
+.ni-flat .ni-item-weight {
+  top: 6px; left: 6px;
+  padding: 0; background: none;
+  font-size: 10px; color: rgba(255,255,255,0.45);
+}
+.ni-flat .ni-item-label {
+  font-size: 10.5px; padding: 10px 4px 4px;
+  border-radius: 0 0 10px 10px; font-weight: 400;
+}
+.ni-flat .ni-item-durability { bottom: 19px; left: 7px; right: 7px; }
+.ni-flat .ni-bag-badge { transform: none; }
+
+/* ---- Barre d'utilisation : trois cases larges sous la grille ----
+   Ce sont des slots d'inventaire ordinaires — l'item y vit vraiment, il n'est
+   pas duplique : il quitte la grille des qu'on le pose ici. Le fond de case
+   annonce leur role, a la place des numeros de touche. */
+/* Fond de case, sur les cases vides uniquement : des qu'un item s'y pose, il
+   n'est plus rendu du tout (voir ItemGrid) plutot que masque ici. */
+.ni-hotbar-grid img.ni-hotbar-mark,
+.ni-flat .ni-hotbar-grid img.ni-hotbar-mark {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 62%; height: 70%;
+  object-fit: contain;
+  opacity: 0.09;
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity 0.15s ease;
+}
+.ni-hotbar-grid .ni-item-slot.ni-slot-empty:hover img.ni-hotbar-mark,
+.ni-flat .ni-hotbar-grid .ni-item-slot.ni-slot-empty:hover img.ni-hotbar-mark {
+  opacity: 0.16;
+}
+
+/* La barre ne defile pas et ne prend pas la hauteur restante : elle se pose
+   sous la grille, hauteur fixe. */
+.ni-item-grid-wrapper.ni-hotbar-grid {
+  flex: 0 0 auto;
+  overflow: visible;
+  margin-top: 8px;
+}
+.ni-hotbar-grid .ni-grid {
+  flex: none;
+  overflow: visible;
+  padding-top: 0;
+}
+/* Cases nettement plus larges que hautes — trois sur la largeur du panneau */
+.ni-hotbar-grid .ni-item-slot { padding-bottom: 54%; }
+.ni-flat .ni-hotbar-grid .ni-item-slot { border-radius: 12px; }
+/* L'image ne peut plus se caler sur la largeur : la case est basse. Elle passe
+   au-dessus du fond de case, qui n'est qu'un filigrane. */
+.ni-flat .ni-hotbar-grid .ni-item-content img,
+.ni-hotbar-grid .ni-item-content img {
+  width: auto; height: 58%; margin-bottom: 12px;
+}
+
+/* ============================================================================
+   ITEM GRID — shared between left & right panels
+   ============================================================================ */
+.ni-item-grid-wrapper {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.ni-grid {
+  flex: 1; overflow-y: auto; overflow-x: hidden;
+  display: grid; grid-template-columns: repeat(var(--ni-grid-columns, 5), 1fr);
+  gap: 6px; align-content: start; padding-right: 4px; padding-top: 4px;
+}
+.ni-grid::-webkit-scrollbar { width: 4px; }
+.ni-grid::-webkit-scrollbar-track { background: rgba(255,255,255,0.02); border-radius: 2px; }
+.ni-grid::-webkit-scrollbar-thumb {
+  background: var(--ni-accent-30, rgba(100,100,100,0.30));
+  border-radius: 2px;
+}
+.ni-grid::-webkit-scrollbar-thumb:hover {
+  background: var(--ni-accent, #646464);
+}
+.ni-empty {
+  grid-column: 1 / -1; text-align: center;
+  color: rgba(255,255,255,0.15); font-size: 13px; padding: 60px 0;
+}
+
+/* ---- Item Slot ---- */
+.ni-item-slot {
+  background: rgba(255,255,255,0.025); border-radius: 10px;
+  width: 100%; height: 0; padding-bottom: 100%;
+  border: 1px solid var(--bg-secondary);
+  position: relative; transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  cursor: grab; will-change: transform;
+}
+.ni-item-slot:active { cursor: grabbing; }
+.ni-item-slot:hover {
+  border-color: var(--ni-accent, #646464);
+  background: var(--ni-accent-6, rgba(100,100,100,0.06));
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px var(--ni-accent-15, rgba(100,100,100,0.15));
+}
+.ni-item-slot.ni-dragging {
+  opacity: 0.3; transform: scale(0.92);
+  pointer-events: none; border-style: dashed;
+}
+
+/* ---- Empty slot placeholder (grille à slots fixes) ---- */
+/* pointer-events reste actif : une case vide est une cible de dépôt valide */
+.ni-item-slot.ni-slot-empty {
+  background: rgba(255,255,255,0.012);
+  border: 1px dashed rgba(255,255,255,0.06);
+  cursor: default;
+}
+/* Une case vide reagit au survol comme une case pleine — meme relevement,
+   meme contour accent, meme ombre. */
+.ni-item-slot.ni-slot-empty:hover {
+  border-color: var(--ni-accent, #646464);
+  background: var(--ni-accent-6, rgba(100,100,100,0.06));
+}
+
+/* ---- Slot visé pendant un glisser-déposer ---- */
+.ni-item-slot.ni-slot-drop-active,
+.ni-item-slot.ni-slot-empty.ni-slot-drop-active {
+  border: 1px solid var(--ni-accent, #646464);
+  border-style: solid;
+  box-shadow: inset 0 0 0 1px var(--ni-accent-25, rgba(100,100,100,0.25)),
+              0 0 14px var(--ni-accent-25, rgba(100,100,100,0.25));
+  transform: none;
+}
+.ni-item-content {
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; padding: 6px; overflow: hidden; border-radius: 10px;
+}
+.ni-item-content img {
+  width: 65%; height: 65%; object-fit: contain; pointer-events: none;
+  filter: drop-shadow(0 2px 6px rgba(0,0,0,0.4));
+  margin-bottom: 8%; transition: filter 0.15s ease, transform 0.15s ease;
+}
+.ni-item-slot:hover .ni-item-content img {
+  filter: drop-shadow(0 2px 10px var(--ni-accent-25, rgba(100,100,100,0.25)));
+  transform: scale(1.05);
+}
+.ni-item-count {
+  position: absolute; top: 4px; right: 4px;
+  padding: 2px 6px; background: rgba(0,0,0,0.6);
+  border-radius: 6px; font-size: 11px; font-weight: 600;
+  min-width: 18px; text-align: center; color: rgba(255,255,255,0.85);
+}
+.ni-item-label {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  text-align: center; font-size: 10px;
+  background: linear-gradient(to top, rgba(0,0,0,0.7), rgba(0,0,0,0.3), transparent);
+  padding: 10px 5px 4px; border-radius: 0 0 10px 10px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  pointer-events: none; font-weight: 500; color: rgba(255,255,255,0.65);
+}
+.ni-item-weight {
+  position: absolute; top: 4px; left: 4px;
+  padding: 1px 5px; background: rgba(0,0,0,0.5);
+  border-radius: 5px; font-size: 9px; font-weight: 500;
+  color: var(--text-secondary); pointer-events: none;
+  letter-spacing: 0.2px;
+}
+.ni-item-durability {
+  position: absolute; bottom: 20px; left: 6px; right: 6px;
+  height: 2px; background: var(--bg-tertiary); border-radius: 2px;
+}
+.ni-item-durability-fill { height: 100%; border-radius: 2px; transition: width 0.3s ease; }
+
+/* ============================================================================
+   RIGHT PANEL — Secondary inventory (chests, vehicles)
+   ============================================================================ */
+.ni-panel.ni-right .ni-panel-header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* Le coffre n'a pas de barre d'accès rapide : rien à décaler pour le poids */
+.ni-panel.ni-right .ni-panel-title-icon svg { color: var(--ni-accent, #646464); }
+
+/* ============================================================================
+   DON RAPIDE — colonne de droite quand aucun coffre n'est ouvert
+   Les peds sont dessines par le jeu, pas par la page : cette grille se dispose
+   normalement, puis chaque case est mesuree et son rectangle envoye au Lua qui
+   y pose son ped. La mise en page reste donc la seule source de verite, et les
+   peds suivent la taille des cases a toute resolution.
+   ============================================================================ */
+.ni-give-header {
+  pointer-events: all;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  background: var(--ni-surface);
+  border: 1px solid var(--ni-edge);
+  border-radius: 10px;
+  padding: 7px 12px;
+}
+.ni-give-avatar {
+  width: 28px; height: 28px;
+  border-radius: 7px;
+  flex-shrink: 0;
+  background: var(--ni-surface-strong);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--ni-accent, #646464);
+}
+.ni-give-identity { display: flex; flex-direction: column; min-width: 0; }
+.ni-give-title {
+  font-size: 14px; font-weight: 600; letter-spacing: 0.2px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ni-give-hint {
+  font-size: 10.5px; font-weight: 400;
+  color: rgba(255, 255, 255, 0.4);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* Trois par rangee, quel que soit le nombre de personnes. La grille se
+   remplit depuis le coin haut-gauche : un joueur seul s'y pose, les suivants
+   s'ajoutent a sa droite puis sur la rangee du dessous. */
+.ni-give-grid {
+    align-self: center;
+    height: 84vh;
+    min-height: 0;
+    pointer-events: none;
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 10px;
+    align-content: start;
+    justify-items: stretch;
+}
+.ni-give-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+/* Case du ped : sa forme fixe le gabarit du personnage, le Lua la mesure et en
+   deduit la distance a laquelle poser le mannequin. */
+.ni-give-ped {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 0.62;
+}
+
+/* Zone de depot posee sur le ped, comme la zone « Utiliser » du panneau
+   central. Elle reste montee mais invisible hors glisser : la case garde ainsi
+   sa taille, donc sa mesure, et le ped n'est pas voile pour rien. */
+.ni-give-drop {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: var(--ni-surface);
+  border: 1px solid var(--ni-edge);
+  opacity: 0;
+  pointer-events: none;
+  /* Mêmes transitions que .ni-character (zone « Utiliser » du centre) */
+  transition: border-color .2s cubic-bezier(.4,0,.2,1), background .2s cubic-bezier(.4,0,.2,1),
+              box-shadow .2s cubic-bezier(.4,0,.2,1);
+}
+/* Même apparition que .ni-character : fondu rejoué à chaque début de glisser */
+.ni-give-drop.ni-give-drop-active {
+  animation: fadeIn .2s cubic-bezier(.4,0,.2,1);
+  opacity: 1;
+  pointer-events: all;
+}
+.ni-give-drop.ni-drop-hover {
+  border-color: var(--ni-accent, var(--text-tertiary));
+  background: var(--ni-surface-strong);
+  box-shadow: 0 0 18px var(--ni-accent-15, rgba(100,100,100,0.15));
+}
+.ni-give-drop-hint {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  pointer-events: none;
+  transition: color 0.2s ease;
+}
+.ni-give-drop.ni-drop-hover .ni-give-drop-hint {
+  color: var(--ni-accent, rgba(255, 255, 255, 0.9));
+}
+
+/* ============================================================================
+   CENTER PANEL — Equipment, Character, Quick Actions, Shortcuts
+   ============================================================================ */
+/* Comme le panneau gauche : aucun fond de panneau, chaque element porte
+   le sien (--ni-surface / --ni-edge). Le ped apparait directement entre les
+   slots, sans cadre ni degrade. */
+.ni-center {
+  width: 480px;
+  display: flex;
+  flex-direction: column;
+  height: 85vh;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  overflow: visible;
+  box-shadow: none;
+}
+
+/* --- Action Buttons — bas du panneau central --- */
+.ni-action-buttons {
+  display: flex;
+  gap: 4px;
+  padding: 0;
+  background: transparent;
+  margin-top: 6px;
+  flex-shrink: 0;
+}
+/* Libelle seul, sans icone : le mot porte le bouton */
+.ni-action-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 8px;
+  background: var(--ni-surface);
+  border: 1px solid var(--ni-edge);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+}
+/* Meme traitement typographique que le titre « Inventaire » (.ni-panel-title h2) */
+.ni-action-btn-label {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  color: rgba(255, 255, 255, 0.7);
+  transition: all 0.2s ease;
+  text-align: center;
+  white-space: nowrap;
+}
+.ni-action-btn:hover {
+  background: var(--ni-surface-strong);
+  border-color: var(--ni-accent, #646464);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px var(--ni-accent-15, rgba(100,100,100,0.15));
+}
+.ni-action-btn:hover .ni-action-btn-label {
+  color: #fff;
+}
+.ni-action-btn.ni-action-drop-hover {
+  background: var(--action-color-15, rgba(100,100,100,0.15));
+  border-color: var(--action-color, #646464);
+  border-width: 2px;
+  box-shadow: 0 0 20px var(--action-color-30, rgba(100,100,100,0.30)),
+              inset 0 0 20px var(--action-color-10, rgba(100,100,100,0.10));
+  transform: scale(1.05);
+}
+.ni-action-btn.ni-action-drop-hover .ni-action-btn-label {
+  color: white;
+  font-weight: 600;
+}
+
+/* --- Equipment area --- */
+/* overflow visible : sans ça l'agrandissement au survol d'un slot de bord
+   (scale 1.06 / 1.08) est rogné par le bord du conteneur. */
+/* Un cran sous la taille des cases du panneau gauche (~115px), pour degager
+   le ped. Le min() rabat encore cette taille quand la colonne de 6 slots ne
+   tient plus dans la hauteur disponible (85vh moins les boutons d'action),
+   au lieu de la laisser deborder.
+   --ni-equip-drop : de combien la colonne et la case tenue descendent, pour
+   suivre la position du ped (screenY cote Lua). */
+.ni-equipment {
+  --ni-equip-size: min(100px, calc((85vh - 140px) / 6));
+  --ni-equip-drop: 40px;
+  flex: 1;
+  position: relative;
+  border-radius: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: visible;
+}
+
+/* Deux colonnes calees sur les bords, le ped occupe l'espace central.
+   translateY : decale visuellement les colonnes sans toucher a la mise en
+   page — les boutons d'action en dessous ne bougent pas. */
+.ni-equip-slots {
+  position: absolute; width: 100%; height: 105%; top: 0; left: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transform: translateY(var(--ni-equip-drop, 0px));
+  pointer-events: none;
+}
+.ni-equip-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ni-equip-slots .ni-equip-slot { pointer-events: all; z-index: 1; }
+/* Le slot survolé passe au-dessus de ses voisins pendant l'agrandissement */
+.ni-equip-slots .ni-equip-slot:hover,
+.ni-equip-slots .ni-equip-slot.ni-drop-hover { z-index: 2; }
+
+/* Case tenue : entre les deux colonnes, au-dessus de la tête du ped.
+   Sélecteurs à deux classes : .ni-equip-slot est déclaré plus bas et
+   reprendrait sinon `position: relative` et ses `transform` de survol. */
+.ni-equipment > .ni-outfit-slot {
+  position: absolute;
+  top: var(--ni-equip-drop, 0px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+}
+.ni-equipment > .ni-outfit-slot:hover {
+  transform: translateX(-50%) scale(1.03);
+  z-index: 2;
+}
+.ni-equipment > .ni-outfit-slot.ni-drop-hover {
+  transform: translateX(-50%) scale(1.05);
+  z-index: 2;
+}
+
+/* ---- Equip Slot ---- */
+.ni-equip-slot {
+  position: relative;
+  width: var(--ni-equip-size); height: var(--ni-equip-size);
+  flex-shrink: 0;
+  background: var(--ni-surface); border-radius: 8px;
+  border: 1px solid var(--ni-edge-soft);
+  display: flex; justify-content: center; align-items: center;
+  cursor: pointer; transition: all 0.2s ease; overflow: hidden;
+}
+.ni-equip-slot.ni-equipped { border-color: var(--ni-edge); }
+.ni-equip-slot:hover {
+  border-color: var(--ni-accent, #646464);
+  background: var(--ni-surface-strong);
+  transform: scale(1.03);
+  box-shadow: 0 4px 16px var(--ni-accent-20, rgba(100,100,100,0.20));
+}
+.ni-equip-slot.ni-drop-hover {
+  background: var(--ni-surface-strong);
+  transform: scale(1.05); border-color: var(--ni-accent, #646464);
+  box-shadow: inset 0 0 0 1px var(--ni-accent-25, rgba(100,100,100,0.25)),
+              0 0 20px var(--ni-accent-25, rgba(100,100,100,0.25));
+}
+/* En % : le contenu suit la taille de case, y compris quand min() la rabat.
+   Meme proportion que le fond des cases d'utilisation (70 % de la case), la
+   place du libelle supprime revenant au pictogramme. */
+.ni-equip-slot > .ni-equip-placeholder-img {
+  width: 70%; height: 70%; object-fit: contain;
+  opacity: 0.2;
+  transition: opacity 0.2s ease; pointer-events: none;
+}
+.ni-equip-slot:hover > .ni-equip-placeholder-img { opacity: 0.45; }
+.ni-equip-slot .ni-ds-item-img {
+  width: 70%; height: 70%; object-fit: contain;
+  pointer-events: none; transition: all 0.15s ease;
+}
+.ni-equip-slot:hover .ni-ds-item-img {
+  filter: drop-shadow(0 2px 8px var(--ni-accent-30, rgba(100,100,100,0.30)));
+  transform: scale(1.05);
+}
+
+
+/* --- Character drop zone --- */
+/* La zone apparait quand un item est saisi, puis ne repond plus qu'en couleur :
+   elle ne bouge pas sous le curseur, ce qui evite de deplacer sa propre cible
+   au moment ou on vise. La bordure de repos est declaree ici pour que le
+   survol ait une couleur d'ou partir (sans elle, la bordure surgissait). */
+.ni-character {
+    top: 60px;
+    width: 52%;
+    height: 77%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: var(--ni-surface);
+    border: 1pxsolidvar(--ni-edge);
+    position: relative;
+    transition: border-color .2s cubic-bezier(.4,0,.2,1),background .2s cubic-bezier(.4,0,.2,1),box-shadow .2s cubic-bezier(.4,0,.2,1);
+    animation: fadeIn .2s cubic-bezier(.4,0,.2,1);
+    will-change: border-color,background,box-shadow;
+}
+.ni-character.ni-drop-hover {
+  border-color: var(--ni-accent, var(--text-tertiary));
+  background: var(--ni-surface-strong);
+  box-shadow: inset 0 0 0 1px var(--ni-accent-25, rgba(100,100,100,0.25)),
+              0 0 22px var(--ni-accent-25, rgba(100,100,100,0.25));
+}
+
+.ni-character-hint {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-tertiary);
+  font-size: 13px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  transition: color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+  animation: fadeInUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.ni-character.ni-drop-hover .ni-character-hint {
+  color: var(--ni-accent, rgba(255, 255, 255, 0.8));
+}
+
+/* --- Panel drop indicators --- */
+.ni-drop-indicator {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(14, 14, 16, 0.85);
+  backdrop-filter: blur(8px);
+  border-radius: 16px;
+  border: 2px dashed var(--ni-accent, var(--text-tertiary));
+  pointer-events: none;
+  z-index: 100;
+  animation: fadeIn 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ni-drop-indicator-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: var(--ni-accent, var(--text-primary));
+  animation: pulseScale 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.ni-drop-indicator-content span {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+@keyframes pulseScale {
+  0%, 100% { transform: scale(1); opacity: 0.8; }
+  50% { transform: scale(1.05); opacity: 1; }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Les raccourcis d'armes vivent desormais dans le panneau gauche
+   (.ni-left-shortcut-slot), en tete de la grille d'inventaire. */
+
+/* ============================================================================
+   HUB PANEL — Default right panel (home, craft, settings)
+   ============================================================================ */
+/* Le panneau droit occupe la 3e colonne, collé au panneau central — miroir de
+   .ni-panel.ni-left qui est justify-self: end. */
+.ni-hub, .ni-panel.ni-right { justify-self: start; }
+
+.ni-hub {
+  width: 650px;
+  background: var(--bg-primary);
+  border-radius: 14px;
+  /* border: 1px solid var(--bg-tertiary); */
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  height: 85vh;
+  max-height: 85vh;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.03),
+    0 12px 48px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 var(--bg-secondary);
+}
+
+/* --- Hub tabs --- */
+.ni-hub-tabs {
+  display: flex; flex-shrink: 0;
+  border-bottom: 1px solid var(--bg-tertiary);
+}
+.ni-hub-tab {
+  flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 14px 12px; background: none; border: none;
+  color: var(--text-tertiary); font-size: 12px; font-weight: 500;
+  cursor: pointer; transition: all 0.2s ease; font-family: inherit;
+  border-bottom: 2px solid transparent;
+}
+.ni-hub-tab:hover { color: rgba(255,255,255,0.8); background: var(--bg-secondary); }
+.ni-hub-tab {
+  position: relative;
+}
+.ni-hub-tab.active {
+  color: #fff;
+  font-weight: 600;
+  background: var(--bg-tertiary);
+  border-bottom-color: transparent;
+}
+.ni-hub-tab.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 18px;
+  border-radius: 0 4px 4px 0;
+  background: var(--ni-accent, #646464);
+}
+.ni-hub-tab svg { flex-shrink: 0; }
+
+/* Chest tab: visually distinct + pulsing indicator when open */
+.ni-hub-tab.ni-hub-tab-chest {
+  /* color: var(--ni-accent, #9aa0a6); */
+  position: relative;
+  /* background: var(--ni-accent-8, var(--bg-secondary)); */
+}
+/* .ni-hub-tab.ni-hub-tab-chest::before {
+  content: '';
+  position: absolute; top: 6px; right: 10px;
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--ni-accent, #4ade80);
+  box-shadow: 0 0 8px var(--ni-accent, #4ade80);
+  animation: ni-chest-pulse 1.6s ease-in-out infinite;
+}
+@keyframes ni-chest-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(1.4); }
+} */
+.ni-hub-tab.ni-hub-tab-chest.active {
+  background: var(--bg-tertiary);
+}
+
+/* --- Hub content --- */
+.ni-hub-content {
+  flex: 1; overflow-y: auto; padding: 20px;
+}
+
+.ni-hub-section-title {
+  font-size: 10px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.8px; color: var(--text-tertiary);
+  margin-bottom: 10px; margin-top: 16px;
+  display: flex; align-items: center; gap: 8px;
+}
+.ni-hub-section-title::before {
+  content: ''; display: block; width: 3px; height: 12px;
+  background: var(--ni-accent, #646464); border-radius: 2px; flex-shrink: 0;
+}
+.ni-hub-section-title:first-child { margin-top: 0; }
+
+/* ---- Society status grid (home page) ---- */
+.ni-hub-section-count {
+  margin-left: auto;
+  font-size: 10px;
+  color: var(--text-tertiary);
+  font-weight: 500;
+  letter-spacing: 0.5px;
+}
+.ni-hub-section-link {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-family: inherit;
+  transition: color 0.15s ease;
+}
+.ni-hub-section-link:hover {
+  color: #fff;
+}
+.ni-hub-society-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.ni-hub-society-card {
+  --society-accent: #3498db;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--bg-tertiary);
+  background: rgba(255,255,255,0.025);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+  overflow: hidden;
+}
+.ni-hub-society-card:hover:not(:disabled) {
+  background: rgba(255,255,255,0.045);
+  border-color: color-mix(in srgb, var(--society-accent) 40%, transparent);
+}
+.ni-hub-society-card:active:not(:disabled) {
+  transform: scale(0.985);
+}
+.ni-hub-society-card:disabled {
+  cursor: default;
+  opacity: 0.75;
+}
+.ni-hub-society-card.ni-closed {
+  opacity: 0.65;
+}
+.ni-hub-society-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 2px;
+  background: var(--society-accent);
+  opacity: 0.8;
+}
+
+.ni-hub-society-logo {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--society-accent) 15%, rgba(0,0,0,0.3));
+  border: 1px solid color-mix(in srgb, var(--society-accent) 35%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.ni-hub-society-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ni-hub-society-logo-fallback {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--society-accent);
+  letter-spacing: 0.5px;
+}
+
+.ni-hub-society-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ni-hub-society-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ni-hub-society-desc {
+  font-size: 10px;
+  color: var(--text-secondary);
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.ni-hub-society-desc-empty {
+  color: var(--text-tertiary);
+  font-style: italic;
+}
+
+.ni-hub-society-status {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 3px 7px;
+  border-radius: 999px;
+}
+.ni-hub-society-status.open {
+  background: rgba(34, 197, 94, 0.14);
+  color: #4ade80;
+}
+.ni-hub-society-status.closed {
+  background: rgba(239, 68, 68, 0.14);
+  color: #f87171;
+}
+.ni-hub-society-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 6px currentColor;
+}
+.ni-hub-society-status.open .ni-hub-society-dot {
+  animation: ni-society-pulse 1.8s ease-in-out infinite;
+}
+@keyframes ni-society-pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.4; }
+}
+
+/* ---- Home: compact societies card grid (same style as entreprises tab) ---- */
+.ni-hub-society-compact {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.ni-hub-society-more-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px dashed rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  font-family: inherit;
+}
+.ni-hub-society-more-card:hover {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #fff;
+}
+.ni-hub-society-more-inner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ---- Entreprises tab page ---- */
+.ni-hub-societies {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 0 8px;
+}
+
+.ni-hub-empty {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 8px; padding: 40px 0; color: rgba(255,255,255,0.15);
+  font-size: 13px;
+}
+.ni-hub-empty-sub { font-size: 11px; color: rgba(255,255,255,0.1); }
+
+/* --- Home: Player hero (sober editorial card) --- */
+.ni-hub-hero {
+  display: flex;
+  flex-direction: column;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--bg-tertiary);
+  border-radius: 14px;
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+.ni-hub-hero-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+}
+.ni-hub-hero-avatar {
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--bg-tertiary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: 20px;
+  font-weight: 700;
+}
+.ni-hub-hero-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 6px;
+}
+.ni-hub-hero-identity {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ni-hub-hero-name {
+  font-size: 18px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ni-hub-hero-job {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.ni-hub-hero-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 10px;
+  color: var(--text-tertiary);
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  letter-spacing: 0.3px;
+  min-width: 0;
+}
+.ni-hub-hero-meta-id {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+.ni-hub-hero-meta-sep {
+  opacity: 0.4;
+}
+.ni-hub-hero-meta-uid {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.ni-hub-hero-balances {
+  display: flex;
+  align-items: stretch;
+  background: rgba(0, 0, 0, 0.2);
+  border-top: 1px solid var(--bg-tertiary);
+}
+.ni-hub-hero-balance {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 16px;
+  min-width: 0;
+}
+.ni-hub-hero-balance-label {
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+.ni-hub-hero-balance-amount {
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ni-hub-hero-balance-amount.ni-hub-hero-balance-dirty {
+  color: rgba(255, 255, 255, 0.55);
+}
+.ni-hub-hero-balance-sep {
+  width: 1px;
+  background: var(--bg-tertiary);
+  margin: 10px 0;
+}
+
+/* --- Hub: Grid Slots (quick links, options, craft) --- */
+.ni-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+.ni-hub-grid-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  aspect-ratio: 1;
+  background: rgba(255,255,255,0.025);
+  border: 1px solid var(--bg-secondary);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.16,1,0.3,1), border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, color 0.15s ease;
+  will-change: transform;
+  font-family: inherit;
+  color: var(--text-secondary);
+  position: relative;
+  overflow: hidden;
+  padding: 8px;
+}
+.ni-hub-grid-slot:hover {
+  border-color: var(--ni-accent, #646464);
+  background: var(--ni-accent-6, rgba(100,100,100,0.06));
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 6px 16px var(--ni-accent-15, rgba(100,100,100,0.15)),
+    0 0 0 1px var(--ni-accent-20, rgba(100,100,100,0.20));
+  color: white;
+}
+.ni-hub-grid-slot:active {
+  transform: translateY(0) scale(0.97);
+  transition-duration: 0.08s;
+}
+.ni-hub-grid-icon {
+  width: 38px; height: 38px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 10px;
+  background: var(--ni-accent-10, rgba(100,100,100,0.10));
+  color: var(--ni-accent, #646464);
+  transition: all 0.2s cubic-bezier(0.16,1,0.3,1);
+  flex-shrink: 0;
+}
+.ni-hub-grid-slot:hover .ni-hub-grid-icon {
+  /*background: var(--ni-accent-25, rgba(100,100,100,0.25));*/
+  transform: scale(1.1);
+  box-shadow: 0 0 12px var(--ni-accent-20, rgba(100,100,100,0.20));
+}
+.ni-hub-grid-icon img {
+  width: 24px; height: 24px; object-fit: contain;
+}
+.ni-hub-grid-label {
+  font-size: 10px;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.2;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  pointer-events: none;
+  transition: color 0.15s ease;
+}
+.ni-hub-grid-slot:hover .ni-hub-grid-label {
+  color: white;
+}
+
+/* Craft-specific grid overrides */
+.ni-hub-grid-craft {
+  grid-template-columns: repeat(5, 1fr);
+}
+.ni-hub-craft-slot {
+  border-color: var(--bg-secondary);
+}
+.ni-hub-craft-slot.ni-craft-ready {
+  border-color: var(--ni-accent-20, rgba(100,100,100,0.20));
+}
+.ni-hub-craft-grid-icon {
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+}
+.ni-hub-craft-slot.ni-craft-ready .ni-hub-craft-grid-icon {
+  background: var(--ni-accent-10, rgba(100,100,100,0.10));
+  color: var(--ni-accent, #646464);
+}
+.ni-hub-craft-slot-status {
+  position: absolute;
+  top: 4px; right: 4px;
+  width: 16px; height: 16px;
+  border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(239,68,68,0.12);
+  color: #ef4444;
+  pointer-events: none;
+}
+.ni-hub-craft-slot-status.ni-can {
+  background: var(--ni-accent-15, rgba(100,100,100,0.15));
+  color: var(--ni-accent, #646464);
+}
+
+/* --- Settings --- */
+.ni-hub-settings-list { display: flex; flex-direction: column; gap: 4px; }
+.ni-hub-setting-item {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 12px 14px; background: rgba(255,255,255,0.02);
+  border: 1px solid var(--bg-secondary); border-radius: 10px;
+}
+.ni-hub-setting-label { font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.75); }
+.ni-hub-setting-desc { font-size: 10px; color: var(--text-tertiary); margin-top: 2px; }
+.ni-hub-toggle {
+  background: none; border: none; cursor: pointer;
+  color: var(--text-tertiary); transition: color 0.2s ease;
+}
+.ni-hub-toggle.active { color: var(--ni-accent, #646464); }
+.ni-hub-slider {
+  width: 100px; accent-color: var(--ni-accent, #646464);
+}
+.ni-hub-select {
+  background: rgba(0,0,0,0.3); border: 1px solid var(--bg-tertiary);
+  border-radius: 6px; padding: 5px 8px; color: white;
+  font-size: 12px; font-family: inherit; outline: none;
+}
+
+/* --- Craft inventory (matches LeftPanel / Backpack layout) --- */
+.ni-hub-craft-inventory {
+  display: flex;
+  flex-direction: column;
+}
+.ni-hub-craft-inventory .ni-panel-header {
+  margin-bottom: 12px;
+  flex-shrink: 0;
+}
+.ni-hub-craft-inventory .ni-search-row {
+  margin-bottom: 12px;
+  flex-shrink: 0;
+}
+
+/* Craft item slot — shares .ni-item-slot base so it looks identical to inventory items */
+.ni-craft-item-slot { cursor: pointer; }
+.ni-craft-item-slot.ni-craft-missing { opacity: 0.78; }
+.ni-craft-item-slot.ni-craft-missing:hover { opacity: 1; }
+.ni-craft-item-slot.ni-craft-missing .ni-item-content img {
+  filter: grayscale(0.55) drop-shadow(0 2px 6px rgba(0,0,0,0.4));
+}
+.ni-craft-item-slot.ni-craft-ready {
+  border-color: var(--ni-accent-20, rgba(100,100,100,0.20));
+  background: var(--ni-accent-6, rgba(100,100,100,0.06));
+}
+.ni-craft-item-slot.ni-craft-active {
+  border-color: var(--ni-accent, #646464);
+  box-shadow: 0 0 0 1px var(--ni-accent-25, rgba(100,100,100,0.25)),
+              0 4px 14px var(--ni-accent-15, rgba(100,100,100,0.15));
+}
+
+/* Ready/missing badge (uses .ni-bag-badge positioning from inventory items) */
+.ni-craft-badge {
+  background: rgba(239,68,68,0.85);
+  color: white;
+}
+.ni-craft-badge.ni-craft-badge-ready {
+  background: rgba(46,204,113,0.85);
+}
+
+/* In-progress slot overlay */
+.ni-craft-slot-progress {
+  position: absolute;
+  left: 6px; right: 6px; bottom: 6px;
+  height: 3px;
+  background: var(--bg-tertiary);
+  border-radius: 2px;
+  overflow: hidden;
+  z-index: 3;
+}
+.ni-craft-slot-progress-fill {
+  height: 100%;
+  background: var(--ni-accent, #646464);
+  transition: width 0.2s ease;
+}
+
+/* --- Craft --- */
+.ni-hub-craft-list { display: flex; flex-direction: column; gap: 4px; }
+.ni-hub-craft-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 14px; background: rgba(255,255,255,0.02);
+  border: 1px solid var(--bg-secondary); border-radius: 10px;
+  cursor: pointer; transition: all 0.15s ease; font-family: inherit;
+  color: white;
+}
+.ni-hub-craft-item:hover {
+  background: var(--bg-secondary);
+  border-color: var(--bg-tertiary);
+}
+.ni-hub-craft-item-icon {
+  width: 36px; height: 36px; border-radius: 8px;
+  background: var(--bg-secondary); display: flex;
+  align-items: center; justify-content: center; flex-shrink: 0;
+  color: var(--text-secondary);
+}
+.ni-hub-craft-item-icon img { width: 28px; height: 28px; object-fit: contain; }
+.ni-hub-craft-item-info { flex: 1; min-width: 0; }
+.ni-hub-craft-item-name {
+  font-size: 13px; font-weight: 500; display: block;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ni-hub-craft-item-meta {
+  font-size: 10px; color: var(--text-tertiary); display: block;
+}
+.ni-hub-craft-item-status {
+  width: 24px; height: 24px; border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(239,68,68,0.1); color: #ef4444; flex-shrink: 0;
+}
+.ni-hub-craft-item-status.ni-can {
+  background: rgba(46,204,113,0.1); color: #2ecc71;
+}
+
+/* Craft detail */
+.ni-hub-back-btn {
+  display: flex; align-items: center; gap: 4px;
+  background: none; border: none; color: var(--text-secondary);
+  font-size: 12px; cursor: pointer; padding: 4px 8px 4px 0; margin-bottom: 12px;
+  font-family: inherit; transition: all 0.15s;
+  border-radius: 6px;
+}
+.ni-hub-back-btn:hover {
+  color: var(--ni-accent, #646464);
+  background: var(--ni-accent-5, rgba(100,100,100,0.05));
+}
+.ni-hub-craft-header {
+  display: flex; align-items: center; gap: 14px; margin-bottom: 16px;
+}
+.ni-hub-craft-icon {
+  width: 52px; height: 52px; border-radius: 10px;
+  background: var(--bg-secondary); display: flex;
+  align-items: center; justify-content: center; flex-shrink: 0;
+  color: var(--text-secondary);
+}
+.ni-hub-craft-icon img { width: 40px; height: 40px; object-fit: contain; }
+.ni-hub-craft-name { font-size: 16px; font-weight: 600; color: white; }
+.ni-hub-craft-desc { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+.ni-hub-craft-time {
+  font-size: 10px; color: var(--text-tertiary);
+  display: flex; align-items: center; gap: 4px; margin-top: 4px;
+}
+
+.ni-hub-craft-reqs { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.ni-hub-craft-req {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 12px; background: rgba(255,255,255,0.02);
+  border: 1px solid var(--bg-secondary); border-radius: 8px;
+}
+.ni-hub-craft-req.ni-has { border-color: rgba(46,204,113,0.15); }
+.ni-hub-craft-req.ni-missing { border-color: rgba(239,68,68,0.1); }
+.ni-hub-craft-req-icon {
+  width: 28px; height: 28px; border-radius: 6px; flex-shrink: 0;
+  object-fit: contain;
+}
+.ni-hub-craft-req-placeholder {
+  background: var(--bg-secondary); display: flex;
+  align-items: center; justify-content: center; color: var(--text-tertiary);
+}
+.ni-hub-craft-req-info { flex: 1; }
+.ni-hub-craft-req-name { font-size: 12px; font-weight: 500; color: rgba(255,255,255,0.7); display: block; }
+.ni-hub-craft-req-count { font-size: 10px; color: var(--text-tertiary); display: block; }
+.ni-hub-craft-req-check { color: #2ecc71; flex-shrink: 0; }
+.ni-hub-craft-req-x { color: #ef4444; flex-shrink: 0; }
+
+.ni-hub-craft-btn {
+  width: 100%; padding: 12px; border-radius: 10px; border: none;
+  background: var(--ni-accent, #646464); color: white;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition: all 0.2s ease; font-family: inherit;
+}
+.ni-hub-craft-btn:hover:not(:disabled) { filter: brightness(1.15); }
+.ni-hub-craft-btn.disabled, .ni-hub-craft-btn:disabled {
+  background: var(--bg-tertiary); color: var(--text-tertiary);
+  cursor: not-allowed;
+}
+.ni-hub-craft-progress { margin-top: 12px; display: flex; align-items: center; gap: 10px; }
+.ni-hub-craft-progress span {
+  font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.6); min-width: 36px;
+}
+.ni-hub-craft-progress-bar {
+  flex: 1; height: 6px; background: var(--bg-tertiary);
+  border-radius: 3px; overflow: hidden;
+}
+.ni-hub-craft-progress-fill {
+  height: 100%; background: var(--ni-accent, #646464);
+  border-radius: 3px; transition: width 0.3s ease;
+}
+
+/* ============================================================================
+   CRAFT TOOLTIP - Follows mouse cursor
+   ============================================================================ */
+.ni-craft-tooltip {
+  background: rgba(15, 15, 15, 0.95);
+  border: 1px solid var(--bg-tertiary);
+  border-radius: 10px;
+  padding: 12px 14px;
+  min-width: 220px;
+  max-width: 280px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6),
+              0 0 0 1px rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  animation: niCraftTooltipIn 0.15s ease-out;
+}
+
+@keyframes niCraftTooltipIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.ni-craft-tooltip-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--bg-tertiary);
+}
+
+.ni-craft-tooltip-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ni-craft-tooltip-time {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.ni-craft-tooltip-ingredients {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ni-craft-tooltip-ingredient {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.ni-craft-tooltip-ingredient.ni-has {
+  background: rgba(46, 204, 113, 0.08);
+}
+
+.ni-craft-tooltip-ingredient.ni-missing {
+  background: rgba(239, 68, 68, 0.08);
+}
+
+.ni-craft-tooltip-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.ni-craft-tooltip-icon-fallback {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  background: var(--bg-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-tertiary);
+  flex-shrink: 0;
+}
+
+.ni-craft-tooltip-ingredient-name {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ni-craft-tooltip-ingredient-count {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.ni-craft-tooltip-check {
+  color: #2ecc71;
+  flex-shrink: 0;
+}
+
+.ni-craft-tooltip-x {
+  color: #ef4444;
+  flex-shrink: 0;
+}
+
+/* ============================================================================
+   OUTFIT SYSTEM
+   ============================================================================ */
+.ni-hub-outfits { display: flex; flex-direction: column; gap: 4px; }
+
+.ni-hub-outfit-create-btn {
+  display: flex; align-items: center; gap: 5px;
+  background: var(--ni-accent, #646464);
+  border: none;
+  color: white; border-radius: 6px;
+  padding: 5px 10px; font-size: 11px; font-weight: 600;
+  cursor: pointer; transition: all 0.15s; font-family: inherit;
+}
+.ni-hub-outfit-create-btn:hover {
+  opacity: 0.9;
+}
+
+.ni-hub-outfit-slots {
+  display: flex; flex-direction: column; gap: 4px;
+}
+.ni-hub-outfit-slot {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 12px; background: rgba(255,255,255,0.02);
+  border: 1px solid var(--bg-secondary); border-radius: 8px;
+  transition: all 0.15s ease;
+}
+.ni-hub-outfit-slot.ni-filled {
+  background: var(--ni-accent-5, rgba(100,100,100,0.05));
+  border-color: var(--ni-accent-15, rgba(100,100,100,0.15));
+}
+.ni-hub-outfit-slot-label {
+  font-size: 11px; font-weight: 600; color: var(--text-secondary);
+  min-width: 70px; text-transform: uppercase; letter-spacing: 0.3px;
+}
+.ni-hub-outfit-slot-piece {
+  flex: 1; display: flex; align-items: center; justify-content: space-between;
+}
+.ni-hub-outfit-slot-name {
+  font-size: 12px; color: rgba(255,255,255,0.8); font-weight: 500;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ni-hub-outfit-slot-clear {
+  background: rgba(239,68,68,0.15); border: none; border-radius: 4px;
+  color: #ef4444; cursor: pointer; padding: 3px; display: flex;
+  align-items: center; justify-content: center; transition: all 0.15s ease;
+}
+.ni-hub-outfit-slot-clear:hover { background: rgba(239,68,68,0.3); }
+.ni-hub-outfit-slot-empty {
+  font-size: 11px; color: rgba(255,255,255,0.15); font-style: italic;
+}
+.ni-hub-outfit-select {
+  flex: 1; background: rgba(0,0,0,0.3); border: 1px solid var(--bg-tertiary);
+  border-radius: 6px; color: rgba(255,255,255,0.7); padding: 5px 8px;
+  font-size: 11px; font-family: inherit; cursor: pointer; outline: none;
+  transition: all 0.15s ease;
+}
+.ni-hub-outfit-select:focus {
+  border-color: var(--ni-accent, #646464);
+  box-shadow: 0 0 0 2px var(--ni-accent-12, rgba(100,100,100,0.12));
+}
+.ni-hub-outfit-select option { background: #1a1a2e; color: white; }
+
+.ni-hub-outfit-actions {
+  margin-top: 12px; display: flex; align-items: center;
+  justify-content: space-between; gap: 10px;
+}
+.ni-hub-outfit-count {
+  font-size: 11px; color: var(--text-tertiary); font-weight: 500;
+}
+
+.ni-hub-outfit-icon {
+  background: var(--ni-accent-10, rgba(100,100,100,0.10)) !important;
+  color: var(--ni-accent, #646464) !important;
+}
+
+.ni-hub-outfit-detail-header {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 16px;
+  color: var(--ni-accent, #646464);
+}
+.ni-hub-outfit-detail-name {
+  font-size: 16px; font-weight: 600; color: white;
+}
+.ni-hub-outfit-pieces {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px;
+}
+.ni-hub-outfit-piece-tag {
+  padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 500;
+  background: var(--bg-secondary); color: var(--text-secondary);
+  border: 1px solid var(--bg-tertiary);
+}
+.ni-hub-outfit-detail-actions {
+  display: flex; gap: 8px;
+}
+.ni-hub-outfit-detail-actions .ni-hub-craft-btn { flex: 1; }
+
+.ni-hub-craft-btn.ni-danger {
+  background: rgba(239,68,68,0.15); color: #ef4444;
+}
+.ni-hub-craft-btn.ni-danger:hover:not(:disabled) {
+  background: rgba(239,68,68,0.25); filter: none;
+}
+
+/* ============================================================================
+   BACKPACK SYSTEM
+   ============================================================================ */
+.ni-hub-backpack { display: flex; flex-direction: column; gap: 4px; }
+
+.ni-hub-backpack-header {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 14px; background: rgba(255,255,255,0.02);
+  border: 1px solid var(--bg-secondary); border-radius: 10px;
+  color: var(--ni-accent, #646464); margin-bottom: 8px;
+}
+.ni-hub-backpack-name {
+  font-size: 14px; font-weight: 600; color: white;
+}
+
+.ni-hub-backpack-weight { margin-bottom: 12px; }
+.ni-hub-backpack-weight-bar {
+  height: 6px; background: var(--bg-tertiary);
+  border-radius: 3px; overflow: hidden; margin-bottom: 6px;
+}
+.ni-hub-backpack-weight-fill {
+  height: 100%; background: var(--ni-accent, #646464);
+  border-radius: 3px; transition: width 0.3s ease;
+}
+.ni-hub-backpack-weight-fill.ni-medium { background: #f59e0b; }
+.ni-hub-backpack-weight-fill.ni-heavy { background: #ef4444; }
+.ni-hub-backpack-weight-text {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 11px; color: var(--text-tertiary); font-weight: 500;
+}
+
+.ni-hub-backpack-items {
+  display: flex; flex-direction: column; gap: 3px;
+}
+.ni-hub-backpack-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 12px; background: rgba(255,255,255,0.02);
+  border: 1px solid var(--bg-secondary); border-radius: 8px;
+  transition: all 0.15s ease;
+}
+.ni-hub-backpack-item:hover {
+  background: var(--bg-secondary);
+  border-color: var(--bg-tertiary);
+}
+.ni-hub-backpack-item-icon {
+  width: 32px; height: 32px; border-radius: 6px;
+  background: var(--bg-secondary); display: flex;
+  align-items: center; justify-content: center; flex-shrink: 0;
+  overflow: hidden;
+}
+.ni-hub-backpack-item-icon img {
+  width: 26px; height: 26px; object-fit: contain;
+}
+.ni-hub-backpack-item-info { flex: 1; min-width: 0; }
+.ni-hub-backpack-item-name {
+  font-size: 12px; font-weight: 500; color: rgba(255,255,255,0.8);
+  display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ni-hub-backpack-item-count {
+  font-size: 10px; color: var(--text-tertiary); display: block;
+}
+.ni-hub-backpack-item-take {
+  width: 24px; height: 24px; border-radius: 5px;
+  background: var(--bg-secondary); border: 1px solid var(--bg-tertiary);
+  color: var(--text-secondary); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s ease; flex-shrink: 0;
+}
+.ni-hub-backpack-item-take:hover {
+  background: var(--ni-accent-15, rgba(100,100,100,0.15));
+  border-color: var(--ni-accent-30, rgba(100,100,100,0.30));
+  color: var(--ni-accent, #646464);
+}
+
+/* Backpack summary */
+.ni-hub-backpack-summary {
+  display: flex; flex-wrap: wrap; gap: 6px 12px;
+  padding: 10px 14px; margin-bottom: 10px;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--bg-secondary);
+  border-radius: 8px;
+}
+.ni-hub-backpack-stat {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 12px; font-weight: 500;
+  color: rgba(255,255,255,0.6);
+}
+
+/* Backpack open button */
+.ni-hub-backpack-open {
+  width: 100%; justify-content: center;
+  padding: 10px 16px !important;
+  margin-top: 4px;
+}
+
+/* Backpack inventory view (full grid like LeftPanel) */
+.ni-hub-backpack-inventory {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.ni-hub-backpack-inventory .ni-hub-backpack-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--bg-secondary);
+  border-radius: 10px;
+  margin-bottom: 12px;
+  flex-shrink: 0;
+}
+.ni-hub-backpack-inventory .ni-hub-backpack-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: white;
+}
+.ni-hub-backpack-inventory .ni-search-row {
+  flex-shrink: 0;
+  margin-bottom: 12px;
+}
+.ni-hub-backpack-inventory .ni-grid {
+  flex: 1;
+  overflow-y: auto;
+}
+
+/* ============================================================================
+   DRAG SLOT (reusable base)
+   ============================================================================ */
+.ni-drag-slot { cursor: default; user-select: none; }
+.ni-drag-slot.ni-ds-filled { cursor: grab; }
+.ni-drag-slot.ni-ds-filled:active { cursor: grabbing; }
+.ni-ds-item-img {
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* ============================================================================
+   OUTFIT ASSEMBLER
+   ============================================================================ */
+.ni-outfit-assembler {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px; margin-top: 6px;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--bg-secondary);
+  border-radius: 10px;
+}
+
+.ni-oa-slots {
+  display: grid; 
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px; 
+  flex: 1;
+}
+
+.ni-oa-slot {
+  position: relative;
+  width: 100%; aspect-ratio: 1;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  background: rgba(255,255,255,0.03);
+  border: 1px dashed rgba(255,255,255,0.1);
+  border-radius: 8px;
+  cursor: default;
+  transition: all 0.15s ease;
+  overflow: hidden;
+}
+.ni-oa-slot:hover {
+  background: var(--bg-secondary);
+  border-color: var(--ni-accent-30, rgba(100,100,100,0.30));
+}
+.ni-oa-slot.ni-drop-hover {
+  background: var(--ni-accent-10, rgba(100,100,100,0.10));
+  border-color: var(--ni-accent, #646464);
+  border-style: solid;
+}
+.ni-oa-slot.ni-oa-filled {
+  border-style: solid;
+  border-color: var(--ni-accent-20, rgba(100,100,100,0.20));
+  background: var(--ni-accent-5, rgba(100,100,100,0.05));
+}
+.ni-oa-slot.ni-oa-filled:hover {
+  border-color: rgba(239,68,68,0.4);
+  background: rgba(239,68,68,0.06);
+}
+
+.ni-oa-slot-label {
+  font-size: 8px; font-weight: 500;
+  color: var(--text-tertiary);
+  text-align: center; line-height: 1.2;
+  pointer-events: none;
+}
+.ni-oa-placeholder-img {
+  width: 50%; height: 60%;
+  object-fit: contain;
+  opacity: 0.15;
+  pointer-events: none;
+  margin-bottom: 2px;
+}
+.ni-oa-slot .ni-ds-item-img {
+  width: 80%; height: 80%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* Arrow button */
+.ni-oa-arrow-wrap {
+  position: relative;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.ni-oa-arrow-btn {
+  width: 36px; height: 36px;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 50%;
+  background: rgba(255,255,255,0.03);
+  color: var(--text-tertiary);
+  cursor: not-allowed;
+  transition: all 0.2s ease;
+}
+.ni-oa-arrow-btn.ni-oa-active {
+  cursor: pointer;
+  color: var(--ni-accent, #646464);
+  border-color: var(--ni-accent-30, rgba(100,100,100,0.30));
+  background: var(--ni-accent-8, rgba(100,100,100,0.08));
+}
+.ni-oa-arrow-btn.ni-oa-active:hover {
+  background: var(--ni-accent-15, rgba(100,100,100,0.15));
+  border-color: var(--ni-accent, #646464);
+  transform: scale(1.1);
+}
+
+/* Tooltip */
+.ni-oa-tooltip {
+  position: absolute;
+  bottom: calc(100% + 8px); left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap; max-width: 220px;
+  white-space: normal; text-align: center;
+  padding: 6px 10px;
+  font-size: 10px; font-weight: 500;
+  color: rgba(255,255,255,0.85);
+  background: rgba(0,0,0,0.85);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 6px;
+  pointer-events: none;
+  z-index: 50;
+  line-height: 1.3;
+}
+
+/* Result slot */
+.ni-oa-result {
+  width: 100px; height: 100px; flex-shrink: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 2px;
+  background: rgba(255,255,255,0.03);
+  border: 1px dashed rgba(255,255,255,.1);
+  border-radius: 10px;
+  cursor: default;
+  transition: all 0.15s ease;
+  overflow: hidden;
+}
+.ni-oa-result:hover {
+  background: var(--bg-secondary);
+  border-color: var(--ni-accent-30, rgba(100,100,100,0.30));
+}
+.ni-oa-result.ni-drop-hover {
+  background: var(--ni-accent-10, rgba(100,100,100,0.10));
+  border-color: var(--ni-accent, #646464);
+  border-style: solid;
+}
+.ni-oa-result.ni-oa-filled {
+  border-style: solid;
+  border-color: var(--ni-accent-30, rgba(100,100,100,0.30));
+  background: var(--ni-accent-5, rgba(100,100,100,0.05));
+}
+.ni-oa-result.ni-oa-filled:hover {
+  border-color: rgba(239,68,68,0.4);
+  background: rgba(239,68,68,0.06);
+}
+.ni-oa-result .ni-ds-item-img {
+  width: 80%; height: 80%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.ni-oa-result-icon { color: var(--ni-accent, #646464); }
+.ni-oa-result-label {
+  font-size: 8px; font-weight: 600;
+  color: rgba(255,255,255,0.6);
+  text-align: center; line-height: 1.1;
+  max-width: 54px;
+  overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ============================================================================
+   OPTIONS MENU
+   ============================================================================ */
+
+/* Options category list (compact buttons) */
+.ni-opt-cat-list {
+  display: flex; flex-direction: column; gap: 4px;
+}
+.ni-opt-cat-btn {
+  display: flex; align-items: center; gap: 12px;
+  width: 100%; padding: 11px 14px;
+  background: rgba(255,255,255,0.025);
+  border: 1px solid var(--bg-secondary);
+  border-radius: 10px;
+  cursor: pointer; font-family: inherit;
+  color: rgba(255,255,255,0.6);
+  transition: all 0.2s cubic-bezier(0.16,1,0.3,1);
+}
+.ni-opt-cat-btn:hover {
+  background: var(--ni-accent-6, rgba(100,100,100,0.06));
+  border-color: var(--ni-accent, #646464);
+  color: white;
+  transform: translateX(3px);
+  box-shadow: 0 2px 8px var(--ni-accent-10, rgba(100,100,100,0.10));
+}
+.ni-opt-cat-btn:active {
+  transform: translateX(1px) scale(0.99);
+  transition-duration: 0.08s;
+}
+.ni-opt-cat-icon {
+  width: 32px; height: 32px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 8px;
+  background: var(--ni-accent-10, rgba(100,100,100,0.10));
+  color: var(--ni-accent, #646464);
+  transition: all 0.2s ease;
+}
+.ni-opt-cat-btn:hover .ni-opt-cat-icon {
+  background: var(--ni-accent-20, rgba(100,100,100,0.20));
+  box-shadow: 0 0 8px var(--ni-accent-15, rgba(100,100,100,0.15));
+}
+.ni-opt-cat-label {
+  flex: 1; text-align: left;
+  font-size: 13px; font-weight: 500;
+}
+.ni-opt-cat-arrow {
+  color: rgba(255,255,255,0.15);
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+.ni-opt-cat-btn:hover .ni-opt-cat-arrow {
+  color: var(--ni-accent, #646464);
+  transform: translateX(2px);
+}
+
+.ni-opt-toggles { display: flex; flex-direction: column; gap: 4px; }
+.ni-opt-toggle-item {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 12px 14px; background: rgba(255,255,255,0.02);
+  border: 1px solid var(--bg-secondary); border-radius: 10px;
+  transition: all 0.15s ease;
+}
+.ni-opt-toggle-item:hover {
+  background: var(--bg-secondary);
+  border-color: var(--bg-tertiary);
+}
+.ni-opt-toggle-info { flex: 1; min-width: 0; }
+.ni-opt-toggle-label { font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.75); }
+.ni-opt-toggle-desc { font-size: 10px; color: var(--text-tertiary); margin-top: 2px; }
+
+.ni-opt-current-walk {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 14px; margin-bottom: 10px;
+  background: var(--ni-accent-8, rgba(100,100,100,0.08));
+  border: 1px solid var(--ni-accent-20, rgba(100,100,100,0.20));
+  border-radius: 10px; font-size: 12px; color: rgba(255,255,255,0.6);
+}
+.ni-opt-current-walk svg { color: var(--ni-accent, #646464); flex-shrink: 0; }
+.ni-opt-current-walk strong {
+  color: var(--ni-accent, #646464); font-weight: 600;
+}
+
+.ni-opt-search {
+  display: flex; align-items: center; gap: 8px;
+  background: rgba(0,0,0,0.3); border: 1px solid var(--bg-tertiary);
+  border-radius: 8px; padding: 9px 12px; margin-bottom: 10px;
+  transition: all 0.2s ease;
+}
+.ni-opt-search:focus-within {
+  border-color: var(--ni-accent, #646464);
+  background: var(--ni-accent-5, rgba(100,100,100,0.05));
+  box-shadow: 0 0 0 3px var(--ni-accent-12, rgba(100,100,100,0.12));
+}
+.ni-opt-search svg { color: var(--text-tertiary); flex-shrink: 0; }
+.ni-opt-search input {
+  background: none; border: none; outline: none;
+  color: white; font-size: 13px; width: 100%; font-family: inherit;
+}
+.ni-opt-search input::placeholder { color: rgba(255,255,255,0.18); }
+
+.ni-opt-walk-list {
+  display: flex; flex-direction: column; gap: 3px;
+  max-height: 500px; overflow-y: auto; padding-right: 4px;
+}
+.ni-opt-walk-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px; background: rgba(255,255,255,0.02);
+  border: 1px solid var(--bg-secondary); border-radius: 8px;
+  cursor: pointer; transition: all 0.15s ease; font-family: inherit;
+  color: rgba(255,255,255,0.6); font-size: 13px; font-weight: 400;
+}
+.ni-opt-walk-item:hover {
+  background: var(--bg-secondary);
+  border-color: var(--bg-tertiary);
+  color: white; transform: translateX(2px);
+}
+.ni-opt-walk-item.active {
+  background: var(--ni-accent-10, rgba(100,100,100,0.10));
+  border-color: var(--ni-accent-30, rgba(100,100,100,0.30));
+  color: var(--ni-accent, #646464); font-weight: 500;
+}
+.ni-opt-walk-item.active svg { color: var(--ni-accent, #646464); }
+.ni-opt-walk-name { flex: 1; }
+
+/* ============================================================================
+   DRAG GHOST
+   ============================================================================ */
+.ni-drag-ghost {
+  position: fixed; pointer-events: none; z-index: 99999;
+  width: 72px; height: 72px; transform: translate(-50%, -50%);
+  opacity: 0.85; filter: drop-shadow(0 6px 20px rgba(0,0,0,0.6));
+}
+.ni-drag-ghost img { width: 100%; height: 100%; object-fit: contain; }
+
+/* ============================================================================
+   CONTEXT MENU — même langage que les sous-éléments du character creator :
+   panneau #0a0a0ac7 + contour --bg-tertiary, blocs d'info en rangées claires
+   (#ffffff0d), titres de section en capitales, boutons secondaires bordés et
+   action principale teintée de l'accent.
+   ============================================================================ */
+.ni-context-menu {
+  position: fixed; z-index: 100000;
+  width: 300px;
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 10px;
+  background: #0a0a0ae0;
+  border: 1px solid var(--bg-tertiary);
+  border-radius: 14px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.04);
+  transform-origin: top left;
+  animation: niCtxIn 0.18s cubic-bezier(0.16,1,0.3,1) both;
+}
+@keyframes niCtxIn {
+  from { opacity: 0; transform: translateY(-4px) scale(0.97); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---- En-tête ---- */
+.ni-ctx-header { display: flex; align-items: center; gap: 11px; }
+/* Vignette claire, reprise de .cc-style-img : un item sombre reste lisible */
+.ni-ctx-thumb {
+  width: 52px; height: 52px; flex-shrink: 0;
+  border-radius: 10px;
+  border: 1px solid var(--bg-tertiary);
+  background: radial-gradient(circle at 50% 38%, rgba(255,255,255,0.17) 0%, rgba(255,255,255,0.05) 68%, rgba(255,255,255,0.02) 100%);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+.ni-ctx-thumb img { width: 80%; height: 80%; object-fit: contain; pointer-events: none; }
+.ni-ctx-header-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ni-ctx-eyebrow {
+  font-size: 10px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 1.1px;
+  color: var(--ni-accent-70w, var(--text-tertiary));
+}
+.ni-ctx-header-name {
+  font-size: 15px; font-weight: 700; letter-spacing: -0.2px; color: #fff;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ni-ctx-weight {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11px; font-weight: 500; color: var(--text-secondary);
+}
+.ni-ctx-desc {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: #ffffff0d;
+  font-size: 11.5px; line-height: 1.45; color: var(--text-secondary);
+}
+
+/* ---- Blocs d'info (kevlar, permis, série, durabilité) ---- */
+.ni-ctx-card {
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #ffffff0d;
+}
+.ni-ctx-card-title {
+  font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 1px;
+}
+.ni-ctx-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ni-ctx-row-label { font-size: 11px; font-weight: 500; color: var(--text-secondary); }
+.ni-ctx-row-value {
+  font-size: 12px; font-weight: 600; color: #fff;
+  text-align: right; min-width: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ni-ctx-mono { font-family: 'Courier New', monospace; letter-spacing: 0.3px; font-size: 11px; }
+.ni-ctx-bar {
+  height: 4px; border-radius: 2px; overflow: hidden;
+  background: var(--bg-tertiary);
+}
+.ni-ctx-bar-fill { height: 100%; border-radius: 2px; transition: width 0.3s ease; }
+.ni-ctx-badge {
+  align-self: flex-start;
+  padding: 3px 8px; border-radius: 6px;
+  background: var(--ni-accent-15, rgba(255,255,255,0.06));
+  border: 1px solid var(--ni-accent-30, var(--bg-tertiary));
+  font-size: 9.5px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase;
+  color: var(--ni-accent-70w, #fff);
+}
+
+/* Permis : couleur propre à chaque document */
+.ni-ctx-license-identity_card .ni-ctx-license-type { color: rgba(147, 197, 253, 0.9); }
+.ni-ctx-license-drive .ni-ctx-license-type { color: rgba(134, 239, 172, 0.9); }
+.ni-ctx-license-weapon .ni-ctx-license-type { color: rgba(252, 165, 165, 0.9); }
+.ni-ctx-license-cats { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.ni-ctx-license-cat {
+  padding: 2px 8px; border-radius: 5px;
+  font-size: 10px; font-weight: 600;
+  background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.8);
+  border: 1px solid var(--bg-tertiary);
+}
+.ni-ctx-license-drive .ni-ctx-license-cat {
+  background: rgba(34, 197, 94, 0.12); color: rgba(134, 239, 172, 0.9); border-color: rgba(34, 197, 94, 0.2);
+}
+.ni-ctx-license-weapon .ni-ctx-license-cat {
+  background: rgba(239, 68, 68, 0.12); color: rgba(252, 165, 165, 0.9); border-color: rgba(239, 68, 68, 0.2);
+}
+
+/* ---- Actions ---- */
+.ni-ctx-section-title {
+  margin-top: 2px;
+  font-size: 10.5px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 1px;
+  color: var(--text-tertiary);
+}
+.ni-ctx-actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+/* Boutons secondaires (.cc-back-btn) : tuiles icône + libellé */
+.ni-ctx-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+  padding: 10px 6px;
+  border-radius: 9px;
+  border: 1px solid var(--bg-tertiary);
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-family: inherit; font-size: 11.5px; font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+.ni-ctx-btn:hover { background: var(--bg-tertiary); color: #fff; transform: translateY(-1px); }
+.ni-ctx-btn:active { transform: translateY(0); }
+.ni-ctx-btn svg { flex-shrink: 0; }
+.ni-ctx-btn.ni-ctx-wide {
+  grid-column: 1 / -1;
+  flex-direction: row; gap: 8px;
+  padding: 10px 12px;
+  font-size: 12.5px;
+}
+/* Action principale (.cc-add-btn) */
+.ni-ctx-btn.ni-ctx-primary {
+  background: var(--ni-accent-70, rgba(255,255,255,0.12));
+  border-color: var(--ni-accent-10, transparent);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.18);
+}
+.ni-ctx-btn.ni-ctx-primary:hover {
+  background: var(--ni-accent, rgba(255,255,255,0.18));
+  box-shadow: 0 6px 18px var(--ni-accent-40, transparent), inset 0 1px 0 rgba(255,255,255,0.18);
+}
+/* Suppression (.cc-reset) */
+.ni-ctx-btn.ni-ctx-danger:hover {
+  background: rgba(255, 80, 80, 0.2);
+  border-color: transparent;
+  color: #ff5050;
+}
+
+/* ============================================================================
+   RENAME MODAL
+   ============================================================================ */
+/* Fenêtres (renommer, quantité) — même langage que le menu contextuel et le
+   character creator : panneau #0a0a0a + contour --bg-tertiary, vignette
+   claire, filet accent sous l'en-tête, champ .cc-form-input, bouton
+   secondaire bordé et action principale teintée de l'accent. */
+.ni-rename-overlay {
+  position: fixed; inset: 0;
+  z-index: 100001;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(ellipse 70% 70% at 50% 50%, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.7) 100%);
+  animation: niRenameBgIn 0.2s ease both;
+}
+@keyframes niRenameBgIn { from { opacity: 0; } to { opacity: 1; } }
+.ni-rename-modal {
+  width: 380px; max-width: calc(100vw - 32px);
+  display: flex; flex-direction: column;
+  background: #0a0a0ae6;
+  border: 1px solid var(--bg-tertiary);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 25px 80px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.04);
+  animation: niRenameIn 0.28s cubic-bezier(0.16,1,0.3,1) both;
+}
+@keyframes niRenameIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.96); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---- En-tête ---- */
+.ni-modal-header {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 14px 12px 14px;
+}
+.ni-modal-thumb {
+  width: 52px; height: 52px; flex-shrink: 0;
+  border-radius: 10px;
+  border: 1px solid var(--bg-tertiary);
+  background: radial-gradient(circle at 50% 38%, rgba(255,255,255,0.17) 0%, rgba(255,255,255,0.05) 68%, rgba(255,255,255,0.02) 100%);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+.ni-modal-thumb img { width: 80%; height: 80%; object-fit: contain; pointer-events: none; }
+.ni-modal-heading { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ni-modal-eyebrow {
+  font-size: 10px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 1.2px;
+  color: var(--ni-accent-70w, var(--text-tertiary));
+}
+.ni-modal-title {
+  font-size: 16px; font-weight: 700; letter-spacing: -0.2px; color: #fff;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+/* Fermer (.cc-banner-close) */
+.ni-modal-close {
+  align-self: flex-start;
+  width: 30px; height: 30px; flex-shrink: 0;
+  border-radius: 9px; border: none;
+  background: var(--bg-secondary);
+  color: rgba(255,255,255,0.7);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+.ni-modal-close:hover { background: rgba(255, 70, 70, 0.85); color: #fff; }
+/* Filet accent sous l'en-tête (.cc-brand-sep) */
+.ni-modal-sep {
+  height: 2px; flex-shrink: 0;
+  background: linear-gradient(90deg,
+    transparent 0%, var(--ni-accent-70, rgba(255,255,255,0.3)) 30%, var(--ni-accent, #fff) 50%,
+    var(--ni-accent-70, rgba(255,255,255,0.3)) 70%, transparent 100%);
+  opacity: 0.85;
+  box-shadow: 0 0 14px var(--ni-accent-50, transparent);
+}
+
+/* ---- Corps ---- */
+.ni-rename-body {
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 14px;
+}
+.ni-rename-field { display: flex; flex-direction: column; gap: 6px; }
+.ni-rename-label {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 10.5px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 1px;
+  color: var(--text-tertiary);
+}
+.ni-rename-count { font-weight: 500; letter-spacing: 0.3px; color: var(--text-tertiary); }
+.ni-rename-max {
+  padding: 2px 8px; border-radius: 6px;
+  border: 1px solid var(--bg-tertiary);
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-family: inherit; font-size: 10px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.6px;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+.ni-rename-max:hover { background: var(--bg-tertiary); color: #fff; }
+/* Champ (.cc-form-input) */
+.ni-rename-input {
+  width: 100%; box-sizing: border-box;
+  background: var(--bg-secondary);
+  border: 1px solid var(--bg-tertiary);
+  border-radius: 9px;
+  padding: 11px 13px;
+  color: #fff; font-size: 14px; font-family: inherit;
+  outline: none;
+  transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+.ni-rename-input::placeholder { color: var(--text-tertiary); }
+.ni-rename-input:focus {
+  border-color: var(--ni-accent, #646464);
+  background: var(--bg-tertiary);
+  box-shadow: 0 0 0 2px var(--ni-accent-20, rgba(100,100,100,0.2));
+}
+.ni-rename-input::-webkit-inner-spin-button,
+.ni-rename-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* ---- Actions (.cc-add-bar) ---- */
+.ni-rename-actions {
+  display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px;
+  padding: 12px 14px;
+  border-top: 1px solid var(--bg-tertiary);
+}
+.ni-rename-actions button {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  font-family: inherit; font-size: 13px; font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.ni-rename-actions button:only-child { grid-column: 1 / -1; }
+.ni-rename-cancel {
+  background: var(--bg-secondary);
+  border: 1px solid var(--bg-tertiary);
+  color: var(--text-secondary);
+}
+.ni-rename-cancel:hover { background: var(--bg-tertiary); color: #fff; }
+.ni-rename-confirm {
+  background: var(--ni-accent-70, rgba(255,255,255,0.12));
+  border: 1px solid var(--ni-accent-10, transparent);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.18);
+}
+.ni-rename-confirm:hover {
+  background: var(--ni-accent, rgba(255,255,255,0.18));
+  box-shadow: 0 6px 18px var(--ni-accent-40, transparent), inset 0 1px 0 rgba(255,255,255,0.18);
+}
+.ni-rename-confirm:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
+.ni-rename-confirm:disabled:hover { background: var(--ni-accent-70, rgba(255,255,255,0.12)); }
+
+/* --- Quantité : rangées d'info claires (.cc-face-sliders) --- */
+.ni-quantity-info {
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #ffffff0d;
+}
+.ni-quantity-info-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  font-size: 11px; font-weight: 500; color: var(--text-secondary);
+}
+.ni-quantity-info-row b { color: #fff; font-size: 12px; font-weight: 600; }
+.ni-quantity-nospace {
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(239,68,68,0.08);
+  border: 1px solid rgba(239,68,68,0.25);
+}
+.ni-quantity-nospace-msg {
+  margin-top: 2px; padding-top: 8px;
+  border-top: 1px solid rgba(239,68,68,0.2);
+  color: rgba(255,160,160,0.9); font-size: 11.5px;
+}
+
+/* ============================================================================
+   NOTIFICATION
+   ============================================================================ */
+.ni-notification {
+  position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+  background: rgba(14,14,14,0.95); border: 1px solid var(--bg-tertiary);
+  border-radius: 10px; padding: 10px 22px;
+  color: rgba(255,255,255,0.85); font-size: 13px; font-weight: 500;
+  z-index: 100001;
+  animation: niNotifIn 0.25s cubic-bezier(0.16,1,0.3,1) forwards;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+}
+@keyframes niNotifIn {
+  from { opacity: 0; transform: translateX(-50%) translateY(12px) scale(0.95); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}
+
+/* ============================================================================
+   BAG ITEMS — Special rendering for backpack items in inventory
+   ============================================================================ */
+
+/* Bag item slot */
+.ni-bag-item {
+  position: relative;
+}
+/* .ni-bag-item .ni-item-content {
+  border: 1px solid rgba(59, 130, 246, 0.15);
+} */
+/* .ni-bag-item:hover .ni-item-content {
+  border-color: rgba(59, 130, 246, 0.3);
+} */
+/* .ni-bag-equipped .ni-item-content {
+  border-color: rgba(46, 204, 113, 0.3) !important;
+  box-shadow: 0 0 8px rgba(46, 204, 113, 0.08);
+} */
+
+/* Bag badge icon */
+.ni-bag-badge {
+  position: absolute;
+  top: 4px; right: 4px;
+  width: 18px; height: 18px;
+  background: rgba(59, 130, 246, 0.8);
+  border-radius: 5px;
+  display: flex; align-items: center; justify-content: center;
+  color: white;
+  z-index: 2;
+  pointer-events: none;
+}
+.ni-bag-equipped .ni-bag-badge {
+  background: rgba(46, 204, 113, 0.8);
+}
+
+/* Bag weight bar (reuses durability bar styles) */
+.ni-bag-weight-bar {
+  opacity: 1 !important;
+}
+
+/* Bag preview tooltip */
+.ni-bag-preview {
+  background: rgba(14, 14, 16, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 10px 14px;
+  min-width: 180px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+
+.ni-bag-preview-title {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+.ni-bag-preview-equipped {
+  font-size: 10px; font-weight: 600;
+  background: rgba(46, 204, 113, 0.2);
+  color: #2ecc71;
+  padding: 1px 6px;
+  border-radius: 4px;
+  margin-left: auto;
+}
+.ni-bag-preview-weight {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 11px; font-weight: 500;
+  color: rgba(255, 255, 255, 0.7);
+  margin-bottom: 6px;
+}
+.ni-bag-preview-stats {
+  display: flex; flex-wrap: wrap; gap: 4px 8px;
+  font-size: 11px; font-weight: 400;
+  color: var(--text-secondary);
+}
+.ni-bag-preview-hint {
+  margin-top: 6px;
+  font-size: 10px; font-weight: 500;
+  color: var(--text-tertiary);
+  text-align: center;
+}
+
+/* ============================================================================
+   LICENSE ITEM — Grid highlight + hover tooltip
+   ============================================================================ */
+/* .ni-license-item .ni-item-content {
+  border: 1px solid rgba(59, 130, 246, 0.15);
+}
+.ni-license-item:hover .ni-item-content {
+  border-color: rgba(59, 130, 246, 0.35);
+} */
+
+/* License preview tooltip (positioned like bag preview) */
+.ni-license-preview {
+  min-width: 200px;
+  max-width: 240px;
+  padding: 10px 12px;
+  background: rgba(14, 14, 16, 0.96);
+  border: 1px solid var(--bg-tertiary);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+/* Color accents per type */
+/* .ni-license-preview-identity_card { border-top: 2px solid rgba(59, 130, 246, 0.5); }
+.ni-license-preview-drive { border-top: 2px solid rgba(34, 197, 94, 0.5); }
+.ni-license-preview-weapon { border-top: 2px solid rgba(239, 68, 68, 0.5); } */
+
+.ni-license-preview-type {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--bg-tertiary);
+}
+.ni-license-preview-identity_card .ni-license-preview-type { color: rgba(147, 197, 253, 0.9); }
+.ni-license-preview-drive .ni-license-preview-type { color: rgba(134, 239, 172, 0.9); }
+.ni-license-preview-weapon .ni-license-preview-type { color: rgba(252, 165, 165, 0.9); }
+
+.ni-license-preview-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ni-license-preview-field {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.ni-license-preview-label {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+.ni-license-preview-value {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.85);
+}
+.ni-license-preview-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
+}
+.ni-license-preview-cat {
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+}
+.ni-license-preview-drive .ni-license-preview-cat {
+  background: rgba(34, 197, 94, 0.12);
+  color: rgba(134, 239, 172, 0.9);
+  border: 1px solid rgba(34, 197, 94, 0.2);
+}
+.ni-license-preview-weapon .ni-license-preview-cat {
+  background: rgba(239, 68, 68, 0.12);
+  color: rgba(252, 165, 165, 0.9);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+/* Close bag button in right panel header */
+.ni-panel-header-right {
+  display: flex; align-items: center; gap: 8px;
+}
+.ni-bag-close-btn {
+  width: 30px; height: 30px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--ni-surface);
+  border: 1px solid var(--ni-edge);
+  border-radius: 8px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.ni-bag-close-btn:hover {
+  background: rgba(231, 76, 60, 0.15);
+  border-color: #e74c3c;
+  color: #e74c3c;
+}
+
+/* ============================================================================
+   LOADING OVERLAY
+   ============================================================================ */
+.ni-loading-overlay {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 120%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  border-radius: 20px;
+  animation: fadeIn 0.15s ease-out;
+}
+
+.ni-loading-spinner {
+  width: 50px;
+  height: 50px;
+  border: 3px solid rgba(255, 255, 255, 0.1);
+  border-top-color: var(--ni-accent, #fff);
+  border-radius: 50%;
+  animation: niSpinLoader 0.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform;
+}
+
+@keyframes niSpinLoader {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================================================
+   ADMIN TABS — All Items & Staff Chest
+   ============================================================================ */
+.ni-hub-admin-tab {
+  display: flex; flex-direction: column; gap: 12px; height: 100%;
+}
+.ni-hub-admin-header {
+  display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+}
+.ni-hub-admin-title {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.8);
+  white-space: nowrap;
+}
+.ni-hub-admin-badge {
+  font-size: 10px; font-weight: 600; padding: 2px 6px;
+  border-radius: 10px; background: var(--bg-tertiary);
+  color: var(--text-secondary);
+}
+.ni-hub-admin-loading {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 10px; flex: 1; padding: 40px 0;
+  color: var(--text-tertiary); font-size: 12px;
+}
+.ni-hub-refresh-btn {
+  display: flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border-radius: 6px;
+  background: var(--bg-secondary); border: 1px solid var(--bg-tertiary);
+  color: var(--text-secondary); cursor: pointer;
+  transition: all 0.2s ease; flex-shrink: 0;
+}
+.ni-hub-refresh-btn:hover { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.7); }
+.ni-hub-refresh-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+@keyframes ni-spin { to { transform: rotate(360deg); } }
+.ni-spin { animation: ni-spin 0.8s linear infinite; }
+
+/* ============================================================================
+   KEVLAR ITEMS — Grid highlight, hover tooltip, context menu section
+   ============================================================================ */
+
+/* Grid item highlight */
+/* .ni-kevlar-item {
+  border: 1px solid rgba(59, 130, 246, 0.35) !important;
+  box-shadow: inset 0 0 12px rgba(59, 130, 246, 0.08);
+}
+.ni-kevlar-item:hover {
+  border-color: rgba(59, 130, 246, 0.55) !important;
+  box-shadow: inset 0 0 16px rgba(59, 130, 246, 0.12), 0 0 8px rgba(59, 130, 246, 0.1);
+} */
+
+/* Kevlar hover tooltip (positioned like bag preview) */
+.ni-kevlar-preview {
+  background: rgba(14, 14, 16, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  min-width: 180px;
+  padding: 10px 14px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+
+/* .ni-kevlar-preview-kevlar_light { border-top: 2px solid rgba(59, 130, 246, 0.6); }
+.ni-kevlar-preview-kevlar_medium { border-top: 2px solid rgba(245, 158, 11, 0.6); }
+.ni-kevlar-preview-kevlar_heavy { border-top: 2px solid rgba(239, 68, 68, 0.6); } */
+
+.ni-kevlar-preview-type {
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  letter-spacing: 0.3px;
+}
+.ni-kevlar-preview-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.ni-kevlar-preview-field {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.ni-kevlar-preview-label {
+  font-size: 10px;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.ni-kevlar-preview-value {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.85);
+}
+.ni-kevlar-preview-bar {
+  width: 100%;
+  height: 4px;
+  background: var(--bg-tertiary);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: 2px;
+}
+.ni-kevlar-preview-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.3s ease;
+}
+.ni-kevlar-preview-hint {
+  margin-top: 6px;
+  font-size: 9px;
+  color: var(--text-tertiary);
+  text-align: center;
+}
+
+/* ============================================================ */
+/* Metabolism Tab                                                */
+/* ============================================================ */
+.ni-meta-root {
+  --ni-meta-tier: var(--ni-accent, #27ae60);
+  display: flex; flex-direction: column; gap: 14px;
+  font-family: 'Outfit', sans-serif;
+  color: var(--text-primary);
+}
+
+.ni-meta-empty {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 10px; padding: 60px 20px; text-align: center; color: var(--text-secondary);
+}
+.ni-meta-empty-title { font-size: 14px; font-weight: 600; color: rgba(255,255,255,0.7); }
+.ni-meta-empty-sub   { font-size: 11px; }
+
+/* ----- Header ----- */
+.ni-meta-header {
+  display: flex; align-items: stretch; justify-content: space-between;
+  padding: 18px 20px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(20,20,22,0.95), rgba(14,14,16,0.95));
+  border: 1px solid var(--bg-secondary);
+  position: relative; overflow: hidden;
+}
+.ni-meta-header::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(circle at 20% 0%, var(--bg-secondary), transparent 60%);
+  pointer-events: none;
+}
+.ni-meta-header-left { display: flex; flex-direction: column; gap: 4px; position: relative; z-index: 1; }
+.ni-meta-header-eyebrow {
+  font-size: 9px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+.ni-meta-header-tier {
+  font-size: 22px; font-weight: 700; letter-spacing: 0.3px;
+  color: var(--ni-meta-tier);
+}
+.ni-meta-header-desc { font-size: 11px; color: var(--text-secondary); max-width: 280px; }
+
+.ni-meta-header-right {
+  display: flex; flex-direction: column; align-items: flex-end; justify-content: center;
+  gap: 2px; position: relative; z-index: 1;
+}
+.ni-meta-score { display: flex; align-items: baseline; gap: 4px; }
+.ni-meta-score-value {
+  font-size: 32px; font-weight: 700; line-height: 1;
+  color: var(--ni-meta-tier);
+  font-variant-numeric: tabular-nums;
+}
+.ni-meta-score-unit { font-size: 12px; color: var(--text-secondary); }
+.ni-meta-score-label {
+  font-size: 9px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-tertiary);
+}
+
+/* ----- Tier strip ----- */
+.ni-meta-tier-strip {
+  display: flex; gap: 6px; flex-wrap: wrap;
+}
+.ni-meta-tier-pill {
+  --tier-color: var(--text-tertiary);
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 10px;
+  font-size: 10px; font-weight: 500;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--bg-secondary);
+  color: var(--text-secondary);
+  transition: all 0.2s ease;
+}
+.ni-meta-tier-pill .ni-meta-tier-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--tier-color);
+}
+.ni-meta-tier-pill.is-active {
+  background: var(--bg-tertiary);
+  border-color: rgba(255,255,255,0.18);
+  color: var(--text-primary);
+}
+
+/* ----- Section titles ----- */
+.ni-meta-section-title {
+  font-size: 10px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.8px; color: var(--text-tertiary);
+  margin-top: 6px;
+}
+
+/* ----- Cards / grid ----- */
+.ni-meta-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+}
+.ni-meta-card,
+.ni-meta-stat {
+  background: rgba(20,20,22,0.85);
+  border: 1px solid var(--bg-secondary);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.ni-meta-card-title {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 10px; font-weight: 600; letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+/* ----- Stat bar ----- */
+.ni-meta-stat-head {
+  display: flex; align-items: center; justify-content: space-between;
+}
+.ni-meta-stat-label {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 11px; font-weight: 500; color: rgba(255,255,255,0.7);
+}
+.ni-meta-stat-value {
+  font-size: 13px; font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.ni-meta-stat-unit {
+  font-size: 10px; color: var(--text-tertiary); margin-left: 2px;
+}
+.ni-meta-stat-track {
+  height: 6px; background: var(--bg-secondary);
+  border-radius: 3px; overflow: hidden;
+}
+.ni-meta-stat-fill {
+  height: 100%; border-radius: 3px;
+  transition: width 0.4s ease;
+}
+.ni-meta-tone-good { background: var(--ni-meta-tier); }
+.ni-meta-tone-mid  { background: #b8a23a; }
+.ni-meta-tone-bad  { background: #c0392b; }
+.ni-meta-stat-hint {
+  font-size: 10px; color: var(--text-tertiary); line-height: 1.4;
+}
+
+/* ----- Calories card ----- */
+.ni-meta-cal { display: flex; align-items: baseline; gap: 4px; }
+.ni-meta-cal-current {
+  font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+.ni-meta-cal-target {
+  font-size: 11px; color: var(--text-secondary);
+}
+.ni-meta-cal-fill-low  { background: #c0392b; }
+.ni-meta-cal-fill-ok   { background: var(--ni-meta-tier); }
+.ni-meta-cal-fill-high { background: #d35400; }
+
+/* ----- Weight card ----- */
+.ni-meta-weight { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+.ni-meta-weight-current {
+  font-size: 20px; font-weight: 700; color: var(--text-primary);
+}
+.ni-meta-weight-current span { font-size: 11px; color: var(--text-secondary); margin-left: 2px; }
+.ni-meta-weight-delta {
+  font-size: 11px; color: var(--text-secondary);
+  display: inline-flex; align-items: baseline; gap: 6px;
+}
+.ni-meta-weight-delta.pos { color: #d35400; }
+.ni-meta-weight-delta.neg { color: #3498db; }
+.ni-meta-weight-ref { color: var(--text-tertiary); font-size: 10px; }
+
+.ni-meta-weight-track {
+  position: relative; height: 6px; border-radius: 3px;
+  background: linear-gradient(90deg,
+    rgba(52,152,219,0.25),
+    var(--bg-tertiary) 50%,
+    rgba(211,84,0,0.25));
+}
+.ni-meta-weight-marker {
+  position: absolute; top: -3px; width: 12px; height: 12px;
+  border-radius: 50%; transform: translateX(-50%);
+  background: var(--ni-meta-tier);
+  box-shadow: 0 0 0 2px rgba(0,0,0,0.6),
+              0 0 8px var(--text-tertiary);
+}
+.ni-meta-weight-neutral {
+  position: absolute; top: -1px; width: 2px; height: 8px;
+  background: var(--text-secondary); transform: translateX(-50%);
+}
+
+/* ----- Effects ----- */
+.ni-meta-effects {
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;
+}
+.ni-meta-effect {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px;
+  background: rgba(20,20,22,0.85);
+  border: 1px solid var(--bg-secondary);
+  border-radius: 10px;
+}
+.ni-meta-effect > svg { color: var(--ni-meta-tier); flex-shrink: 0; }
+.ni-meta-effect-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ni-meta-effect-label {
+  font-size: 10px; text-transform: uppercase; letter-spacing: 0.6px;
+  color: var(--text-secondary);
+}
+.ni-meta-effect-value {
+  font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+/* ----- Tips ----- */
+.ni-meta-tips { display: flex; flex-direction: column; gap: 6px; }
+.ni-meta-tip {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 12px;
+  font-size: 11px; line-height: 1.5;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--bg-secondary);
+  border-left: 2px solid rgba(255,255,255,0.15);
+  border-radius: 6px;
+  color: rgba(255,255,255,0.65);
+}
+.ni-meta-tip > svg { margin-top: 1px; flex-shrink: 0; color: var(--text-secondary); }
+.ni-meta-tip-warn {
+  border-left-color: #d35400;
+  background: rgba(211,84,0,0.04);
+}
+.ni-meta-tip-warn > svg { color: #d35400; }
+.ni-meta-tip-good {
+  border-left-color: var(--ni-meta-tier);
+  background: rgba(39,174,96,0.06);
+}
+.ni-meta-tip-good > svg { color: var(--ni-meta-tier); }
+
+/* ----- History ----- */
+.ni-meta-history { display: flex; flex-direction: column; gap: 4px; }
+.ni-meta-history-row {
+  display: grid;
+  grid-template-columns: 90px 1fr auto auto;
+  gap: 10px; align-items: center;
+  padding: 8px 12px;
+  font-size: 11px;
+  background: rgba(20,20,22,0.6);
+  border: 1px solid rgba(255,255,255,0.03);
+  border-radius: 6px;
+}
+.ni-meta-history-cat {
+  --cat-color: var(--text-tertiary);
+  font-size: 9px; font-weight: 600; letter-spacing: 0.6px;
+  text-transform: uppercase;
+  text-align: center;
+  padding: 3px 0;
+  border-radius: 4px;
+  background: var(--bg-secondary);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: var(--cat-color);
+}
+.ni-meta-history-label {
+  color: rgba(255,255,255,0.85);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ni-meta-history-cal {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+.ni-meta-history-time {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 10px; color: var(--text-tertiary);
+}
+.ni-meta-history-empty {
+  font-size: 11px; color: var(--text-tertiary);
+  text-align: center; padding: 20px;
+  background: rgba(20,20,22,0.4);
+  border: 1px dashed var(--bg-secondary);
+  border-radius: 8px;
+}
+
+/* ============================================================================
+   DEBUG GRID — Repère de mise en page (croix tous les 80px, points tous les 20px).
+   Purement visuel : ne capte aucun clic. Désactivable via SHOW_DEBUG_GRID.
+   ============================================================================ */
+.ni-debug-grid {
+  position: fixed;
+  inset: 0;
+  z-index: 100001;
+  pointer-events: none;
+  opacity: 0.35;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cg fill='white'%3E%3Crect x='32' y='39.5' width='17' height='1'/%3E%3Crect x='39.5' y='32' width='1' height='17'/%3E%3Crect x='39.5' y='0' width='1' height='1'/%3E%3Crect x='39.5' y='20' width='1' height='1'/%3E%3Crect x='39.5' y='60' width='1' height='1'/%3E%3Crect x='0' y='39.5' width='1' height='1'/%3E%3Crect x='20' y='39.5' width='1' height='1'/%3E%3Crect x='60' y='39.5' width='1' height='1'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 80px 80px;
+  background-position: -40px -40px;
+}

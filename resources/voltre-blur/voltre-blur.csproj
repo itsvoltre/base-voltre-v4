@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net452</TargetFramework>
+    <AssemblyName>voltre-blur.net</AssemblyName>
+    <OutputType>Library</OutputType>
+    <LangVersion>7.3</LangVersion>
+    <PlatformTarget>x64</PlatformTarget>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CitizenFX.Core" Version="1.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="CitizenFX.FiveM">
+      <HintPath>$(CitizenFXBaseDir)\citizen\clr2\lib\mono\4.5\v2\CitizenFX.FiveM.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="CitizenFX.FiveM.NativeImpl">
+      <HintPath>$(CitizenFXBaseDir)\citizen\clr2\lib\mono\4.5\v2\CitizenFX.FiveM.NativeImpl.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="CitizenFX.FiveM.Native">
+      <HintPath>$(CitizenFXBaseDir)\citizen\clr2\lib\mono\4.5\v2\Native\CitizenFX.FiveM.Native.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="PostBuild" AfterTargets="PostBuild">
+    <Copy SourceFiles="$(TargetDir)\$(AssemblyName).dll" DestinationFolder="$(ProjectDir)" />
+  </Target>
+
+</Project>

@@ -1,0 +1,102 @@
+# =====================================================================
+#  Base Voltre V4 - Exemple de configuration serveur
+# ---------------------------------------------------------------------
+#  1. Copiez ce fichier en "server.cfg" et renseignez vos valeurs.
+#  2. sv_licensekey : votre cle serveur Cfx.re (https://keymaster.fivem.net).
+#  3. LICENSE-KEY / SECRET-KEY : laisses vides. Le systeme de licence Voltre
+#     est desactive (voltre_offline_bypass "true"), la base tourne en autonome.
+#  4. Ne committez JAMAIS votre server.cfg rempli (secrets).
+# =====================================================================
+
+## Paramètres de base
+set mysql_connection_string "server=127.0.0.1;database=voltre_v4;userid=root;password="
+endpoint_add_tcp "0.0.0.0:30120"
+endpoint_add_udp "0.0.0.0:30120" 
+
+## Informations du serveur
+sv_hostname "Base Voltre V4"
+sets sv_projectName "Base Voltre V4"
+sets sv_projectDesc "Ne perdez plus de temps à configurer, commencez à jouer. La base premium référence pour les serveurs ambitieux."
+load_server_icon logo.png
+sets banner_detail "https://i.ibb.co/8DyGQ0tY/longue.png"
+sets banner_connecting "https://i.ibb.co/Gffr6tyh/discord2.png"
+sets activitypubFeed voltre@mastodon.social
+sv_maxclients 4
+## [txAdmin CFG validator]: onesync MUST only be set in the txAdmin settings page.
+# set onesync on  # requis par voltre-deps & la stack Voltre
+sv_endpointprivacy true  # Rend le serveur privé sur les listes publiques
+
+sv_scriptHookAllowed false
+sv_allowCheatCommands false
+sv_disableNetGame true
+
+sv_licensekey "changeme_cfxk_license_key"
+sv_enforceGameBuild 3751 #mp2025_01	- Money Fronts
+set steam_webApiKey "none"
+set resources_useSystemChat true
+sv_master1 ""
+ 
+set LICENSE-KEY ""
+set SECRET-KEY ""
+# OFFLINE-BYPASS (TEMPORAIRE — À SUPPRIMER AVANT TOUTE PUBLICATION)
+set voltre_offline_bypass "true"
+
+setr serverName "Voltre V4" 
+setr serverColor "~b~" 
+setr jsColor "^5" 
+setr bannerUrl ""
+
+setr serverCHAR "https://i.ibb.co/fzpwYPXH/logo.png"
+setr backgroundBanner "https://api.voltre.fr/media/discord_1777892943599.png?v=1777892946449"
+
+setr discordAPI "000000000000"
+setr boutiqueLink "voltre.tebex.io"
+setr serverDiscord "discord.gg/voltre"
+setr serverDiscord2 "https://discord.gg/voltre"
+setr r "44"
+setr g "156" 
+setr b "247"
+setr hexcolor "#C300F0"
+setr ox:primaryColor "blue"
+setr ox:primaryShade 8 
+setr FivemHudIndex "22"
+setr type "FA" 
+setr WL_MDP "AUCUN"
+setr Owner-IDUnique "1"
+
+## Add system admins
+add_ace group.admin command allow # allow all commands
+add_ace group.admin command.quit deny # but don't allow quit
+add_principal identifier.fivem:0000000 group.admin # remplacez par votre identifiant FiveM
+add_ace resource.voltre-loader command allow
+add_ace resource.voltre-core command allow
+add_ace resource.voltre-cache command allow
+
+# Besoins pour les ressources.
+setr sv_showBusySpinnerOnLoadingScreen false
+
+# -------------------------------------------------------------------
+# Ordre de demarrage
+# voltre-deps (ox_lib, oxmysql, ...) doit demarrer en PREMIER car le reste
+# reference @voltre-deps/modules/... au chargement.
+# -------------------------------------------------------------------
+ensure voltre-deps
+
+# Dependances tierces / maps : non fournies dans la version open source.
+# Placez vos propres maps dans resources/[streamings] puis decommentez :
+# start [dependance]
+# start [streamings]
+
+# Coeur de la base
+ensure voltre-loader
+ensure voltre-core
+ensure voltre-cache
+ensure voltre-image-maker
+ensure voltre-ui
+
+# Addon optionnel (flou ReShade, opt-in) :
+# ensure voltre-blur
+
+# NOTE : les apps lb-phone (crimenet, immo, taxi), le code tiers (dealwp,
+# dz-valohud) et l'outil d'injection ont ete retires de la version publique.
+

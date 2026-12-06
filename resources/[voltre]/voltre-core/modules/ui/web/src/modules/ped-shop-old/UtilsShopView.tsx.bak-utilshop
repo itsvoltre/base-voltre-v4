@@ -1,0 +1,7 @@
+import React from 'react';
+import { ShopProps } from './types';
+
+// TODO: Implement Barber / Makeup / Tattoo shop UI
+const UtilsShopView: React.FC<ShopProps> = () => null;
+
+export default UtilsShopView;

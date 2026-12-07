@@ -23,6 +23,30 @@ marchande pour les revendeurs et les arnaqueurs.
 Cette version est **autonome** : le système de licence propriétaire est
 désactivé et **aucun appel vers une infrastructure externe** n'est effectué.
 
+## Histoire de la base
+
+Le développement de la Base Voltre a **commencé en 2022**. Au fil des années,
+elle a évolué à travers plusieurs générations (**V1 → V2 → V3 → V4**), chacune
+réécrivant et enrichissant le framework maison basé sur ESX.
+
+<!-- TODO (à compléter par Voltre) : résumé du message d'explication du leak +
+     chronologie précise des différentes fuites (dates, versions concernées). -->
+
+La base a connu **plusieurs fuites** successives. Plutôt que de laisser des
+tiers la revendre ou s'en servir pour arnaquer, Voltre a choisi de la rendre
+**publique et gratuite** : une base diffusée librement n'a plus aucune valeur à
+la revente.
+
+## Prax Studio
+
+Cette base est partagée par l'équipe derrière **Prax Studio**.
+
+> 🌐 **Découvrez nos créations et nos offres FiveM sur
+> [prax-studio.fr](https://prax-studio.fr)**
+
+Pour des bases, scripts et serveurs sur mesure, du support et des projets
+professionnels, c'est chez Prax Studio que ça se passe.
+
 ## Contenu
 
 - `resources/[voltre]/voltre-core` — le cœur ESX de la base. Modules :
@@ -87,3 +111,11 @@ composants tiers restant sous leurs licences respectives (voir
 d'utilisation de FiveM/Cfx.re et des droits des contenus que vous ajoutez.
 
 Ce dépôt ne contient **aucun** contenu de Rockstar Games / Take-Two.
+
+---
+
+<div align="center">
+
+**Proposé par [Prax Studio](https://prax-studio.fr) · [prax-studio.fr](https://prax-studio.fr)**
+
+</div>

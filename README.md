@@ -55,9 +55,8 @@ un outil gratuit :
 ## Prax Studio
 
 Après cette base, place à **Prax** : un nouveau projet qui repart de zéro, avec
-une nouvelle direction artistique, **100 % légal** et une vraie structure
-(comptable, investisseurs, assistance juridique). L'objectif reste d'aider la
-communauté FR FiveM, avec aussi des outils gratuits à venir.
+une nouvelle direction artistique, **100 % légal** et une vraie structure. 
+L'objectif reste d'aider la communauté FR FiveM, avec aussi des outils gratuits à venir.
 
 > 🌐 **Découvrez le sur [prax-studio.fr](https://prax-studio.fr)**
 

@@ -48,3 +48,7 @@ Thumbs.db
 .vscode/
 .idea/
 .replxx_history
+
+# Donnees du serveur (recreees au demarrage)
+**/voltre-core/cache/*.json
+**/voltre-core/cache/backups/

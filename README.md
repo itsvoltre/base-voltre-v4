@@ -5,6 +5,20 @@ vendue, aujourd'hui publiée en libre accès.
 
 ESX · v4.0.40 · game build 3751
 
+## Aperçu
+
+HUD et éditeur d'interface :
+
+![HUD et éditeur d'interface](docs/images/hud.png)
+
+Inventaire :
+
+![Inventaire](docs/images/inventaire.png)
+
+Système de laboratoires :
+
+![Système de laboratoires](docs/images/labos.png)
+
 ## À propos
 
 La Base Voltre V4 était une base FiveM vendue sous licence. Après sa fuite et sa

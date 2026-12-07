@@ -18,34 +18,48 @@ est publiée ici **en libre accès** afin qu'elle n'ait plus aucune valeur
 marchande pour les revendeurs et les arnaqueurs.
 
 > ⚠️ **Si on vous vend « la Base Voltre V4 », c'est une arnaque : elle est
-> gratuite ici.**
+> gratuite ici.** Et méfiez-vous des versions qui circulent : la plupart des
+> *leaks* Voltre contiennent des **backdoors** (voir plus bas). **Ce dépôt est
+> la seule version propre et officielle.**
 
 Cette version est **autonome** : le système de licence propriétaire est
 désactivé et **aucun appel vers une infrastructure externe** n'est effectué.
 
-## Histoire de la base
+## L'histoire, en bref
 
-Le développement de la Base Voltre a **commencé en 2022**. Au fil des années,
-elle a évolué à travers plusieurs générations (**V1 → V2 → V3 → V4**), chacune
-réécrivant et enrichissant le framework maison basé sur ESX.
+La base Voltre, dans sa lignée, a **toujours été la même depuis 2021**, enrichie
+au fil des générations (**V1 → V2 → V3 → V4**) sur un framework maison basé sur
+ESX. Le projet « Voltre » a fini par être arrêté, et la **V4 a fuité** peu
+après — la **troisième fuite** de la base.
 
-<!-- TODO (à compléter par Voltre) : résumé du message d'explication du leak +
-     chronologie précise des différentes fuites (dates, versions concernées). -->
+Plutôt que de laisser des tiers la **revendre** ou s'approprier ce travail,
+Voltre a choisi de publier ici **la dernière version — propre, sûre et
+gratuite**. Une base diffusée librement n'a plus aucune valeur à la revente.
 
-La base a connu **plusieurs fuites** successives. Plutôt que de laisser des
-tiers la revendre ou s'en servir pour arnaquer, Voltre a choisi de la rendre
-**publique et gratuite** : une base diffusée librement n'a plus aucune valeur à
-la revente.
+### ⚠️ Backdoors : lisez ceci avant d'installer un *leak*
+
+La quasi-totalité des bases Voltre qui circulent via des *leaks* contiennent des
+**backdoors** et enregistrent vos informations. Les backdoors FiveM récentes
+parviennent à **sortir de la sandbox** et à accéder aux fichiers de la machine
+qui héberge le serveur ; une centaine de serveurs seraient déjà compromis.
+C'est ainsi que la V4 elle-même a fuité (code exécuté côté serveur sur une
+démo → injection dans le cache Lua → sortie de la sandbox).
+
+> ✅ **Cette version ne contient aucune backdoor et aucun lien vers une API.**
+> C'est la **seule** version officielle et sûre.
+
+Pour vérifier si vos propres ressources sont infectées, Voltre met à disposition
+un outil gratuit :
+**[fivem-anti-backdoor](https://github.com/itsvoltre/fivem-anti-backdoor)**.
 
 ## Prax Studio
 
-Cette base est partagée par l'équipe derrière **Prax Studio**.
+Après cette base, place à **Prax** : un nouveau projet qui repart de zéro, avec
+une nouvelle direction artistique, **100 % légal** et une vraie structure
+(comptable, investisseurs, assistance juridique). L'objectif reste d'aider la
+communauté FR FiveM, avec aussi des outils gratuits à venir.
 
-> 🌐 **Découvrez nos créations et nos offres FiveM sur
-> [prax-studio.fr](https://prax-studio.fr)**
-
-Pour des bases, scripts et serveurs sur mesure, du support et des projets
-professionnels, c'est chez Prax Studio que ça se passe.
+> 🌐 **Découvrez le sur [prax-studio.fr](https://prax-studio.fr)**
 
 ## Contenu
 
@@ -65,6 +79,9 @@ professionnels, c'est chez Prax Studio que ça se passe.
 ## Installation
 
 > Nécessite **MySQL/MariaDB** et un serveur **FiveM/txAdmin** (build 3751+).
+>
+> 💡 Le plus simple : donnez ce dépôt à une IA (comme **Claude**) et demandez-lui
+> de vous aider à la faire tourner.
 
 1. Clonez le dépôt dans le dossier `resources` de votre serveur :
    ```

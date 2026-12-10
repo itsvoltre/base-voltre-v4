@@ -7,7 +7,8 @@ respectives (voir chaque dossier) :
 | Composant | Dossier | Auteur / Projet | Licence |
 |---|---|---|---|
 | ox_lib | `resources/[voltre]/voltre-deps/modules/ox_lib` | Overextended | LGPL-3.0 |
-| oxmysql | `resources/[voltre]/voltre-deps/modules/oxmysql` | Overextended | MIT |
+| oxmysql 2.13.0 | `resources/[voltre]/voltre-deps/modules/oxmysql` | Overextended ([sources](https://github.com/overextended/oxmysql/tree/v2.13.0)) | LGPL-3.0 |
+| image-js 0.35.6 | `resources/[voltre]/voltre-cache/image-js.js` | [image-js](https://github.com/image-js/image-js) | MIT |
 | pma-voice | `resources/[voltre]/voltre-deps/modules/pma-voice` | AvarianKnight | GPL-3.0 |
 | PolyZone | `resources/[voltre]/voltre-deps/modules/polyzone` | mkafrin | MIT |
 | screenshot-basic | `resources/[voltre]/voltre-deps/modules/screenshot-basic` | Cfx.re | — |

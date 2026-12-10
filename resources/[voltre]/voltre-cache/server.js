@@ -1,6 +1,6 @@
 /// <reference types="@citizenfx/server" />
 
-const IJS = require('image-js');
+const IJS = require('./image-js.js');
 const fs = require('fs');
 const path = require('path');
 

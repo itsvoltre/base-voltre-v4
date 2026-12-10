@@ -21,6 +21,11 @@ build/
 **/dist/
 out/
 
+# Builds livres avec la base : rien a compiler pour l'utiliser
+!**/voltre-core/modules/ui/web/dist/
+!**/voltre-deps/modules/ox_lib/web/build/
+!**/voltre-deps/modules/oxmysql/dist/
+
 # Binaires compiles (.NET / C#)
 bin/
 obj/

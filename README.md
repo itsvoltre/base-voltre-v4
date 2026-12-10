@@ -69,32 +69,52 @@ disponible : https://github.com/itsvoltre/fivem-anti-backdoor
 
 ## Installation
 
-Nécessite MySQL/MariaDB et un serveur FiveM/txAdmin (build 3751+). Le plus
-simple est de donner ce dépôt à une IA comme Claude et de lui demander de vous
-aider à le faire tourner.
+Tout est déjà compilé (interfaces, ox_lib, oxmysql) : il n'y a **rien à builder**,
+et Node n'est pas nécessaire. Il faut une base de données MariaDB (10.4 ou plus)
+et un serveur FiveM/txAdmin récent, avec **OneSync activé** (réglages de txAdmin).
 
-1. Clonez le dépôt dans le dossier `resources` de votre serveur :
-   ```
-   cd server-data/resources
-   git clone <url-du-depot> [voltre-base]
-   ```
-2. Copiez la configuration d'exemple et renseignez vos valeurs :
-   ```
-   cp server.cfg.example server.cfg
-   ```
-   - `sv_licensekey` : votre clé Cfx.re (https://keymaster.fivem.net)
-   - `mysql_connection_string` : vos identifiants MySQL
-3. Installez les dépendances Node et buildez les UI (non incluses dans le
-   dépôt) :
-   ```
-   cd resources/[voltre]/voltre-core/modules/ui/web && npm install && npm run build
-   ```
-   Faites de même pour les autres ressources Node si besoin.
-4. Les caches d'images ne sont pas fournis (régénérables via
-   `voltre-image-maker`). L'inventaire fonctionne, mais certaines icônes seront
-   absentes tant que le cache n'est pas généré.
-5. Importez les migrations SQL présentes dans les ressources, puis démarrez le
-   serveur.
+1. Téléchargez le dépôt (bouton **Code** puis **Download ZIP**, ou `git clone`).
+2. Copiez le dossier `resources/[voltre]` dans le dossier `resources` de votre
+   serveur. Gardez le nom `[voltre]`, crochets compris : le chemin final est
+   `resources/[voltre]/voltre-core`.
+3. Créez une base de données vide, puis importez-y `sql/voltre_v4.sql`
+   (phpMyAdmin, HeidiSQL…). Il contient les tables et les données de départ
+   (objets, métiers, grades, véhicules). Les autres fichiers `.sql` des
+   ressources n'ont pas besoin d'être importés.
+4. Copiez `server.cfg.example` en `server.cfg` à la racine de votre serveur (à
+   côté du dossier `resources`) et renseignez :
+   - `sv_licensekey` : votre clé Cfx.re (https://portal.cfx.re)
+   - `mysql_connection_string` : l'adresse, le nom de la base, l'utilisateur et
+     le mot de passe MySQL
+5. Démarrez le serveur. La console doit afficher
+   `Database server connection established!`.
+
+Chez un hébergeur (ZAP-Hosting, etc.), les étapes sont les mêmes : envoyez
+`[voltre]` par FTP, importez le SQL dans le phpMyAdmin de l'hébergeur, et
+reprenez les identifiants MySQL qu'il vous donne.
+
+Les caches d'images ne sont pas fournis (régénérables via `voltre-image-maker`).
+L'inventaire fonctionne, mais certaines icônes seront absentes tant que le cache
+n'est pas généré.
+
+### Erreurs fréquentes
+
+| Message | Cause |
+|---|---|
+| `Unable to load UI. Build ox_lib` ou `No such export awaitConnection` | Version du dépôt d'avant le 10/12/2026, ou envoi FTP incomplet : reprenez le dossier `[voltre]` en entier |
+| `Cannot find module 'image-js'` | Même cause |
+| `Unable to establish a connection to the database` | `mysql_connection_string` incorrect, ou base de données éteinte |
+| `Table '…' doesn't exist` | `sql/voltre_v4.sql` n'a pas été importé dans la bonne base |
+
+### Modifier les interfaces
+
+Seulement si vous changez leur code source (Node 22) :
+
+```
+cd "resources/[voltre]/voltre-core/modules/ui/web"
+npm ci
+npm run build
+```
 
 ## Autonomie
 

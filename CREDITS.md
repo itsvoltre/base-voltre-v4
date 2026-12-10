@@ -14,6 +14,10 @@ respectives (voir chaque dossier) :
 | screenshot-basic | `resources/[voltre]/voltre-deps/modules/screenshot-basic` | Cfx.re | — |
 | xsound, cron, sessionmanager, spawnmanager… | `resources/[voltre]/voltre-deps/modules/` | voir chaque module | — |
 
+Une partie des icônes d'interface (`voltre-cache/images`, `voltre-ui/web/images`)
+vient de [Font Awesome Free](https://fontawesome.com/license/free) (CC BY 4.0),
+recolorées. Certains visuels de boutique et de tablette sont générés par IA.
+
 > Les droits de chaque composant tiers appartiennent à leurs auteurs. Si vous
 > êtes l'auteur d'un composant et souhaitez une modification de son inclusion,
 > ouvrez une *issue*.
@@ -30,7 +34,8 @@ Pour des raisons de droits et de sécurité, ces éléments **ne sont pas** incl
   musiques des écrans de chargement).
 - **Outil d'injection** (`[addon]/inject`) — exploit de runtime, contraire à la
   ToS FiveM.
-- **Caches d'images générées** (régénérables avec `voltre-image-maker`).
+- **Images de véhicules et de vêtements** (à générer avec `voltre-image-maker`),
+  photos d'objets, marques réelles et visuels extraits du jeu.
 - **Secrets** (clés de licence, webhooks Discord, clé serveur Cfx.re).
 
 ## Appels réseau

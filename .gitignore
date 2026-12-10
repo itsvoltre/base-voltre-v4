@@ -32,6 +32,7 @@ obj/
 *.net.dll
 
 # Caches d'images generees (regenerables via voltre-image-maker)
+# Les images fournies avec la base sont deja suivies : en ajouter avec `git add -f`
 # NB: les crochets de [voltre] sont echappes (classe de caracteres en gitignore)
 **/voltre-cache/images/
 **/voltre-cache/home/

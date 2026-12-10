@@ -17,9 +17,7 @@ endpoint_add_udp "0.0.0.0:30120"
 sv_hostname "Base Voltre V4"
 sets sv_projectName "Base Voltre V4"
 sets sv_projectDesc "Ne perdez plus de temps à configurer, commencez à jouer. La base premium référence pour les serveurs ambitieux."
-load_server_icon logo.png
-sets banner_detail "https://i.ibb.co/8DyGQ0tY/longue.png"
-sets banner_connecting "https://i.ibb.co/Gffr6tyh/discord2.png"
+# load_server_icon logo.png  # icone 96x96 a placer a cote de server.cfg
 sets activitypubFeed voltre@mastodon.social
 sv_maxclients 4
 ## [txAdmin CFG validator]: onesync MUST only be set in the txAdmin settings page.
@@ -46,8 +44,8 @@ setr serverColor "~b~"
 setr jsColor "^5" 
 setr bannerUrl ""
 
-setr serverCHAR "https://i.ibb.co/fzpwYPXH/logo.png"
-setr backgroundBanner "https://api.voltre.fr/media/discord_1777892943599.png?v=1777892946449"
+setr serverCHAR "https://raw.githubusercontent.com/itsvoltre/base-voltre-v4/main/docs/images/logo.png" # logo des interfaces : remplacez par le lien direct de votre image
+setr backgroundBanner ""
 
 setr discordAPI "000000000000"
 setr boutiqueLink "voltre.tebex.io"

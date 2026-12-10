@@ -93,9 +93,16 @@ Chez un hébergeur (ZAP-Hosting, etc.), les étapes sont les mêmes : envoyez
 `[voltre]` par FTP, importez le SQL dans le phpMyAdmin de l'hébergeur, et
 reprenez les identifiants MySQL qu'il vous donne.
 
-Les caches d'images ne sont pas fournis (régénérables via `voltre-image-maker`).
-L'inventaire fonctionne, mais certaines icônes seront absentes tant que le cache
-n'est pas généré.
+### Images et logo
+
+- **Logo et couleur** : `serverCHAR` (lien direct vers une image) et `hexcolor`
+  dans `server.cfg`.
+- **Images fournies** : armes, une partie des objets, boutique, tablettes et
+  icônes d'interface. Un objet sans image affiche un carton.
+- **Ajouter une image d'objet** : un fichier `.webp` au nom de l'objet dans
+  `resources/[voltre]/voltre-cache/images/items/` (par exemple `bread.webp`).
+- **Véhicules et vêtements** : non fournis, à générer en jeu avec
+  `voltre-image-maker`.
 
 ### Erreurs fréquentes
 
@@ -134,8 +141,9 @@ secrets. Détails dans [CREDITS.md](CREDITS.md).
 Projet fourni tel quel, sans garantie ni support. Il intègre des composants
 tiers restant sous leurs licences respectives (voir [CREDITS.md](CREDITS.md)).
 Vous êtes responsable du respect des conditions d'utilisation de FiveM/Cfx.re et
-des droits des contenus que vous ajoutez. Ce dépôt ne contient aucun contenu de
-Rockstar Games / Take-Two.
+des droits des contenus que vous ajoutez. Ce dépôt ne contient aucun fichier du jeu ;
+certaines images sont des captures en jeu. GTA V appartient à Rockstar Games /
+Take-Two.
 
 ## Prax
 

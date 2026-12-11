@@ -25,12 +25,15 @@ function Boutique.Open()
     end
     Boutique.isOpen = true
     boutiqueOpenTime = GetGameTimer()
+    Boutique.openToken = (Boutique.openToken or 0) + 1
+    local openToken = Boutique.openToken
 
     SetNuiFocus(true, true)
     SetNuiFocusKeepInput(false)
 
     -- Request items and daily shop from server
     ESX.TriggerServerCallback('voltre:boutique:getData', function(data)
+        if not Boutique.isOpen or Boutique.openToken ~= openToken then return end
         SendNUIMessage({
             action = 'boutique:open',
             userInfo = data.userInfo,
@@ -609,27 +612,14 @@ exports('CloseWeaponCustom', function()
 end)
 
 -- Commands 
-RegisterCommand("boutique", function()
-    if inPreview then
-        Boutique.StopPreview()
-        return
-    end
-    if Boutique.isOpen then
-        Boutique.Close()
-    else
-        Boutique.Open()
-    end
-end, false)
 local lastBoutiqueToggle = 0
-RegisterCommand("menuboutique", function()
-    -- Debounce: empêcher les doubles appuis (300ms)
+local function ToggleBoutique()
     local now = GetGameTimer()
     if now - lastBoutiqueToggle < 300 then
         return
     end
     lastBoutiqueToggle = now
-    
-    
+
     if inPreview then
         Boutique.StopPreview()
         return
@@ -639,7 +629,10 @@ RegisterCommand("menuboutique", function()
     else
         Boutique.Open()
     end
-end, false)
+end
+
+RegisterCommand("boutique", ToggleBoutique, false)
+RegisterCommand("menuboutique", ToggleBoutique, false)
 RegisterKeyMapping('menuboutique', 'Ouvrir la boutique', 'keyboard', 'F1')
 
 

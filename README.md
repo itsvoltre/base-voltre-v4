@@ -7,17 +7,17 @@ ESX · v4.1.0 · game build 3751
 
 ## Aperçu
 
-HUD et éditeur d'interface :
-
-![HUD et éditeur d'interface](docs/images/hud.png)
-
 Inventaire :
 
-![Inventaire](docs/images/inventaire.png)
+![Inventaire](docs/images/inventaire.jpg)
 
-Système de laboratoires :
+HUD et éditeur d'interface :
 
-![Système de laboratoires](docs/images/labos.png)
+![HUD et éditeur d'interface](docs/images/hud.jpg)
+
+Tablettes et magasins :
+
+![Tablettes et magasins](docs/images/tablettes.jpg)
 
 ## À propos
 

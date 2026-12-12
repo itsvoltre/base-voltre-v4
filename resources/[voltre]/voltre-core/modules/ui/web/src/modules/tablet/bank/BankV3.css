@@ -1,0 +1,12 @@
+/* Banque v3 — dans le cadre commun (kit/TabletShell). DA du 11/12/2026.
+   BankV3.gen.css est produit par refonte-ui/outils/neutralise.py (ne pas le retoucher) ;
+   les retouches à la main sont ici. */
+
+
+/* Le titre de la page est dans l'en-tête du cadre */
+.vt-tablet .bank-content-header-info h2 { display: none; }
+.vt-tablet .bank-content-header { margin-bottom: 14px; }
+
+/* Jauges et barres : l'accent */
+.vt-tablet .bank-chart-bar-fill,
+.vt-tablet .bank-loan-progress-fill { background: var(--vt-accent); }

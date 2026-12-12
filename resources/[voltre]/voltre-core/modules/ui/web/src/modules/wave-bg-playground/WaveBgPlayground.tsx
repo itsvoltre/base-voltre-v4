@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { X, Copy, Download, RefreshCw, Wand2 } from 'lucide-react';
 import { hashSize, renderWaveBgSVG, WaveBgParams } from './waveGen';
+import { Icon } from '@/kit';
 import './WaveBgPlayground.css';
 
 const GetParentResourceName = () => 'voltre-core';
@@ -78,7 +78,7 @@ const WaveBgPlayground: React.FC<Props> = ({ visible, onClose, primaryColor }) =
             <h1>Wave Background Playground</h1>
             <p>Génère des fonds en lignes/waves SVG, déterministes par taille.</p>
           </div>
-          <button className="wbg-close" onClick={onClose}><X size={18} /></button>
+          <button className="wbg-close" onClick={onClose}><Icon name="close" size={18} /></button>
         </header>
 
         <div className="wbg-body">
@@ -114,14 +114,14 @@ const WaveBgPlayground: React.FC<Props> = ({ visible, onClose, primaryColor }) =
               <ToggleRow label="Auto depuis la taille" value={autoSeed} onChange={setAutoSeed} />
               <NumberRow label="Seed" value={params.seed} min={0} max={0xffffffff} step={1} onChange={v => { setAutoSeed(false); update('seed', v >>> 0); }} />
               <div className="wbg-row-actions">
-                <button className="wbg-btn" onClick={() => { setAutoSeed(false); randomSeed(); }}><RefreshCw size={13} /> Aléatoire</button>
-                <button className="wbg-btn" onClick={() => { setAutoSeed(true); resetFromSize(); }}><Wand2 size={13} /> Depuis taille</button>
+                <button className="wbg-btn" onClick={() => { setAutoSeed(false); randomSeed(); }}><Icon name="refresh" size={13} /> Aléatoire</button>
+                <button className="wbg-btn" onClick={() => { setAutoSeed(true); resetFromSize(); }}><Icon name="wand_stars" size={13} /> Depuis taille</button>
               </div>
             </Section>
 
             <div className="wbg-export">
-              <button className="wbg-btn wbg-btn--primary" onClick={copySVG}><Copy size={14} /> Copier SVG</button>
-              <button className="wbg-btn" onClick={downloadSVG}><Download size={14} /> Télécharger</button>
+              <button className="wbg-btn wbg-btn--primary" onClick={copySVG}><Icon name="content_copy" size={14} /> Copier SVG</button>
+              <button className="wbg-btn" onClick={downloadSVG}><Icon name="download" size={14} /> Télécharger</button>
             </div>
           </aside>
 

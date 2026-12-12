@@ -1,0 +1,87 @@
+/* Objectifs v3 — DA du 11/12/2026 (refonte-ui/DA-VOLTRE.md).
+   ObjectivesV3.gen.css est produit par refonte-ui/outils/neutralise.py (ne pas le retoucher) ;
+   les retouches à la main sont ici. Même place (en haut, au centre) ; le texte, qui
+   tenait par des ombres, passe sur un panneau noir translucide. Jauge d'étapes en
+   accent. Tailles en --vt-u (1/1920 de l'écran). */
+
+#root .obj-container {
+  top: calc(var(--vt-u) * 24);
+  gap: calc(var(--vt-u) * 6);
+  min-width: calc(var(--vt-u) * 300);
+  max-width: calc(var(--vt-u) * 440);
+  padding: calc(var(--vt-u) * 16) calc(var(--vt-u) * 22) calc(var(--vt-u) * 18);
+  border-radius: var(--vt-r-panel);
+  background: var(--vt-panel);
+  color: var(--vt-text);
+  font-family: var(--vt-font);
+  transition: opacity var(--vt-t-in) var(--vt-ease), transform var(--vt-t-in) var(--vt-ease);
+}
+/* Entre depuis le haut de l'écran, son bord */
+#root .obj-container.obj-entering,
+#root .obj-container.obj-exiting { transform: translateX(-50%) translateY(calc(var(--vt-u) * -16)); }
+
+#root .obj-title {
+  font-size: calc(var(--vt-u) * 18);
+  font-weight: 800;
+  letter-spacing: -0.005em;
+  text-shadow: none;
+}
+#root .obj-progress-text {
+  font-size: var(--vt-fs-label);
+  font-weight: 600;
+  color: var(--vt-text-3);
+  text-shadow: none;
+}
+#root .obj-progress-text span { color: var(--vt-text); font-weight: 800; }
+
+/* Jauge : piste blanche, remplissage en accent */
+#root .obj-progress-bar {
+  align-self: stretch;
+  width: auto;
+  height: calc(var(--vt-u) * 6);
+  margin: calc(var(--vt-u) * 4) 0 calc(var(--vt-u) * 4);
+  border-radius: var(--vt-r-pill);
+  background: var(--vt-track);
+}
+#root .obj-progress-fill { border-radius: inherit; background: var(--vt-accent); box-shadow: none; transition: width var(--vt-t-in) var(--vt-ease); }
+
+#root .obj-step { gap: calc(var(--vt-u) * 4); margin-top: calc(var(--vt-u) * 2); }
+#root .obj-step-title { font-size: var(--vt-fs-value); font-weight: 700; color: var(--vt-text); text-shadow: none; }
+#root .obj-step-desc {
+  max-width: calc(var(--vt-u) * 390);
+  font-size: var(--vt-fs-body);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--vt-text-2);
+  text-shadow: none;
+}
+
+#root .obj-completed { gap: calc(var(--vt-u) * 4); margin-top: calc(var(--vt-u) * 2); }
+#root .obj-completed-icon {
+  width: calc(var(--vt-u) * 34);
+  height: calc(var(--vt-u) * 34);
+  margin-bottom: calc(var(--vt-u) * 2);
+  background: var(--vt-surface-hover);
+  color: var(--vt-text);
+}
+#root .obj-completed-icon .vt-icon { font-size: calc(var(--vt-u) * 20); }
+#root .obj-completed-text { font-size: var(--vt-fs-value); font-weight: 800; color: var(--vt-text); text-shadow: none; }
+#root .obj-completed-sub { font-size: var(--vt-fs-label); color: var(--vt-text-3); text-shadow: none; }
+
+/* Commande pour passer : une case discrète */
+#root .obj-skip-info {
+  gap: calc(var(--vt-u) * 6);
+  margin-top: calc(var(--vt-u) * 8);
+  padding: calc(var(--vt-u) * 5) calc(var(--vt-u) * 12);
+  border: 0;
+  border-radius: var(--vt-r-pill);
+  background: var(--vt-surface);
+}
+#root .obj-skip-label {
+  font-size: var(--vt-fs-label);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--vt-text-3);
+}
+#root .obj-skip-command { font-family: var(--vt-font); font-size: var(--vt-fs-label); font-weight: 800; color: var(--vt-text); }

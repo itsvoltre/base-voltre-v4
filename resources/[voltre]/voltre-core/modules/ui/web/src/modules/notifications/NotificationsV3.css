@@ -1,0 +1,153 @@
+/* ============================================================================
+   NOTIFICATIONS v3 — DA du 11/12/2026 (refonte-ui/DA-VOLTRE.md)
+
+   Même empilement et même place (HUD editor, ou en haut au centre quand une
+   interface est ouverte). Seul l'habillage change :
+   - panneau noir translucide, aucune bordure, ombre ni halo ;
+   - le type (succès, erreur, info, avertissement) se lit à l'icône Material,
+     pas à la couleur ; seule l'erreur garde un rouge discret (icône et barre) ;
+   - barre de temps en accent, bouton Accepter en accent, touches en KeyCap.
+   ============================================================================ */
+
+.vt-notif {
+  position: relative;
+  box-sizing: border-box;
+  width: calc(var(--vt-u) * 300);
+  padding: calc(var(--vt-u) * 12) calc(var(--vt-u) * 14);
+  border-radius: var(--vt-r-case);
+  background: var(--vt-panel);
+  color: var(--vt-text);
+  font-family: var(--vt-font);
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(calc(var(--vt-u) * -10));
+  transition:
+    opacity var(--vt-t-in) var(--vt-ease),
+    transform var(--vt-t-in) var(--vt-ease),
+    width var(--vt-t-in) var(--vt-ease),
+    padding var(--vt-t-in) var(--vt-ease);
+}
+.vt-notif.from-bottom { transform: translateY(calc(var(--vt-u) * 10)); }
+.vt-notif.is-active { opacity: 1; transform: none; }
+.vt-notif.is-hiding { opacity: 0; }
+/* Notification identique reçue à nouveau : petite pulsation, pas de halo */
+.vt-notif.is-flashing { animation: vtNotifPulse 0.3s var(--vt-ease); }
+@keyframes vtNotifPulse { 50% { transform: scale(1.03); } }
+
+/* Interface ouverte : un peu plus petite, en haut au centre */
+.vt-notif.is-compact {
+  width: calc(var(--vt-u) * 270);
+  padding: calc(var(--vt-u) * 10) calc(var(--vt-u) * 12);
+}
+
+/* ---- Contenu : pastille + texte ---- */
+.vt-notif-body {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--vt-u) * 12);
+}
+.vt-notif-badge {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--vt-u) * 34);
+  height: calc(var(--vt-u) * 34);
+  border-radius: calc(var(--vt-u) * 10);
+  background: var(--vt-surface-hover);
+  color: var(--vt-text);
+  font-size: calc(var(--vt-u) * 20);
+  overflow: hidden;
+}
+.vt-notif-badge.has-image { background: transparent; }
+.vt-notif-badge img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vt-notif.is-error .vt-notif-badge { color: var(--vt-danger); }
+.vt-notif.is-compact .vt-notif-badge {
+  width: calc(var(--vt-u) * 28);
+  height: calc(var(--vt-u) * 28);
+  border-radius: calc(var(--vt-u) * 8);
+  font-size: calc(var(--vt-u) * 17);
+}
+
+.vt-notif-text { flex: 1; min-width: 0; }
+.vt-notif-title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: calc(var(--vt-u) * 6);
+  margin-bottom: calc(var(--vt-u) * 2);
+  font-size: calc(var(--vt-u) * 13.5);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--vt-text);
+}
+.vt-notif-subject {
+  font-size: var(--vt-fs-label);
+  font-weight: 600;
+  color: var(--vt-text-3);
+}
+.vt-notif-message {
+  font-size: calc(var(--vt-u) * 13);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--vt-text-2);
+  overflow-wrap: anywhere;
+}
+/* Notification simple : le message est le seul texte, il passe en blanc */
+.vt-notif-standard .vt-notif-message { color: var(--vt-text); }
+.vt-notif.is-compact .vt-notif-message { font-size: calc(var(--vt-u) * 12.5); }
+
+/* Codes couleur GTA */
+.vt-notif .vt-notif-strong { font-weight: 700; color: var(--vt-text); }
+.vt-notif .vt-notif-danger { color: var(--vt-danger); }
+.vt-notif .vt-notif-dim { color: var(--vt-text-3); }
+
+/* ---- Notification à accepter ---- */
+.vt-notif-actions {
+  display: flex;
+  gap: calc(var(--vt-u) * 8);
+  margin-top: calc(var(--vt-u) * 12);
+}
+.vt-notif .vt-notif-btn {
+  flex: 1;
+  height: calc(var(--vt-u) * 36);
+  padding: 0 calc(var(--vt-u) * 12);
+  font-size: calc(var(--vt-u) * 13);
+}
+
+/* ---- Épinglée, empilée ---- */
+.vt-notif-pin {
+  position: absolute;
+  top: calc(var(--vt-u) * 8);
+  right: calc(var(--vt-u) * 8);
+  font-size: calc(var(--vt-u) * 14);
+  color: var(--vt-text-3);
+}
+.vt-notif-stack {
+  position: absolute;
+  top: calc(var(--vt-u) * 8);
+  right: calc(var(--vt-u) * 8);
+  min-width: calc(var(--vt-u) * 22);
+  height: calc(var(--vt-u) * 20);
+  padding: 0 calc(var(--vt-u) * 6);
+  border-radius: var(--vt-r-pill);
+  background: var(--vt-surface-sel);
+  color: var(--vt-text);
+  font-size: var(--vt-fs-small);
+  font-weight: 800;
+  line-height: calc(var(--vt-u) * 20);
+  text-align: center;
+}
+.vt-notif-pin + .vt-notif-stack { right: calc(var(--vt-u) * 28); }
+
+/* ---- Barre de temps : en bas, sans rail ---- */
+.vt-notif-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--vt-u) * 3);
+  overflow: hidden;
+}
+.vt-notif-progress > div { height: 100%; background: var(--vt-accent); }
+.vt-notif.is-error .vt-notif-progress > div { background: var(--vt-danger); }

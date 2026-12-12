@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { cacheImg } from '@shared/cacheVersion'
+import { Icon, KeyCap } from '@/kit'
+import './MenuV3.css'
 
 export interface GridItem {
   name: string
@@ -78,9 +80,7 @@ const ItemCell = React.memo(({ item, mode, primaryColor, onClick }: {
         )}
         {!inView && !error && (
           <div className="igp-img-placeholder">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="igp-placeholder-icon">
-              <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
-            </svg>
+            <Icon name="package_2" className="igp-placeholder-icon" />
           </div>
         )}
       </div>
@@ -159,7 +159,7 @@ export default function ItemGridPanelComponent({ visible, items, title, mode, pr
   }
 
   return (
-    <div className="igp-overlay" onClick={handleClose}>
+    <div className="igp-overlay igp-v3" onClick={handleClose}>
       <div
         className="igp-panel"
         onClick={e => e.stopPropagation()}
@@ -174,24 +174,19 @@ export default function ItemGridPanelComponent({ visible, items, title, mode, pr
           <div className="igp-header-right">
             <div className="igp-count">{filtered.length} résultat{filtered.length !== 1 ? 's' : ''}</div>
             <button className="igp-close" onClick={handleClose}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-                <path d="M18 6L6 18M6 6l12 12"/>
-              </svg>
+              <Icon name="close" />
             </button>
           </div>
         </div>
 
         {/* Search */}
         <div className="igp-search-wrap">
-          <svg className="igp-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <circle cx="11" cy="11" r="8"/>
-            <path d="M21 21l-4.35-4.35" strokeLinecap="round"/>
-          </svg>
+          <Icon name="search" className="igp-search-icon" />
           <input
             ref={searchRef}
             className="igp-search"
             type="text"
-            placeholder="Rechercher par nom..."
+            placeholder="Rechercher par nom…"
             value={search}
             onChange={e => {
               setSearch(e.target.value)
@@ -211,9 +206,7 @@ export default function ItemGridPanelComponent({ visible, items, title, mode, pr
           />
           {search && (
             <button className="igp-search-clear" onClick={() => { setSearch(''); searchRef.current?.focus() }}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                <path d="M18 6L6 18M6 6l12 12"/>
-              </svg>
+              <Icon name="close" />
             </button>
           )}
         </div>
@@ -234,11 +227,7 @@ export default function ItemGridPanelComponent({ visible, items, title, mode, pr
             </div>
           ) : (
             <div className="igp-empty">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="igp-empty-icon">
-                <circle cx="11" cy="11" r="8"/>
-                <path d="M21 21l-4.35-4.35" strokeLinecap="round"/>
-                <path d="M8 11h6" strokeLinecap="round"/>
-              </svg>
+              <Icon name="search_off" className="igp-empty-icon" />
               <span>Aucun résultat pour "{search}"</span>
             </div>
           )}
@@ -247,7 +236,7 @@ export default function ItemGridPanelComponent({ visible, items, title, mode, pr
         {/* Footer */}
         <div className="igp-footer">
           <span className="igp-footer-hint">Cliquez sur un élément pour le sélectionner</span>
-          <span className="igp-footer-hint">ESC pour fermer</span>
+          <span className="igp-footer-hint"><KeyCap>Échap</KeyCap> Fermer</span>
         </div>
       </div>
     </div>

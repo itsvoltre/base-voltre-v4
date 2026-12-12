@@ -1,0 +1,234 @@
+/* Cadre commun des tablettes — maquette « Tablette 2 v3 » (1600 × 900) */
+.vt-tablet {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: grid;
+  grid-template-columns: calc(var(--vt-u) * 76) 1fr;
+  gap: calc(var(--vt-u) * 54);
+  padding: calc(var(--vt-u) * 40) calc(var(--vt-u) * 64) calc(var(--vt-u) * 36) calc(var(--vt-u) * 40);
+  box-sizing: border-box;
+  /* Le jeu reste visible, assombri surtout du côté du texte */
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.74) 45%, rgba(0, 0, 0, 0.5) 100%);
+  color: var(--vt-text);
+  font-family: var(--vt-font);
+  user-select: none;
+  /* « backwards » : une fois entrée, la tablette ne garde aucun transform, sinon les fenêtres en position fixed resteraient prises dans le cadre */
+  animation: vtTabletIn var(--vt-t-in) var(--vt-ease) backwards;
+}
+.vt-tablet.vt-tablet-hiding { animation: vtTabletOut 0.28s var(--vt-ease) forwards; pointer-events: none; }
+.vt-tablet *, .vt-tablet *::before, .vt-tablet *::after { box-sizing: border-box; }
+.vt-tablet input, .vt-tablet textarea { user-select: text; }
+
+/* Plein écran : fondu et léger zoom qui se pose, jamais de glissement */
+@keyframes vtTabletIn { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: none; } }
+@keyframes vtTabletOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(1.02); } }
+
+/* ---- Barre des sections ---- */
+.vt-tablet-rail { display: flex; flex-direction: column; align-items: center; gap: calc(var(--vt-u) * 26); min-height: 0; }
+.vt-tablet-logo { width: calc(var(--vt-u) * 52); height: calc(var(--vt-u) * 46); object-fit: contain; flex-shrink: 0; }
+.vt-tablet-apps {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--vt-u) * 10);
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.vt-tablet-apps::-webkit-scrollbar { display: none; }
+.vt-tablet-app {
+  width: calc(var(--vt-u) * 76);
+  height: calc(var(--vt-u) * 76);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--vt-u) * 7);
+  padding: 0 calc(var(--vt-u) * 4);
+  border: 0;
+  border-radius: var(--vt-r-case);
+  background: var(--vt-surface);
+  color: var(--vt-text);
+  font-family: var(--vt-font);
+  cursor: pointer;
+  transition: background var(--vt-t-hover) ease-in-out;
+}
+.vt-tablet-app:hover { background: var(--vt-surface-hover); }
+.vt-tablet-app .vt-icon { font-size: calc(var(--vt-u) * 21); }
+.vt-tablet-app > span:not(.vt-icon) {
+  max-width: 100%;
+  font-size: calc(var(--vt-u) * 11.5);
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vt-tablet-app.active { background: var(--vt-accent); color: var(--vt-on-accent); }
+
+/* ---- Colonne principale ---- */
+.vt-tablet-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.vt-tablet-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: calc(var(--vt-u) * 24);
+  margin-bottom: calc(var(--vt-u) * 26);
+  flex-shrink: 0;
+}
+.vt-tablet-heading { min-width: 0; }
+.vt-tablet-eyebrow {
+  margin: calc(var(--vt-u) * 14) 0 calc(var(--vt-u) * 8);
+  font-size: var(--vt-fs-body);
+  font-weight: 600;
+  color: var(--vt-text-3);
+}
+.vt-tablet-title {
+  margin: 0;
+  font-size: var(--vt-fs-big);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vt-tablet-header-right { display: flex; align-items: center; gap: calc(var(--vt-u) * 8); flex-shrink: 0; }
+.vt-tablet-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: calc(var(--vt-u) * 8);
+  animation: vtTabletPage 0.3s var(--vt-ease) backwards;
+}
+.vt-tablet-content::-webkit-scrollbar { width: calc(var(--vt-u) * 4); }
+.vt-tablet-content::-webkit-scrollbar-thumb { background: var(--vt-surface-sel); border-radius: 99px; }
+@keyframes vtTabletPage { from { opacity: 0; transform: translate3d(0, calc(var(--vt-u) * 8), 0); } to { opacity: 1; transform: none; } }
+
+.vt-tablet-keys {
+  display: flex;
+  gap: calc(var(--vt-u) * 22);
+  margin-top: calc(var(--vt-u) * 22);
+  flex-shrink: 0;
+}
+.vt-tablet-keyhint {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--vt-u) * 8);
+  font-size: var(--vt-fs-body);
+  font-weight: 600;
+  color: var(--vt-text-2);
+}
+
+/* ---- Briques de contenu réutilisables par toutes les tablettes ---- */
+.vt-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--vt-u) * 200), 1fr)); gap: calc(var(--vt-u) * 14); }
+.vt-stat {
+  padding: calc(var(--vt-u) * 20) calc(var(--vt-u) * 20) calc(var(--vt-u) * 18);
+  border-radius: var(--vt-r-case);
+  background: var(--vt-surface);
+  min-width: 0;
+}
+.vt-stat-label {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--vt-u) * 7);
+  font-size: var(--vt-fs-label);
+  font-weight: 600;
+  color: var(--vt-text-3);
+}
+.vt-stat-label .vt-icon { font-size: calc(var(--vt-u) * 15); }
+.vt-stat-value {
+  margin-top: calc(var(--vt-u) * 10);
+  font-size: calc(var(--vt-u) * 30);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vt-stat-value small { margin-left: calc(var(--vt-u) * 4); font-size: calc(var(--vt-u) * 14); font-weight: 600; color: var(--vt-text-4); }
+.vt-section-title {
+  margin: calc(var(--vt-u) * 26) 0 calc(var(--vt-u) * 12);
+  font-size: var(--vt-fs-label);
+  font-weight: 700;
+  color: var(--vt-text-3);
+}
+.vt-card { padding: calc(var(--vt-u) * 20); border-radius: var(--vt-r-panel); background: var(--vt-panel); }
+.vt-list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--vt-u) * 12);
+  padding: calc(var(--vt-u) * 7) 0;
+  font-size: var(--vt-fs-body);
+}
+.vt-list-row b { font-weight: 800; white-space: nowrap; }
+.vt-actions { display: flex; flex-wrap: wrap; gap: calc(var(--vt-u) * 10); }
+
+/* Message de retour d'une tablette (succès, erreur), posé au-dessus du cadre */
+.vt-tablet-toast.vt-tablet-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--vt-u) * 36);
+  top: auto;
+  right: auto;
+  transform: translateX(-50%);
+  z-index: 9100;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--vt-u) * 10);
+  padding: calc(var(--vt-u) * 12) calc(var(--vt-u) * 18);
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  background: rgba(0, 0, 0, 0.85);
+  box-shadow: none;
+  color: var(--vt-text);
+  font-family: var(--vt-font);
+  font-size: var(--vt-fs-body);
+  font-weight: 600;
+}
+.vt-tablet-toast.vt-tablet-toast .vt-icon { font-size: calc(var(--vt-u) * 18); }
+
+/* Champs de saisie des tablettes : surface blanche, sans bordure */
+.vt-tablet input:not([type='checkbox']):not([type='radio']):not([type='range']),
+.vt-tablet textarea,
+.vt-tablet select {
+  background-color: var(--vt-surface);
+  border-color: transparent;
+  color: var(--vt-text);
+  font-family: var(--vt-font);
+  outline: none;
+}
+.vt-tablet input:not([type='checkbox']):not([type='radio']):not([type='range']):focus,
+.vt-tablet textarea:focus,
+.vt-tablet select:focus { background-color: var(--vt-surface-hover); }
+.vt-tablet input::placeholder, .vt-tablet textarea::placeholder { color: var(--vt-text-3); }
+
+/* Pages anciennes mises à l'échelle par zoom (useScreenScale) : à l'intérieur,
+   l'unité redevient 1 px, sinon les éléments du kit seraient agrandis deux fois. */
+.vt-tablet [class*='-v3-legacy'] { --vt-u: 1px; }
+
+/* Logo de repli (icône) et pastille de compteur d'une section */
+.vt-tablet-logo-icon {
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface);
+}
+.vt-tablet-logo-icon .vt-icon { font-size: calc(var(--vt-u) * 26); }
+.vt-tablet-app { position: relative; }
+.vt-tablet-app .vt-tablet-app-count {
+  position: absolute;
+  top: calc(var(--vt-u) * 6);
+  right: calc(var(--vt-u) * 6);
+  min-width: calc(var(--vt-u) * 18);
+  height: calc(var(--vt-u) * 18);
+  padding: 0 calc(var(--vt-u) * 5);
+  border-radius: var(--vt-r-pill);
+  background: var(--vt-accent);
+  color: var(--vt-on-accent);
+  font-size: calc(var(--vt-u) * 10.5);
+  font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+}
+.vt-tablet-app.active .vt-tablet-app-count { background: var(--vt-on-accent); color: var(--vt-accent); }

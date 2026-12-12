@@ -1,5 +1,5 @@
 import React from 'react';
-import { Save, X, Settings, GraduationCap, ArrowLeft, Search, ChevronUp, ChevronDown } from 'lucide-react';
+import { Icon } from '@/kit';
 import { HUD_MODULES, HUDModule, AnchorPoint, HUDModuleState } from '../HUDModulesConfig';
 import ModuleCard from './ModuleCard';
 import ModuleConfigPanel from './ModuleConfigPanel';
@@ -109,7 +109,7 @@ const ModuleSelector: React.FC<ModuleSelectorProps> = ({
 
   return (
     <div
-      className="fixed top-0 left-1/2 -translate-x-1/2 z-[10001]"
+      className="fixed top-0 left-1/2 -translate-x-1/2 z-[10001] hde-panel"
       data-tutorial="editor-panel"
       style={{
         width: '60%',
@@ -117,17 +117,14 @@ const ModuleSelector: React.FC<ModuleSelectorProps> = ({
       }}
     >
       <div
-        className="rounded-b-2xl shadow-2xl overflow-hidden"
+        className="hde-window overflow-hidden"
         style={{
           backgroundColor: 'var(--bg-primary)',
-          border: '1px solid var(--border-color, rgba(255,255,255,0.08))',
-          borderTop: 'none',
         }}
       >
         {/* HEADER */}
         <div
           className="flex items-center justify-between gap-4 px-6 py-4"
-          style={{ borderBottom: '1px solid var(--border-color, rgba(255,255,255,0.08))' }}
         >
           <div className="flex items-center gap-3 min-w-0">
             {inSubMode ? (
@@ -137,7 +134,7 @@ const ModuleSelector: React.FC<ModuleSelectorProps> = ({
                 style={{ backgroundColor: 'var(--bg-secondary)', color: 'var(--text-primary)' }}
                 title="Retour à la liste"
               >
-                <ArrowLeft size={18} />
+                <Icon name="arrow_back" size={18} />
                 <span className="text-sm">Retour</span>
               </button>
             ) : (
@@ -148,7 +145,7 @@ const ModuleSelector: React.FC<ModuleSelectorProps> = ({
                 style={{ color: 'var(--text-secondary)' }}
                 title={isCollapsed ? 'Déplier' : 'Réduire'}
               >
-                {isCollapsed ? <ChevronDown size={18} /> : <ChevronUp size={18} />}
+                {isCollapsed ? <Icon name="expand_more" size={18} /> : <Icon name="expand_less" size={18} />}
               </button>
             )}
             <div className="min-w-0">
@@ -177,7 +174,7 @@ const ModuleSelector: React.FC<ModuleSelectorProps> = ({
                 style={{ color: 'var(--text-secondary)' }}
                 title="Tutoriel"
               >
-                <GraduationCap size={18} />
+                <Icon name="school" size={18} />
               </button>
             )}
             {!inSubMode && (
@@ -188,7 +185,7 @@ const ModuleSelector: React.FC<ModuleSelectorProps> = ({
                 style={{ color: 'var(--text-primary)', backgroundColor: 'var(--bg-secondary)' }}
                 title="Configuration globale"
               >
-                <Settings size={16} />
+                <Icon name="settings" size={16} />
                 <span>Config Globale</span>
               </button>
             )}
@@ -198,16 +195,16 @@ const ModuleSelector: React.FC<ModuleSelectorProps> = ({
               className="px-4 py-2 rounded-lg font-semibold text-sm flex items-center gap-2 transition-all"
               style={{
                 backgroundColor: primaryColor,
-                color: 'white',
+                color: 'var(--vt-on-accent)',
                 opacity: hasUnsavedChanges ? 1 : 0.85,
               }}
             >
-              <Save size={16} />
+              <Icon name="save" size={16} />
               <span>Sauvegarder</span>
               {hasUnsavedChanges && (
                 <span
                   className="w-1.5 h-1.5 rounded-full"
-                  style={{ backgroundColor: 'white' }}
+                  style={{ backgroundColor: 'currentColor' }}
                 />
               )}
             </button>
@@ -217,7 +214,7 @@ const ModuleSelector: React.FC<ModuleSelectorProps> = ({
               style={{ color: 'var(--text-secondary)' }}
               title="Fermer"
             >
-              <X size={18} />
+              <Icon name="close" size={18} />
             </button>
           </div>
         </div>
@@ -247,7 +244,7 @@ const ModuleSelector: React.FC<ModuleSelectorProps> = ({
                   className="flex items-center gap-2 px-3 py-2 rounded-lg flex-1"
                   style={{ backgroundColor: 'var(--bg-secondary)' }}
                 >
-                  <Search size={14} style={{ color: 'var(--text-tertiary)' }} />
+                  <Icon name="search" size={14} style={{ color: 'var(--text-tertiary)' }} />
                   <input
                     type="text"
                     placeholder="Rechercher un module..."
@@ -260,10 +257,10 @@ const ModuleSelector: React.FC<ModuleSelectorProps> = ({
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <button
                     onClick={() => setActiveCategory(null)}
-                    className="px-3 py-1.5 rounded-lg text-xs font-medium transition-colors"
+                    className="hde-pill px-3 py-1.5 rounded-lg text-xs font-medium transition-colors"
                     style={{
                       backgroundColor: activeCategory === null ? primaryColor : 'var(--bg-secondary)',
-                      color: activeCategory === null ? 'white' : 'var(--text-secondary)',
+                      color: activeCategory === null ? 'var(--vt-on-accent)' : 'var(--text-secondary)',
                     }}
                   >
                     Tous
@@ -272,10 +269,10 @@ const ModuleSelector: React.FC<ModuleSelectorProps> = ({
                     <button
                       key={cat}
                       onClick={() => setActiveCategory(activeCategory === cat ? null : cat)}
-                      className="px-3 py-1.5 rounded-lg text-xs font-medium transition-colors"
+                      className="hde-pill px-3 py-1.5 rounded-lg text-xs font-medium transition-colors"
                       style={{
                         backgroundColor: activeCategory === cat ? primaryColor : 'var(--bg-secondary)',
-                        color: activeCategory === cat ? 'white' : 'var(--text-secondary)',
+                        color: activeCategory === cat ? 'var(--vt-on-accent)' : 'var(--text-secondary)',
                       }}
                     >
                       {CATEGORY_LABELS[cat] || cat}

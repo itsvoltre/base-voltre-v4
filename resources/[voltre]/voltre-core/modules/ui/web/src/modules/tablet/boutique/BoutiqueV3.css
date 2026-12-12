@@ -1,0 +1,351 @@
+/* Boutique v3 — dans le cadre commun (kit/TabletShell). DA du 11/12/2026.
+   BoutiqueV3.gen.css est produit par refonte-ui/outils/neutralise.py (ne pas le retoucher) ;
+   les retouches à la main sont ici. Le contenu (px) est zoomé à l'échelle de l'écran. */
+
+/* ==========================================================================
+   Porte-monnaie, à droite du titre (hors du contenu zoomé : en --vt-u)
+   ========================================================================== */
+.vt-tablet .bq-v3-wallet { display: flex; align-items: center; gap: calc(var(--vt-u) * 8); }
+.vt-tablet .bq-v3-wallet .bq-fidelity-inline,
+.vt-tablet .bq-v3-wallet .bq-coins-inline {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--vt-u) * 10);
+  height: calc(var(--vt-u) * 44);
+  padding: 0 calc(var(--vt-u) * 16);
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface);
+}
+.vt-tablet .bq-v3-wallet .bq-fidelity-label,
+.vt-tablet .bq-v3-wallet .bq-coins-label {
+  font-size: var(--vt-fs-label);
+  font-weight: 600;
+  color: var(--vt-text-3);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.vt-tablet .bq-v3-wallet .bq-fidelity-bar {
+  width: calc(var(--vt-u) * 90);
+  height: calc(var(--vt-u) * 5);
+  border-radius: 99px;
+  background: var(--vt-track);
+}
+.vt-tablet .bq-v3-wallet .bq-fidelity-fill { background: var(--vt-accent); border-radius: 99px; }
+.vt-tablet .bq-v3-wallet .bq-fidelity-value,
+.vt-tablet .bq-v3-wallet .bq-coins-value { font-size: var(--vt-fs-value); font-weight: 800; color: var(--vt-text); letter-spacing: 0; }
+.vt-tablet .bq-v3-wallet .bq-fidelity-max { margin-left: calc(var(--vt-u) * -6); font-size: var(--vt-fs-label); font-weight: 600; color: var(--vt-text-4); }
+.vt-tablet .bq-v3-wallet .bq-tebex-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--vt-u) * 8);
+  height: calc(var(--vt-u) * 44);
+  padding: 0 calc(var(--vt-u) * 16);
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface);
+  color: var(--vt-text);
+  font-size: var(--vt-fs-body);
+  font-weight: 700;
+  box-shadow: none;
+}
+.vt-tablet .bq-v3-wallet .bq-tebex-btn:hover { background: var(--vt-surface-hover); filter: none; transform: none; }
+.vt-tablet .bq-v3-wallet .bq-tebex-btn .vt-icon { font-size: calc(var(--vt-u) * 18); }
+
+/* ==========================================================================
+   Mise en page : les pages qui remplissent l'écran (accueil, du jour, nocturne)
+   prennent toute la hauteur du cadre ; les autres défilent dans .bq-content
+   ========================================================================== */
+.vt-tablet .boutique-v3-legacy { position: relative; height: 100%; }
+.vt-tablet .bq-content {
+  height: 100%;
+  padding: 0 6px 0 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.vt-tablet .bq-content::-webkit-scrollbar-thumb { background: var(--vt-surface-sel); }
+
+/* Titres de page en double : le cadre affiche déjà le titre */
+.vt-tablet .bq-page-title-h,
+.vt-tablet .boutique-items-header-info h2 { display: none; }
+.vt-tablet .bq-page-sub,
+.vt-tablet .boutique-items-header-info p { margin: 0; font-size: 13px; color: var(--vt-text-3); }
+.vt-tablet .bq-page-header { align-items: center; }
+.vt-tablet .bq-page-count,
+.vt-tablet .bq-page-timer,
+.vt-tablet .boutique-items-count {
+  padding: 7px 12px;
+  border-radius: 12px;
+  background: var(--vt-surface);
+  color: var(--vt-text-2);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.vt-tablet .bq-page-timer .vt-icon,
+.vt-tablet .bq-nightmarket .bq-page-timer .vt-icon { color: var(--vt-text-3); }
+
+/* ==========================================================================
+   Accueil : grandes cases illustrées
+   ========================================================================== */
+.vt-tablet .bq-hero-grid { gap: 12px; }
+.vt-tablet .bq-card { border: 0; border-radius: 16px; background: var(--vt-surface); }
+.vt-tablet .bq-card:hover { transform: none; box-shadow: none; }
+.vt-tablet .bq-card:hover .bq-card-img { transform: scale(1.03); }
+.vt-tablet .bq-card-shade,
+.vt-tablet .bq-card-shade-red { background: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.3) 55%, rgba(0, 0, 0, 0.1) 100%); }
+.vt-tablet .bq-card-eyebrow { font-size: 12px; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--vt-text-2); }
+.vt-tablet .bq-card-title { font-weight: 800; letter-spacing: -0.01em; }
+.vt-tablet .bq-card-title-sm { font-weight: 800; }
+.vt-tablet .bq-card-desc,
+.vt-tablet .bq-card-desc-sm { color: var(--vt-text-2); }
+/* Pastilles (minuteur, « En cours ») : noir translucide, posées sur l'image */
+.vt-tablet .bq-card-timer,
+.vt-tablet .bq-card-timer-red,
+.vt-tablet .bq-card-live {
+  padding: 5px 10px;
+  background: rgba(0, 0, 0, 0.55);
+  color: var(--vt-text);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.vt-tablet .bq-card-live-dot { background: var(--vt-text); box-shadow: none; animation: none; }
+.vt-tablet .bq-card-thumb { background: rgba(0, 0, 0, 0.45); border-radius: 12px; color: var(--vt-text-3); }
+.vt-tablet .bq-card-arrow { color: var(--vt-text-2); }
+
+/* ==========================================================================
+   Articles (du jour, catégories, nocturne)
+   ========================================================================== */
+.vt-tablet .bq-bento { gap: 12px; }
+.vt-tablet .bq-pcard { border: 0; background: var(--vt-surface); }
+.vt-tablet .bq-pcard:hover { transform: none; box-shadow: none; background: var(--vt-surface-hover); }
+.vt-tablet .bq-pcard:hover .bq-pcard-bg { transform: none; }
+.vt-tablet .bq-pcard-img { filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.45)); }
+.vt-tablet .bq-pcard-placeholder { color: var(--vt-text-4); }
+.vt-tablet .bq-pcard-eyebrow { font-size: 12px; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--vt-text-3); }
+.vt-tablet .bq-pcard-title { font-weight: 800; }
+.vt-tablet .bq-pcard-desc { color: var(--vt-text-3); }
+.vt-tablet .bq-pcard-price-value,
+.vt-tablet .bq-pcard-price-value.is-low { color: var(--vt-text); font-weight: 800; }
+.vt-tablet .bq-pcard-price-label { color: var(--vt-text-3); text-transform: none; letter-spacing: 0; }
+.vt-tablet .bq-pcard-price-original { color: var(--vt-text-4); }
+.vt-tablet .bq-pcard-unavailable { color: var(--vt-text-3); }
+.vt-tablet .bq-pcard-tag,
+.vt-tablet .bq-pcard-discount,
+.vt-tablet .bq-pcard-rarity {
+  border: 0;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.5);
+  color: var(--vt-text);
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+  box-shadow: none;
+}
+
+/* Night Market : cartes à révéler. La rareté reste lisible en petit texte coloré (sans fond ni halo) */
+.vt-tablet .bq-nmcard-tint,
+.vt-tablet .bq-nmcard-cover-glow,
+.vt-tablet .bq-nmcard-flash { display: none; }
+.vt-tablet .bq-nmcard-cover { background: var(--vt-surface); border: 0; }
+.vt-tablet .bq-nmcard-cover-pattern { opacity: 0.4; }
+.vt-tablet .bq-nmcard-cover-icon { color: var(--vt-text-3); filter: none; }
+.vt-tablet .bq-nmcard-cover-rarity { color: var(--rarity-color, var(--vt-text)); text-shadow: none; text-transform: none; letter-spacing: 0; }
+.vt-tablet .bq-nmcard-cover-hint { color: var(--vt-text-3); text-transform: none; letter-spacing: 0; }
+.vt-tablet .bq-nmcard,
+.vt-tablet .bq-nmcard.is-revealed,
+.vt-tablet .bq-nmcard.is-revealed:hover { border: 0; box-shadow: none; }
+.vt-tablet .bq-nmcard-rarity-badge { background: transparent !important; padding-left: 0; padding-right: 0; }
+/* Acheter sur une carte révélée : bouton principal, à sa taille */
+.vt-tablet .bq-nmcard-buy {
+  border: 0;
+  border-radius: 10px;
+  background: var(--vt-accent);
+  color: var(--vt-on-accent);
+  font-weight: 700;
+  box-shadow: none;
+}
+.vt-tablet .bq-nmcard-buy.is-low,
+.vt-tablet .bq-nmcard-buy:disabled { background: rgba(0, 0, 0, 0.55); color: var(--vt-text-3); }
+
+/* Night Market inactif, listes vides */
+.vt-tablet .boutique-nm-inactive,
+.vt-tablet .boutique-empty { color: var(--vt-text-3); }
+.vt-tablet .boutique-nm-inactive-icon,
+.vt-tablet .boutique-empty-icon { color: var(--vt-text-4); }
+
+/* ==========================================================================
+   Fiche d'un article
+   ========================================================================== */
+.vt-tablet .bq-modal-overlay { background: rgba(0, 0, 0, 0.5); border-radius: 22px; }
+.vt-tablet .bq-modal { border: 0; border-radius: 22px; background: rgba(0, 0, 0, 0.88); box-shadow: none; }
+.vt-tablet .bq-modal-shade { background: linear-gradient(to right, rgba(0, 0, 0, 0.2) 0%, rgba(0, 0, 0, 0.1) 35%, rgba(0, 0, 0, 0.6) 60%, rgba(0, 0, 0, 0.9) 100%); }
+.vt-tablet .bq-modal-close { border: 0; border-radius: 12px; background: var(--vt-surface); color: var(--vt-text-2); }
+.vt-tablet .bq-modal-close:hover { background: var(--vt-surface-hover); color: var(--vt-text); }
+.vt-tablet .bq-modal-placeholder { color: var(--vt-text-4); }
+.vt-tablet .bq-modal-eyebrow,
+.vt-tablet .bq-modal-section-title { text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 700; color: var(--vt-text-3); }
+/* Rareté : la couleur du texte seulement (posée en ligne), sans fond ni bordure */
+.vt-tablet .bq-modal-rarity,
+.vt-tablet .bq-modal-crate-rarity { border: 0; background: transparent !important; padding-left: 0; padding-right: 0; text-transform: none; letter-spacing: 0; font-weight: 700; }
+.vt-tablet .bq-modal-tag { border: 0; background: var(--vt-surface); color: var(--vt-text-2); text-transform: none; letter-spacing: 0; }
+.vt-tablet .bq-modal-desc { color: var(--vt-text-2); }
+.vt-tablet .bq-modal-stat-label { color: var(--vt-text-2); }
+.vt-tablet .bq-modal-stat-bar { background: var(--vt-track); }
+.vt-tablet .bq-modal-stat-fill { background: var(--vt-accent); }
+.vt-tablet .bq-modal-kv-row,
+.vt-tablet .bq-modal-boost,
+.vt-tablet .bq-modal-crate-item { border: 0; border-radius: 12px; background: var(--vt-surface); }
+.vt-tablet .bq-modal-kv-key { color: var(--vt-text-3); }
+.vt-tablet .bq-modal-boost-mult { color: var(--vt-text); }
+.vt-tablet .bq-modal-footer { border: 0; }
+.vt-tablet .bq-modal-price-label { color: var(--vt-text-3); text-transform: none; letter-spacing: 0; }
+.vt-tablet .bq-modal-price-original { color: var(--vt-text-4); }
+.vt-tablet .bq-modal-price-discount { color: var(--vt-text-2); }
+.vt-tablet .bq-modal-btn { border-radius: 12px; font-weight: 700; }
+.vt-tablet .bq-modal-btn--ghost { border: 0; background: var(--vt-surface); color: var(--vt-text); }
+.vt-tablet .bq-modal-btn--ghost:hover { background: var(--vt-surface-hover); }
+.vt-tablet .bq-modal-btn--primary { background: var(--vt-accent); color: var(--vt-on-accent); box-shadow: none; }
+.vt-tablet .bq-modal-btn--primary:hover { filter: brightness(1.08); transform: none; box-shadow: none; }
+.vt-tablet .bq-modal-btn--primary:disabled { background: var(--vt-surface); color: var(--vt-text-3); }
+
+/* ==========================================================================
+   Personnalisation d'armes
+   ========================================================================== */
+.vt-tablet .boutique-items-header { margin-bottom: 16px; border: 0; }
+.vt-tablet .boutique-wcustom-card { border: 0; border-radius: 16px; background: var(--vt-surface); box-shadow: none; }
+.vt-tablet .boutique-wcustom-card:hover:not(.no-custom) { background: var(--vt-surface-hover); transform: none; box-shadow: none; }
+.vt-tablet .boutique-wcustom-card-icon { border-radius: 12px; background: var(--vt-surface); color: var(--vt-text); }
+.vt-tablet .boutique-wcustom-card-count { color: var(--vt-text-3); }
+.vt-tablet .boutique-wcustom-card-complete { background: var(--vt-surface-sel); color: var(--vt-text); }
+
+/* ==========================================================================
+   VIP
+   ========================================================================== */
+.vt-tablet .bvip-status { border: 0; border-radius: 16px; background: var(--vt-surface); }
+.vt-tablet .bvip-status-icon,
+.vt-tablet .bvip-status-label { color: var(--vt-text); }
+.vt-tablet .bvip-status-time { color: var(--vt-text-3); }
+.vt-tablet .bvip-status-badge { background: var(--vt-surface-sel); color: var(--vt-text); }
+.vt-tablet .bvip-tier-card,
+.vt-tablet .bvip-tier-card.premium,
+.vt-tablet .bvip-tier-card.active { border: 0; border-radius: 16px; background: var(--vt-surface); box-shadow: none; }
+.vt-tablet .bvip-tier-card:hover { transform: none; box-shadow: none; }
+.vt-tablet .bvip-tier-header { background: transparent; border: 0; }
+.vt-tablet .bvip-tier-title h3 { color: var(--vt-text); font-weight: 800; }
+.vt-tablet .bvip-tier-title span { color: var(--vt-text-3); }
+.vt-tablet .bvip-tier-popular { background: var(--vt-surface-sel); color: var(--vt-text); }
+.vt-tablet .bvip-tier-price { border: 0; color: var(--vt-text); }
+.vt-tablet .bvip-tier-price-label { color: var(--vt-text-3); }
+.vt-tablet .bvip-tier-price-original { color: var(--vt-text-4); }
+.vt-tablet .bvip-upgrade-info { background: var(--vt-surface); color: var(--vt-text-2); }
+.vt-tablet .bvip-tier-feature-check { background: var(--vt-surface); color: var(--vt-text); }
+.vt-tablet .bvip-tier-feature.disabled .bvip-tier-feature-check { color: var(--vt-text-4); }
+.vt-tablet .bvip-tier-feature-val { color: var(--vt-text); font-weight: 700; }
+/* Acheter / Passer au supérieur : bouton principal à sa taille ; « Actif » et bloqués en surface */
+.vt-tablet .bvip-tier-btn {
+  align-self: flex-start;
+  width: auto;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--vt-accent);
+  color: var(--vt-on-accent);
+  font-weight: 700;
+}
+.vt-tablet .bvip-tier-btn:disabled { background: var(--vt-surface); color: var(--vt-text-2); }
+.vt-tablet .bvip-comparison-title .vt-icon { color: var(--vt-text-3); }
+.vt-tablet .bvip-table { border: 0; border-radius: 16px; background: var(--vt-surface); }
+.vt-tablet .bvip-table-header,
+.vt-tablet .bvip-table-row { border: 0; }
+.vt-tablet .bvip-table-header .bvip-table-cell { color: var(--vt-text-3); text-transform: none; letter-spacing: 0; }
+.vt-tablet .bvip-table-icon { background: var(--vt-surface); color: var(--vt-text); }
+.vt-tablet .bvip-table-desc { color: var(--vt-text-3); }
+.vt-tablet .bvip-check { color: var(--vt-text); }
+.vt-tablet .bvip-cross { color: var(--vt-text-4); }
+
+/* ==========================================================================
+   Passe de combat
+   ========================================================================== */
+.vt-tablet .bbp-season-icon { background: var(--vt-surface); color: var(--vt-text); }
+.vt-tablet .bbp-header-sub { color: var(--vt-text-3); }
+.vt-tablet .bbp-premium-tag,
+.vt-tablet .bbp-timer-tag,
+.vt-tablet .bbp-premium-tag.active { border: 0; background: var(--vt-surface); color: var(--vt-text); }
+.vt-tablet .bbp-quickclaim-header .vt-icon,
+.vt-tablet .bbp-loading-icon { color: var(--vt-text-3); }
+.vt-tablet .bbp-reward-compact-track,
+.vt-tablet .bbp-reward-compact-track.is-premium { color: var(--vt-text-2); }
+.vt-tablet .bbp-reward-compact-lvl { color: var(--vt-text-3); }
+/* Cases de récompense : surface, sans bordure ni halo coloré */
+.vt-tablet .bbp-reward-card,
+.vt-tablet .bbp-reward-card.claimable,
+.vt-tablet .bbp-reward-card.claimable:hover { border: 0; border-radius: 16px; background: var(--vt-surface); box-shadow: none; animation: none; }
+.vt-tablet .bbp-reward-card.claimable { background: var(--vt-surface-hover); }
+.vt-tablet .bbp-reward-visual { border: 0; background: transparent; }
+.vt-tablet .bbp-reward-icon-fallback { background: var(--vt-surface); color: var(--vt-text); }
+.vt-tablet .bbp-reward-type-badge { background: rgba(0, 0, 0, 0.5); color: var(--vt-text); }
+.vt-tablet .bbp-reward-label { color: var(--vt-text); }
+.vt-tablet .bbp-reward-amount { background: var(--vt-surface); color: var(--vt-text-2); }
+.vt-tablet .bbp-reward-overlay.claimed-overlay { background: rgba(0, 0, 0, 0.55); color: var(--vt-text); }
+.vt-tablet .bbp-reward-overlay.locked-overlay { background: rgba(0, 0, 0, 0.45); color: var(--vt-text-2); }
+.vt-tablet .bbp-reward-claim-glow { background: transparent; box-shadow: none; }
+.vt-tablet .bbp-reward-claim-btn { border-radius: 10px; background: var(--vt-accent); color: var(--vt-on-accent); font-weight: 700; }
+/* Piste des niveaux : la progression est une jauge (accent) */
+.vt-tablet .bbp-track-labels { background: transparent; }
+.vt-tablet .bbp-track-label,
+.vt-tablet .bbp-track-label.premium,
+.vt-tablet .bbp-track-label.free { border: 0; background: rgba(0, 0, 0, 0.55); color: var(--vt-text-2); }
+.vt-tablet .bbp-track-nav { border: 0; background: rgba(0, 0, 0, 0.7); color: var(--vt-text); }
+.vt-tablet .bbp-track-nav:hover { background: var(--vt-surface-sel); }
+.vt-tablet .bbp-track-dot { border: 0; background: var(--vt-surface-hover); color: var(--vt-text-2); }
+.vt-tablet .bbp-track-dot.reached { border: 0; background: var(--vt-accent); color: var(--vt-on-accent); }
+.vt-tablet .bbp-track-dot.current { box-shadow: none; }
+.vt-tablet .bbp-track-line-left,
+.vt-tablet .bbp-track-line-right { background: var(--vt-track); }
+.vt-tablet .bbp-track-line-left.reached,
+.vt-tablet .bbp-track-line-right.reached { background: var(--vt-accent); }
+/* Barre d'XP et achat d'un palier */
+.vt-tablet .bbp-xp-bar-wrapper { border: 0; border-radius: 16px; background: var(--vt-surface); }
+.vt-tablet .bbp-xp-level-badge,
+.vt-tablet .bbp-xp-level-badge.next { border: 0; background: var(--vt-surface-sel); color: var(--vt-text); }
+.vt-tablet .bbp-xp-bar-track { background: var(--vt-track); }
+.vt-tablet .bbp-xp-bar-fill { background: var(--vt-accent); box-shadow: none; }
+.vt-tablet .bbp-xp-text { color: var(--vt-text-2); }
+.vt-tablet .bbp-buy-level-btn {
+  border: 0;
+  border-radius: 12px;
+  background: var(--vt-accent);
+  color: var(--vt-on-accent);
+  box-shadow: none;
+}
+.vt-tablet .bbp-buy-level-btn:hover:not(:disabled) { filter: brightness(1.08); transform: none; box-shadow: none; }
+.vt-tablet .bbp-buy-level-title,
+.vt-tablet .bbp-buy-level-cost { color: var(--vt-on-accent); }
+.vt-tablet .bbp-buy-level-cost { opacity: 0.75; }
+
+/* ==========================================================================
+   Caisses (page sans entrée depuis l'accueil, gardée au propre)
+   ========================================================================== */
+.vt-tablet .boutique-crate-card { border: 0; border-radius: 16px; background: var(--vt-surface); box-shadow: none; }
+.vt-tablet .boutique-crate-rarity-badge { background: transparent; padding-left: 0; font-weight: 700; }
+.vt-tablet .boutique-crate-view-btn,
+.vt-tablet .boutique-crate-qty,
+.vt-tablet .boutique-crate-bundle { border: 0; background: var(--vt-surface); color: var(--vt-text); }
+.vt-tablet .boutique-crate-buy-btn { border: 0; border-radius: 12px; background: var(--vt-accent); color: var(--vt-on-accent); box-shadow: none; }
+
+/* Pastilles et libellés : en minuscules, comme le reste de la DA */
+.vt-tablet .bvip-status-badge,
+.vt-tablet .bvip-tier-popular,
+.vt-tablet .bbp-track-label,
+.vt-tablet .bbp-reward-compact-track,
+.vt-tablet .bbp-reward-compact-lvl,
+.vt-tablet .bbp-premium-tag,
+.vt-tablet .bbp-timer-tag { text-transform: none; letter-spacing: 0; }
+
+/* Rareté : écrite en blanc, sans couleur (retour Voltre, 11/12/2026) */
+.vt-tablet [style*='--rarity-color'] {
+  --rarity-color: var(--vt-text) !important;
+  --rarity-color-soft: transparent !important;
+  --rarity-color-glow: transparent !important;
+}

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
-import { ChevronRight, ChevronLeft, X } from 'lucide-react';
+import { Icon } from '@/kit';
 
 function GetParentResourceName(): string {
   return 'voltre-core';
@@ -359,8 +359,7 @@ const HUDTutorial: React.FC<HUDTutorialProps> = ({ isOpen, onClose, primaryColor
               strokeWidth={1.5}
               opacity={0.9}
               style={{
-                filter: `drop-shadow(0 0 8px ${primaryColor})`,
-                transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
+                transition: 'all 0.25s cubic-bezier(0.22, 1, 0.36, 1)',
               }}
             />
             {step.advanceOnClick && (
@@ -399,13 +398,12 @@ const HUDTutorial: React.FC<HUDTutorialProps> = ({ isOpen, onClose, primaryColor
           }}
         >
           <div
+            className="hde-tuto"
             style={{
-              backgroundColor: 'var(--bg-primary-full, rgba(12, 12, 12, 1))',
-              border: '1px solid var(--border-color, rgba(255, 255, 255, 0.07))',
-              borderRadius: 'var(--radius, 12px)',
-              boxShadow: 'var(--shadow, 0 8px 32px rgba(0, 0, 0, 0.55))',
+              backgroundColor: 'var(--hde-window-bg)',
+              borderRadius: 'var(--vt-r-case)',
               overflow: 'hidden',
-              fontFamily: 'var(--font-base, Outfit, sans-serif)',
+              fontFamily: 'var(--vt-font)',
             }}
           >
             {/* Progress hairline */}
@@ -445,7 +443,7 @@ const HUDTutorial: React.FC<HUDTutorialProps> = ({ isOpen, onClose, primaryColor
                   }}
                   title="Quitter le tutoriel"
                 >
-                  <X size={14} />
+                  <Icon name="close" size={14} />
                 </button>
               </div>
 
@@ -486,7 +484,6 @@ const HUDTutorial: React.FC<HUDTutorialProps> = ({ isOpen, onClose, primaryColor
                   <span style={{
                     width: 6, height: 6, borderRadius: '50%',
                     backgroundColor: primaryColor,
-                    boxShadow: `0 0 6px ${primaryColor}`,
                     animation: 'hud-tutorial-dot 1.4s ease-in-out infinite',
                   }} />
                   <span style={{ fontSize: 12, color: 'var(--text-secondary)', fontWeight: 500 }}>
@@ -502,8 +499,7 @@ const HUDTutorial: React.FC<HUDTutorialProps> = ({ isOpen, onClose, primaryColor
               alignItems: 'center',
               justifyContent: 'space-between',
               gap: 8,
-              padding: '12px 20px 14px',
-              borderTop: '1px solid var(--border-color, rgba(255,255,255,0.07))',
+              padding: '4px 20px 16px',
             }}>
               <button
                 onClick={goPrev}
@@ -523,7 +519,7 @@ const HUDTutorial: React.FC<HUDTutorialProps> = ({ isOpen, onClose, primaryColor
                   fontFamily: 'inherit',
                 }}
               >
-                <ChevronLeft size={14} />
+                <Icon name="chevron_left" size={14} />
                 Retour
               </button>
 
@@ -531,13 +527,13 @@ const HUDTutorial: React.FC<HUDTutorialProps> = ({ isOpen, onClose, primaryColor
                 onClick={goNext}
                 style={{
                   backgroundColor: primaryColor,
-                  color: '#fff',
+                  color: 'var(--vt-on-accent)',
                   border: 'none',
                   cursor: 'pointer',
                   fontSize: 13,
                   fontWeight: 600,
                   padding: '8px 16px',
-                  borderRadius: 8,
+                  borderRadius: 'var(--vt-r-btn)',
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 6,
@@ -546,7 +542,7 @@ const HUDTutorial: React.FC<HUDTutorialProps> = ({ isOpen, onClose, primaryColor
                 }}
               >
                 {isLast ? 'Terminer' : 'Suivant'}
-                {!isLast && <ChevronRight size={14} />}
+                {!isLast && <Icon name="chevron_right" size={14} />}
               </button>
             </div>
           </div>
@@ -588,18 +584,15 @@ export const TutorialPrompt: React.FC<{
         className="absolute inset-0"
       />
       <div
-        className="relative"
+        className="relative hde-tuto"
         style={{
           width: 440,
-          backgroundColor: 'var(--bg-primary-full, rgba(12, 12, 12, 1))',
-          border: '1px solid var(--border-color, rgba(255, 255, 255, 0.07))',
-          borderRadius: 'var(--radius, 12px)',
-          boxShadow: 'var(--shadow, 0 8px 32px rgba(0, 0, 0, 0.55))',
-          fontFamily: 'var(--font-base, Outfit, sans-serif)',
+          backgroundColor: 'var(--hde-window-bg)',
+          borderRadius: 'var(--vt-r-panel)',
+          fontFamily: 'var(--vt-font)',
           overflow: 'hidden',
         }}
       >
-        <div style={{ height: 2, backgroundColor: primaryColor }} />
 
         <div style={{ padding: '28px 28px 24px' }}>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginBottom: 6 }}>
@@ -614,7 +607,7 @@ export const TutorialPrompt: React.FC<{
             </span>
             <span style={{
               width: 4, height: 4, borderRadius: '50%',
-              backgroundColor: primaryColor,
+              backgroundColor: 'var(--text-tertiary)',
               alignSelf: 'center',
             }} />
             <span style={{
@@ -655,13 +648,13 @@ export const TutorialPrompt: React.FC<{
               style={{
                 flex: 1,
                 backgroundColor: primaryColor,
-                color: '#fff',
+                color: 'var(--vt-on-accent)',
                 border: 'none',
                 cursor: 'pointer',
                 fontSize: 14,
                 fontWeight: 600,
                 padding: '12px 18px',
-                borderRadius: 8,
+                borderRadius: 'var(--vt-r-btn)',
                 fontFamily: 'inherit',
                 letterSpacing: '0.1px',
               }}
@@ -677,7 +670,7 @@ export const TutorialPrompt: React.FC<{
                 cursor: 'pointer',
                 fontSize: 13,
                 padding: '12px 14px',
-                borderRadius: 8,
+                borderRadius: 'var(--vt-r-btn)',
                 fontFamily: 'inherit',
               }}
             >

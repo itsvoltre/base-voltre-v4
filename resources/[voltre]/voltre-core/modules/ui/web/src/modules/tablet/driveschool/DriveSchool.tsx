@@ -1,13 +1,11 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { cacheImg } from '@/shared/cacheVersion';
 import { generateAccentVars } from '@/utils/accentColors';
-import {
-  GraduationCap, X, Car, Bike, Truck, ChevronRight,
-  BookOpen, Route, Check, XCircle, Home,
-  Banknote, CreditCard, Lock, Award, ArrowLeft,
-} from 'lucide-react';
-import WaveBackground from '@/components/WaveBackground';
+import { Icon, useScreenScale } from '@/kit';
+import TabletShell from '@/kit/TabletShell';
 import './DriveSchool.css';
+import './DriveSchoolV3.gen.css';
+import './DriveSchoolV3.css';
 
 const GetParentResourceName = () => 'voltre-core';
 
@@ -56,10 +54,11 @@ interface PracticeResult {
 
 type Page = 'licenses' | 'detail' | 'theory' | 'theoryResult' | 'practiceResult';
 
-const ICON_MAP: Record<string, React.FC<any>> = {
-  bike: Bike,
-  car: Car,
-  truck: Truck,
+// Icône de chaque permis (nom Material Symbols)
+const ICON_MAP: Record<string, string> = {
+  bike: 'two_wheeler',
+  car: 'directions_car',
+  truck: 'local_shipping',
 };
 
 const VEHICLE_TYPE_MAP: Record<string, string> = {
@@ -104,7 +103,8 @@ interface DriveSchoolProps {
 
 const DriveSchool: React.FC<DriveSchoolProps> = ({ visible, onClose, primaryColor }) => {
   const [brand, setBrand] = useState<DriveSchoolBrand>(DEFAULT_BRAND);
-  const accentColor = brand.accentColor || primaryColor || '#40e0f0';
+  // DA Voltre : l'accent du serveur prime sur la couleur de la marque
+  const accentColor = brand.accentColor || primaryColor || '#6CB8FF';
   const brandBg = brand.bgColor || '#1a2348';
   const brandLogo = brand.logo ? cacheImg(brand.logo) : null;
   const dsAccentVars = useMemo(() => generateAccentVars('--ds-accent', accentColor), [accentColor]);
@@ -120,6 +120,7 @@ const DriveSchool: React.FC<DriveSchoolProps> = ({ visible, onClose, primaryColo
   const [cash, setCash] = useState(0);
   const [bank, setBank] = useState(0);
   const [selectedLicense, setSelectedLicense] = useState<License | null>(null);
+  const screenScale = useScreenScale();
 
   // Theory state
   const [theoryQuestions, setTheoryQuestions] = useState<Question[]>([]);
@@ -340,7 +341,7 @@ const DriveSchool: React.FC<DriveSchoolProps> = ({ visible, onClose, primaryColo
   const canAfford = (price: number) => cash >= price || bank >= price;
 
   // --- Render ---
-  const getIcon = (iconName: string) => ICON_MAP[iconName] || Car;
+  const getIcon = (iconName: string) => ICON_MAP[iconName] || 'directions_car';
 
   const goToLicense = (lic: License) => {
     setSelectedLicense(lic);
@@ -360,7 +361,7 @@ const DriveSchool: React.FC<DriveSchoolProps> = ({ visible, onClose, primaryColo
               onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
             />
           ) : (
-            <div className="ds-welcome-icon"><GraduationCap size={48} /></div>
+            <div className="ds-welcome-icon"><Icon name="school" size={48} /></div>
           )}
           <div className="ds-welcome-hero-text">
             <h2>Bienvenue chez {brand.name}</h2>
@@ -392,23 +393,23 @@ const DriveSchool: React.FC<DriveSchoolProps> = ({ visible, onClose, primaryColo
 
         <div className="ds-welcome-process">
           <div className="ds-welcome-process-item">
-            <div className="ds-welcome-process-icon"><BookOpen size={16} /></div>
+            <div className="ds-welcome-process-icon"><Icon name="menu_book" size={16} /></div>
             <div>
               <div className="ds-welcome-process-title">Théorie</div>
               <div className="ds-welcome-process-desc">QCM sur le code de la route</div>
             </div>
           </div>
-          <div className="ds-welcome-process-arrow"><ChevronRight size={14} /></div>
+          <div className="ds-welcome-process-arrow"><Icon name="chevron_right" size={14} /></div>
           <div className="ds-welcome-process-item">
-            <div className="ds-welcome-process-icon"><Route size={16} /></div>
+            <div className="ds-welcome-process-icon"><Icon name="route" size={16} /></div>
             <div>
               <div className="ds-welcome-process-title">Pratique</div>
               <div className="ds-welcome-process-desc">Parcours en conditions réelles</div>
             </div>
           </div>
-          <div className="ds-welcome-process-arrow"><ChevronRight size={14} /></div>
+          <div className="ds-welcome-process-arrow"><Icon name="chevron_right" size={14} /></div>
           <div className="ds-welcome-process-item">
-            <div className="ds-welcome-process-icon"><Award size={16} /></div>
+            <div className="ds-welcome-process-icon"><Icon name="military_tech" size={16} /></div>
             <div>
               <div className="ds-welcome-process-title">Permis</div>
               <div className="ds-welcome-process-desc">Délivré immédiatement</div>
@@ -423,7 +424,6 @@ const DriveSchool: React.FC<DriveSchoolProps> = ({ visible, onClose, primaryColo
           </div>
           <div className="ds-welcome-licenses">
             {licenses.map(lic => {
-              const Icon = getIcon(lic.icon);
               const fullyDone = lic.theory && lic.practice;
               const inProgress = lic.theory && !lic.practice;
               return (
@@ -432,20 +432,20 @@ const DriveSchool: React.FC<DriveSchoolProps> = ({ visible, onClose, primaryColo
                   className={`ds-welcome-license ${fullyDone ? 'done' : ''} ${inProgress ? 'in-progress' : ''}`}
                   onClick={() => goToLicense(lic)}
                 >
-                  <div className="ds-welcome-license-icon"><Icon size={22} /></div>
+                  <div className="ds-welcome-license-icon"><Icon name={getIcon(lic.icon)} size={22} /></div>
                   <div className="ds-welcome-license-info">
                     <div className="ds-welcome-license-name">{lic.label}</div>
                     <div className="ds-welcome-license-desc">{lic.description}</div>
                   </div>
                   <div className="ds-welcome-license-state">
                     {fullyDone ? (
-                      <span className="ds-welcome-license-badge done"><Award size={12} /> Obtenu</span>
+                      <span className="ds-welcome-license-badge done"><Icon name="military_tech" size={12} /> Obtenu</span>
                     ) : inProgress ? (
                       <span className="ds-welcome-license-badge progress">Pratique</span>
                     ) : (
                       <span className="ds-welcome-license-badge new">Nouveau</span>
                     )}
-                    <ChevronRight size={16} />
+                    <Icon name="chevron_right" size={16} />
                   </div>
                 </button>
               );
@@ -483,7 +483,7 @@ const DriveSchool: React.FC<DriveSchoolProps> = ({ visible, onClose, primaryColo
     }> = [
       {
         key: 'theory',
-        icon: <BookOpen size={28} />,
+        icon: <Icon name="menu_book" size={28} />,
         title: 'Test théorique',
         subtitle: 'Code de la route',
         description: THEORY_DESC_MAP[selectedLicense.icon] || 'Validez vos connaissances du code de la route.',
@@ -500,7 +500,7 @@ const DriveSchool: React.FC<DriveSchoolProps> = ({ visible, onClose, primaryColo
       },
       {
         key: 'practice',
-        icon: <Route size={28} />,
+        icon: <Icon name="route" size={28} />,
         title: 'Test pratique',
         subtitle: 'Examen de conduite',
         description: PRACTICE_DESC_MAP[selectedLicense.icon] || "Effectuez le parcours imposé sans dépasser le nombre d'erreurs autorisé.",
@@ -526,7 +526,7 @@ const DriveSchool: React.FC<DriveSchoolProps> = ({ visible, onClose, primaryColo
           </div>
           {fullyDone && (
             <div className="ds-detail-trophy" title="Permis obtenu">
-              <Award size={16} />
+              <Icon name="military_tech" size={16} />
               <span>Obtenu</span>
             </div>
           )}
@@ -558,12 +558,12 @@ const DriveSchool: React.FC<DriveSchoolProps> = ({ visible, onClose, primaryColo
 
         <div className="ds-detail-progress">
           <div className={`ds-step ${theoryDone ? 'done' : 'active'}`}>
-            <div className="ds-step-dot">{theoryDone ? <Check size={12} /> : '1'}</div>
+            <div className="ds-step-dot">{theoryDone ? <Icon name="check" size={12} /> : '1'}</div>
             <span>Théorie</span>
           </div>
           <div className={`ds-step-line ${theoryDone ? 'done' : ''}`} />
           <div className={`ds-step ${practiceDone ? 'done' : theoryDone ? 'active' : ''}`}>
-            <div className="ds-step-dot">{practiceDone ? <Check size={12} /> : '2'}</div>
+            <div className="ds-step-dot">{practiceDone ? <Icon name="check" size={12} /> : '2'}</div>
             <span>Pratique</span>
           </div>
         </div>
@@ -578,13 +578,13 @@ const DriveSchool: React.FC<DriveSchoolProps> = ({ visible, onClose, primaryColo
                 <div className="ds-stage-card-icon">{s.icon}</div>
                 <div className="ds-stage-card-status">
                   {s.status === 'done' && (
-                    <span className="ds-stage-badge done"><Check size={12} /> Validé</span>
+                    <span className="ds-stage-badge done"><Icon name="check" size={12} /> Validé</span>
                   )}
                   {s.status === 'active' && (
                     <span className="ds-stage-badge active">Disponible</span>
                   )}
                   {s.status === 'locked' && (
-                    <span className="ds-stage-badge locked"><Lock size={12} /> Verrouillé</span>
+                    <span className="ds-stage-badge locked"><Icon name="lock" size={12} /> Verrouillé</span>
                   )}
                 </div>
               </div>
@@ -616,7 +616,7 @@ const DriveSchool: React.FC<DriveSchoolProps> = ({ visible, onClose, primaryColo
                   onClick={s.onClick}
                 >
                   {s.status === 'done' ? 'Complété' : s.status === 'locked' ? 'Verrouillé' : 'Commencer'}
-                  {s.status === 'active' && <ChevronRight size={16} />}
+                  {s.status === 'active' && <Icon name="chevron_right" size={16} />}
                 </button>
               </div>
             </div>
@@ -635,7 +635,7 @@ const DriveSchool: React.FC<DriveSchoolProps> = ({ visible, onClose, primaryColo
       <div className="ds-theory">
         <div className="ds-theory-head">
           <button className="ds-back-btn" onClick={() => setPage('detail')}>
-            <ArrowLeft size={14} /> Abandonner
+            <Icon name="arrow_back" size={14} /> Abandonner
           </button>
           <div className="ds-theory-counter">
             Question <strong>{currentQuestionIndex + 1}</strong> / {theoryQuestions.length}
@@ -666,7 +666,7 @@ const DriveSchool: React.FC<DriveSchoolProps> = ({ visible, onClose, primaryColo
           onClick={handleTheoryNext}
         >
           {currentQuestionIndex + 1 >= theoryQuestions.length ? 'Terminer' : 'Question suivante'}
-          <ChevronRight size={16} />
+          <Icon name="chevron_right" size={16} />
         </button>
       </div>
     );
@@ -677,7 +677,7 @@ const DriveSchool: React.FC<DriveSchoolProps> = ({ visible, onClose, primaryColo
     return (
       <div className="ds-result">
         <div className={`ds-result-icon ${passed ? 'success' : 'fail'}`}>
-          {passed ? <Check size={40} /> : <XCircle size={40} />}
+          {passed ? <Icon name="check" size={40} /> : <Icon name="cancel" size={40} />}
         </div>
         <div className="ds-result-title">
           {passed ? 'Félicitations !' : 'Échec'}
@@ -700,7 +700,7 @@ const DriveSchool: React.FC<DriveSchoolProps> = ({ visible, onClose, primaryColo
     return (
       <div className="ds-result">
         <div className={`ds-result-icon ${practiceResult.passed ? 'success' : 'fail'}`}>
-          {practiceResult.passed ? <Check size={40} /> : <XCircle size={40} />}
+          {practiceResult.passed ? <Icon name="check" size={40} /> : <Icon name="cancel" size={40} />}
         </div>
         <div className="ds-result-title">
           {practiceResult.passed ? 'Permis obtenu !' : 'Échec du test pratique'}
@@ -737,7 +737,7 @@ const DriveSchool: React.FC<DriveSchoolProps> = ({ visible, onClose, primaryColo
               disabled={!canPayCash}
               onClick={() => canPayCash && handlePaymentSelect('cash')}
             >
-              <Banknote size={24} />
+              <Icon name="payments" size={24} />
               <div className="ds-payment-btn-info">
                 <span className="ds-payment-btn-label">Espèces</span>
                 <span className="ds-payment-btn-balance">${cash.toLocaleString()}</span>
@@ -748,7 +748,7 @@ const DriveSchool: React.FC<DriveSchoolProps> = ({ visible, onClose, primaryColo
               disabled={!canPayBank}
               onClick={() => canPayBank && handlePaymentSelect('bank')}
             >
-              <CreditCard size={24} />
+              <Icon name="credit_card" size={24} />
               <div className="ds-payment-btn-info">
                 <span className="ds-payment-btn-label">Carte bancaire</span>
                 <span className="ds-payment-btn-balance">${bank.toLocaleString()}</span>
@@ -815,91 +815,37 @@ const DriveSchool: React.FC<DriveSchoolProps> = ({ visible, onClose, primaryColo
         </>
       )}
 
-      {/* Main UI overlay - completely hidden during practice test */}
+      {/* Interface principale (cachée pendant l'épreuve pratique) : dans le cadre commun des tablettes */}
       {!practiceHUD && (
-        <div
-          className={`ds-overlay ${visible ? 'visible' : ''}`}
-          style={{ ...dsAccentVars, ...dsBrandVars } as React.CSSProperties}
+        <TabletShell
+          className="ds-v3"
+          apps={[
+            { id: 'home', label: 'Accueil', icon: 'home' },
+            ...licenses.map(lic => ({ id: lic.id, label: lic.label, icon: getIcon(lic.icon) })),
+          ]}
+          active={selectedLicense ? selectedLicense.id : 'home'}
+          onSelect={(id) => {
+            if (id === 'home') { setSelectedLicense(null); setPage('licenses'); return; }
+            const lic = licenses.find(l => l.id === id);
+            if (lic) goToLicense(lic);
+          }}
+          logo={brandLogo || undefined}
+          eyebrow={selectedLicense ? <>{brand.name} · Permis</> : <>{brand.tagline || 'Auto-école'}</>}
+          title={page === 'theory'
+            ? 'Test théorique'
+            : page === 'theoryResult' || page === 'practiceResult'
+              ? 'Résultat'
+              : selectedLicense ? selectedLicense.label : brand.name}
+          headerRight={(
+            <div className="ds-v3-money">
+              <div><span><Icon name="payments" size={13} /> Liquide</span><b>${cash.toLocaleString()}</b></div>
+              <div><span><Icon name="credit_card" size={13} /> Banque</span><b>${bank.toLocaleString()}</b></div>
+            </div>
+          )}
+          hiding={!visible}
+          accent={accentColor}
         >
-          <div className="ds-container">
-            <WaveBackground accentColor={accentColor} opacity={0.5} />
-            {/* Sidebar */}
-            <aside className="ds-sidebar">
-              <div
-                className={`ds-brand-hero ${brand.bgIsLight ? 'is-light' : ''}`}
-                style={{ background: brand.bgIsLight ? brandBg : `linear-gradient(160deg, ${brandBg} 0%, ${brandBg}dd 60%, rgba(0,0,0,0.45) 100%)` }}
-              >
-                <div className="ds-brand-shine" />
-                <div className="ds-brand-inner">
-                  {brandLogo ? (
-                    <img
-                      className="ds-brand-logo"
-                      src={brandLogo}
-                      alt={brand.name}
-                      onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
-                    />
-                  ) : (
-                    <div className="ds-brand-logo-fallback"><GraduationCap size={36} /></div>
-                  )}
-                  <div className="ds-brand-text">
-                    <h1>{brand.name}</h1>
-                    {brand.tagline && <p>{brand.tagline}</p>}
-                  </div>
-                </div>
-              </div>
-
-              <div className="ds-money-section">
-                <div className="ds-money-item">
-                  <Banknote size={14} />
-                  <span>${cash.toLocaleString()}</span>
-                </div>
-                <div className="ds-money-item">
-                  <CreditCard size={14} />
-                  <span>${bank.toLocaleString()}</span>
-                </div>
-              </div>
-
-              <nav className="ds-sidebar-nav">
-                <button
-                  className={`ds-sidebar-item ${!selectedLicense ? 'active' : ''}`}
-                  onClick={() => { setSelectedLicense(null); setPage('licenses'); }}
-                >
-                  {!selectedLicense && <div className="ds-sidebar-indicator" />}
-                  <Home size={16} />
-                  <span>Accueil</span>
-                  <ChevronRight size={14} className="ds-sidebar-arrow" />
-                </button>
-                {licenses.map(lic => {
-                  const Icon = getIcon(lic.icon);
-                  const active = selectedLicense?.id === lic.id;
-                  const fullyDone = lic.theory && lic.practice;
-                  return (
-                    <button
-                      key={lic.id}
-                      className={`ds-sidebar-item ${active ? 'active' : ''}`}
-                      onClick={() => goToLicense(lic)}
-                    >
-                      {active && <div className="ds-sidebar-indicator" />}
-                      <Icon size={16} />
-                      <span>{lic.label}</span>
-                      {fullyDone ? (
-                        <Award size={14} className="ds-sidebar-trophy" />
-                      ) : (
-                        <ChevronRight size={14} className="ds-sidebar-arrow" />
-                      )}
-                    </button>
-                  );
-                })}
-              </nav>
-
-              <div className="ds-sidebar-footer">
-                <button className="ds-close-btn" onClick={handleClose}>
-                  <X size={16} />
-                  <span>Fermer</span>
-                </button>
-              </div>
-            </aside>
-
+          <div className="ds-v3-legacy" style={{ zoom: screenScale, ...dsAccentVars, ...dsBrandVars } as React.CSSProperties}>
             {/* Main content */}
             <main className="ds-content">
               {!selectedLicense && page === 'licenses' && renderWelcome()}
@@ -909,7 +855,7 @@ const DriveSchool: React.FC<DriveSchoolProps> = ({ visible, onClose, primaryColo
               {page === 'practiceResult' && renderPracticeResult()}
             </main>
           </div>
-        </div>
+        </TabletShell>
       )}
     </>
   );

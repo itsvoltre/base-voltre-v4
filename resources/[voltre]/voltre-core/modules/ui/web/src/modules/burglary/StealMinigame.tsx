@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Target, X, Package, CheckCircle, XCircle } from 'lucide-react';
+import { Icon, KeyCap } from '@/kit';
 
 interface Props {
   duration: number;
@@ -87,25 +87,23 @@ const StealMinigame: React.FC<Props> = ({
         {/* Header */}
         <div className="smg-header">
           <div className="smg-header-icon">
-            <Target size={20} />
+            <Icon name="target" size={20} />
           </div>
           <div className="smg-header-text">
             <h2>Vol en cours</h2>
-            <p>Synchronisez le curseur avec la zone verte</p>
+            <p>Arrêtez le curseur dans la zone en couleur</p>
           </div>
-          <button className="smg-cancel-btn" onClick={onCancel} title="Annuler (ESC)">
-            <X size={16} />
+          <button className="smg-cancel-btn" onClick={onCancel} title="Annuler (Échap)">
+            <Icon name="close" size={16} />
           </button>
         </div>
 
         {/* Item label + series progress */}
         <div className="smg-item-row">
-          <Package size={15} />
+          <Icon name="package_2" size={15} />
           <span>{itemLabel}</span>
           {quantity > 1 && <span className="smg-qty-badge">×{quantity}</span>}
-          <span className="smg-difficulty-badge" style={{
-            color: sweetSpotSize >= 0.2 ? '#2ecc71' : sweetSpotSize >= 0.12 ? '#f39c12' : '#e74c3c',
-          }}>
+          <span className="smg-difficulty-badge">
             {sweetSpotSize >= 0.2 ? 'Facile' : sweetSpotSize >= 0.12 ? 'Difficile' : 'Extrême'}
           </span>
         </div>
@@ -161,25 +159,25 @@ const StealMinigame: React.FC<Props> = ({
         <div className="smg-status">
           {result === 'idle' && (
             <div className="smg-status-idle">
-              <kbd>ESPACE</kbd>
-              <span>pour attraper dans la zone verte</span>
+              <KeyCap>Espace</KeyCap>
+              <span>quand le curseur est dans la zone</span>
             </div>
           )}
           {(result === 'hit' || result === 'success') && (
             <div className="smg-status-success">
-              <CheckCircle size={20} />
+              <Icon name="check_circle" size={20} />
               <span>{result === 'success' ? 'Objet volé !' : 'Réussi !'}</span>
             </div>
           )}
           {(result === 'miss') && (
             <div className="smg-status-miss">
-              <XCircle size={20} />
+              <Icon name="cancel" size={20} />
               <span>Raté — réessayez !</span>
             </div>
           )}
           {result === 'fail' && (
             <div className="smg-status-fail">
-              <XCircle size={20} />
+              <Icon name="cancel" size={20} />
               <span>Échec du vol</span>
             </div>
           )}
@@ -187,7 +185,7 @@ const StealMinigame: React.FC<Props> = ({
 
         {!isDone && (
           <button className="smg-footer-cancel" onClick={onCancel}>
-            <X size={13} /> Annuler  <kbd>ESC</kbd>
+            <Icon name="close" size={13} /> Annuler <KeyCap>Échap</KeyCap>
           </button>
         )}
       </div>

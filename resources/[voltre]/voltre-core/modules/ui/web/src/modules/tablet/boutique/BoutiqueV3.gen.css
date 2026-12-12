@@ -1,0 +1,886 @@
+/* Généré par refonte-ui/outils/neutralise.py depuis Boutique.css — surcharge DA Voltre (11/12/2026). Retouches à la main en bas du fichier. */
+
+.vt-tablet .boutique-nm-timer svg {
+  color: var(--vt-text);
+}
+
+.vt-tablet .boutique-overlay {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .boutique-container {
+  background: var(--vt-surface);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.vt-tablet .boutique-sidebar {
+  border-right-color: transparent;
+}
+
+.vt-tablet .boutique-sidebar-header {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .boutique-sidebar-item {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .boutique-sidebar-indicator {
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .boutique-sidebar-badge {
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .boutique-sidebar-badge-live {
+  background: var(--vt-surface) !important;
+}
+
+.vt-tablet .boutique-sidebar-footer {
+  border-top-color: transparent;
+}
+
+.vt-tablet .boutique-tebex-btn {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .boutique-tebex-btn svg {
+  color: var(--vt-text);
+}
+
+.vt-tablet .boutique-fidelity-header svg {
+  color: var(--vt-text);
+}
+
+.vt-tablet .boutique-fidelity-value {
+  color: var(--vt-text);
+}
+
+.vt-tablet .boutique-fidelity-bar-fill {
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .boutique-coins svg {
+  color: var(--vt-text);
+}
+
+.vt-tablet .boutique-close-btn {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .boutique-close-btn:hover {
+  background: var(--vt-surface-hover);
+}
+
+.vt-tablet .boutique-hero-badge {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+}
+
+.vt-tablet .boutique-hero-title-accent {
+  color: var(--vt-text);
+}
+
+.vt-tablet .boutique-hero-cta {
+  font-family: var(--vt-font);
+  box-shadow: none;
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .boutique-hero-cta:hover {
+  box-shadow: none;
+}
+
+.vt-tablet .boutique-section-title-row svg {
+  color: var(--vt-text);
+}
+
+.vt-tablet .boutique-section-more {
+  font-family: var(--vt-font);
+  color: var(--vt-text);
+}
+
+.vt-tablet .boutique-daily-preview-card {
+  border-color: transparent;
+}
+
+.vt-tablet .boutique-daily-preview-card:hover {
+  box-shadow: none;
+}
+
+.vt-tablet .boutique-daily-preview-price {
+  color: var(--vt-text);
+}
+
+.vt-tablet .bh-main-btn {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .bh-main-btn:hover {
+  box-shadow: none;
+}
+
+.vt-tablet .bh-sub-btn {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .bh-sub-btn:hover {
+  box-shadow: none;
+}
+
+.vt-tablet .boutique-daily-header-badge {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+}
+
+.vt-tablet .boutique-daily-timer {
+  border-color: transparent;
+}
+
+.vt-tablet .boutique-daily-timer svg {
+  color: var(--vt-text);
+}
+
+.vt-tablet .boutique-daily-timer-value {
+  color: var(--vt-text);
+}
+
+.vt-tablet .boutique-daily-card {
+  border-color: transparent;
+}
+
+.vt-tablet .boutique-daily-card:hover {
+  box-shadow: none;
+}
+
+.vt-tablet .boutique-daily-card-strip {
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .boutique-daily-card-discount {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+}
+
+.vt-tablet .boutique-daily-card-footer {
+  border-top-color: transparent;
+}
+
+.vt-tablet .boutique-daily-card-price {
+  color: var(--vt-text);
+}
+
+.vt-tablet .boutique-daily-card-price.insufficient {
+  color: var(--vt-text);
+}
+
+.vt-tablet .boutique-items-count {
+  color: var(--vt-text);
+}
+
+.vt-tablet .boutique-item-card {
+  border-color: transparent;
+}
+
+.vt-tablet .boutique-item-card:hover {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.vt-tablet .boutique-item-card-preview {
+  background: var(--vt-surface);
+  font-family: var(--vt-font);
+  color: var(--vt-text);
+}
+
+.vt-tablet .boutique-item-card-stat-fill {
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .boutique-item-card-footer {
+  border-top-color: transparent;
+}
+
+.vt-tablet .boutique-item-card-price {
+  color: var(--vt-text);
+}
+
+.vt-tablet .boutique-crate-card {
+  border-color: transparent;
+}
+
+.vt-tablet .boutique-crate-placeholder {
+  color: var(--vt-text);
+}
+
+.vt-tablet .boutique-crate-price {
+  color: var(--vt-text);
+}
+
+.vt-tablet .boutique-crate-view-btn {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .boutique-crate-qty {
+  border-color: transparent;
+}
+
+.vt-tablet .boutique-crate-qty-btn {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .boutique-crate-buy-btn {
+  font-family: var(--vt-font);
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .boutique-crate-bundle {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .boutique-crate-bundle-price {
+  color: var(--vt-text);
+}
+
+.vt-tablet .boutique-detail-overlay {
+  backdrop-filter: none;
+}
+
+.vt-tablet .boutique-detail-modal {
+  background: rgba(0, 0, 0, 0.85);
+  border-color: transparent;
+}
+
+.vt-tablet .boutique-detail-close {
+  background: var(--vt-surface);
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .boutique-detail-close:hover {
+  background: var(--vt-surface-hover);
+}
+
+.vt-tablet .boutique-detail-stat-bar-fill {
+  box-shadow: none;
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .boutique-detail-boost-item {
+  border-color: transparent;
+}
+
+.vt-tablet .boutique-detail-boost-value {
+  color: var(--vt-text);
+}
+
+.vt-tablet .boutique-detail-crate-item {
+  border-color: transparent;
+}
+
+.vt-tablet .boutique-detail-footer {
+  border-top-color: transparent;
+}
+
+.vt-tablet .boutique-detail-preview-btn {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .boutique-detail-preview-btn:hover {
+  color: var(--vt-text);
+}
+
+.vt-tablet .boutique-detail-buy-btn {
+  font-family: var(--vt-font);
+  box-shadow: none;
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .boutique-detail-buy-btn:hover:not(:disabled) {
+  box-shadow: none;
+}
+
+.vt-tablet .boutique-spinner {
+  color: var(--vt-text);
+}
+
+.vt-tablet .boutique-history-entry {
+  border-color: transparent;
+}
+
+.vt-tablet .boutique-notification {
+  border-color: transparent;
+}
+
+.vt-tablet .boutique-notification-success {
+  background: var(--vt-surface);
+  border-color: transparent;
+}
+
+.vt-tablet .boutique-notification-error {
+  border-color: transparent;
+}
+
+.vt-tablet .boutique-preview-overlay {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .boutique-preview-controls {
+  background: var(--vt-surface);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.vt-tablet .boutique-preview-key-row-exit {
+  border-left-color: transparent;
+}
+
+.vt-tablet .boutique-preview-key {
+  border-color: transparent;
+}
+
+.vt-tablet .boutique-preview-arrow {
+  color: var(--vt-text);
+}
+
+.vt-tablet .boutique-wcustom-card {
+  border-color: transparent;
+}
+
+.vt-tablet .boutique-wcustom-card:hover:not(.no-custom) {
+  border-color: transparent;
+}
+
+.vt-tablet .boutique-wcustom-card-icon {
+  color: var(--vt-text);
+}
+
+.vt-tablet .boutique-wcustom-card-complete {
+  color: var(--vt-text);
+}
+
+.vt-tablet .boutique-wcustom-comp {
+  border-color: transparent;
+}
+
+.vt-tablet .boutique-nm-badge {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+}
+
+.vt-tablet .boutique-nm-timer {
+  border-color: transparent;
+}
+
+.vt-tablet .boutique-nm-timer-value {
+  color: var(--vt-text);
+}
+
+.vt-tablet .boutique-nm-card.hidden-card {
+  border-color: transparent;
+}
+
+.vt-tablet .boutique-nm-card.hidden-card:hover {
+  box-shadow: none;
+}
+
+.vt-tablet .boutique-nm-card-hidden-border {
+  border-color: transparent;
+}
+
+.vt-tablet .boutique-nm-card.revealed {
+  border-color: transparent;
+}
+
+.vt-tablet .boutique-nm-card-strip {
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .boutique-nm-card-discount-badge {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+}
+
+.vt-tablet .boutique-nm-card-price {
+  color: var(--vt-text);
+}
+
+.vt-tablet .boutique-nm-card-price.insufficient {
+  color: var(--vt-text);
+}
+
+.vt-tablet .boutique-nm-card-buy {
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .boutique-sidebar-item.nightmarket-active::after {
+  background: var(--vt-accent);
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .bvip-status {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.vt-tablet .bvip-tier-card {
+  border-color: transparent;
+}
+
+.vt-tablet .bvip-tier-card:hover {
+  box-shadow: none;
+}
+
+.vt-tablet .bvip-tier-card.premium {
+  border-color: transparent;
+}
+
+.vt-tablet .bvip-tier-price {
+  color: var(--vt-text);
+  border-top-color: transparent;
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .bvip-tier-btn {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .bvip-comparison-title svg {
+  color: var(--vt-text);
+}
+
+.vt-tablet .bvip-table {
+  border-color: transparent;
+}
+
+.vt-tablet .bvip-table-header {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .bvip-table-row {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .bvip-table-icon {
+  color: var(--vt-text);
+}
+
+.vt-tablet .bvip-check {
+  color: var(--vt-text);
+}
+
+.vt-tablet .bbp-loading-icon {
+  color: var(--vt-text);
+}
+
+.vt-tablet .bbp-season-icon {
+  background: var(--vt-surface);
+}
+
+.vt-tablet .bbp-premium-tag,
+.vt-tablet .bbp-timer-tag {
+  border-color: transparent;
+}
+
+.vt-tablet .bbp-premium-tag.active {
+  background: var(--vt-accent);
+  border-color: transparent;
+  color: var(--vt-text);
+}
+
+.vt-tablet .bbp-xp-bar-wrapper {
+  border-color: transparent;
+}
+
+.vt-tablet .bbp-xp-level-badge {
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .bbp-xp-level-badge.next {
+  border-color: transparent;
+  color: var(--vt-text);
+}
+
+.vt-tablet .bbp-xp-bar-fill {
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .bbp-buy-level-btn {
+  border-color: transparent;
+  background: var(--vt-surface);
+  color: var(--vt-text);
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .bbp-buy-level-btn:hover:not(:disabled) {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.vt-tablet .bbp-buy-level-cost {
+  color: var(--vt-text);
+}
+
+.vt-tablet .bbp-quickclaim-header svg {
+  color: var(--vt-text);
+}
+
+.vt-tablet .bbp-reward-compact-track.is-premium {
+  color: var(--vt-text);
+}
+
+.vt-tablet .bbp-track-nav {
+  border-color: transparent;
+  background: var(--vt-surface);
+}
+
+.vt-tablet .bbp-track-nav:hover {
+  border-color: transparent;
+}
+
+.vt-tablet .bbp-track-labels {
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .bbp-track-label.premium {
+  color: var(--vt-text);
+}
+
+.vt-tablet .bbp-track-dot {
+  border-color: transparent;
+}
+
+.vt-tablet .bbp-track-dot.reached {
+  border-color: transparent;
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .bbp-track-dot.current {
+  box-shadow: none;
+}
+
+.vt-tablet .bbp-track-line-left.reached {
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .bbp-track-line-right.reached {
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .bbp-reward-card {
+  border-color: transparent;
+}
+
+.vt-tablet .bbp-reward-card.claimable {
+  border-color: transparent;
+}
+
+.vt-tablet .bbp-reward-card.claimable:hover {
+  border-color: transparent;
+}
+
+.vt-tablet .bbp-reward-visual {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .bbp-reward-overlay.claimed-overlay {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+}
+
+.vt-tablet .bq-container {
+  background: var(--vt-surface);
+  border-color: transparent;
+  box-shadow: none;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .bq-topbar {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .bq-topbar-page {
+  border-left-color: transparent;
+}
+
+.vt-tablet .bq-back-btn {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .bq-fidelity-inline svg {
+  color: var(--vt-text);
+}
+
+.vt-tablet .bq-fidelity-fill {
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .bq-tebex-btn {
+  font-family: var(--vt-font);
+  box-shadow: none;
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .bq-icon-btn:hover {
+  background: var(--vt-surface-hover);
+  color: var(--vt-text);
+}
+
+.vt-tablet .bq-home-eyebrow {
+  color: var(--vt-text);
+}
+
+.vt-tablet .bq-home-title-accent {
+  color: var(--vt-text);
+}
+
+.vt-tablet .bq-card {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .bq-card:hover {
+  box-shadow: none;
+}
+
+.vt-tablet .bq-card-shade-red {
+  background: var(--vt-surface);
+}
+
+.vt-tablet .bq-card-eyebrow {
+  text-shadow: none;
+}
+
+.vt-tablet .bq-card-title {
+  text-shadow: none;
+}
+
+.vt-tablet .bq-card-title-sm {
+  text-shadow: none;
+}
+
+.vt-tablet .bq-card-desc {
+  text-shadow: none;
+}
+
+.vt-tablet .bq-card-desc-sm {
+  text-shadow: none;
+}
+
+.vt-tablet .bq-card-timer-red {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+}
+
+.vt-tablet .bq-card-live {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+}
+
+.vt-tablet .bq-card-live-dot {
+  background: var(--vt-surface);
+  box-shadow: none;
+}
+
+.vt-tablet .bq-page-timer svg {
+  color: var(--vt-text);
+}
+
+.vt-tablet .bq-pcard {
+  border-color: transparent;
+  background: var(--vt-surface);
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .bq-pcard:hover {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.vt-tablet .bq-pcard-price-value.is-low {
+  color: var(--vt-text);
+}
+
+.vt-tablet .bq-pcard-tag {
+  background: var(--vt-surface);
+  border-color: transparent;
+}
+
+.vt-tablet .bq-pcard-rarity {
+  background: var(--vt-surface);
+  border-color: transparent;
+}
+
+.vt-tablet .bq-pcard-discount {
+  background: var(--vt-surface);
+  border-color: transparent;
+  color: var(--vt-text);
+}
+
+.vt-tablet .bq-pcard-preview {
+  background: var(--vt-surface);
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .bq-pcard-preview:hover {
+  border-color: transparent;
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .bq-nightmarket .bq-page-timer svg {
+  color: var(--vt-text);
+}
+
+.vt-tablet .bq-nmcard-tint {
+  background: var(--vt-surface);
+}
+
+.vt-tablet .bq-nmcard-cover-glow {
+  background: var(--vt-surface);
+}
+
+.vt-tablet .bq-nmcard-cover-icon {
+  color: var(--vt-text);
+}
+
+.vt-tablet .bq-nmcard-cover-rarity {
+  color: var(--vt-text);
+}
+
+.vt-tablet .bq-nmcard-flash {
+  background: var(--vt-surface);
+}
+
+.vt-tablet .bq-nmcard.is-revealed:hover {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.vt-tablet .bq-nmcard-buy {
+  background: var(--vt-surface);
+  font-family: var(--vt-font);
+  box-shadow: none;
+}
+
+.vt-tablet .bq-nmcard-rarity-badge {
+  background: var(--vt-surface) !important;
+}
+
+.vt-tablet .bq-modal-overlay {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .bq-modal {
+  border-color: transparent;
+  background: rgba(0, 0, 0, 0.85);
+  box-shadow: none;
+}
+
+.vt-tablet .bq-modal-close {
+  border-color: transparent;
+  background: rgba(0, 0, 0, 0.85);
+}
+
+.vt-tablet .bq-modal-close:hover {
+  background: var(--vt-surface-hover);
+  color: var(--vt-text);
+}
+
+.vt-tablet .bq-modal-rarity {
+  border-color: transparent;
+}
+
+.vt-tablet .bq-modal-tag {
+  border-color: transparent;
+}
+
+.vt-tablet .bq-modal-stat-fill {
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .bq-modal-boost {
+  border-color: transparent;
+}
+
+.vt-tablet .bq-modal-boost-mult {
+  color: var(--vt-text);
+}
+
+.vt-tablet .bq-modal-crate-rarity {
+  border-color: transparent;
+}
+
+.vt-tablet .bq-modal-footer {
+  border-top-color: transparent;
+}
+
+.vt-tablet .bq-modal-price-discount {
+  color: var(--vt-text);
+}
+
+.vt-tablet .bq-modal-btn {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .bq-modal-btn--ghost {
+  border-color: transparent;
+}
+
+.vt-tablet .bq-modal-btn--primary {
+  box-shadow: none;
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .boutique-item-card,
+.vt-tablet .boutique-daily-card {
+  border-color: transparent;
+}
+
+.vt-tablet .boutique-item-card:hover,
+.vt-tablet .boutique-daily-card:hover {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.vt-tablet .boutique-item-card-footer,
+.vt-tablet .boutique-daily-card-footer {
+  border-top-color: transparent;
+}
+
+.vt-tablet .boutique-item-card-tag {
+  background: var(--vt-surface);
+  border-color: transparent;
+}
+
+.vt-tablet .boutique-daily-card-rarity {
+  box-shadow: none;
+}
+
+.vt-tablet .boutique-daily-card-discount {
+  background: var(--vt-surface);
+  border-color: transparent;
+  color: var(--vt-text);
+}
+
+.vt-tablet .boutique-item-card-preview {
+  background: var(--vt-surface);
+  border-color: transparent;
+}
+
+.vt-tablet .boutique-item-card-preview:hover {
+  border-color: transparent;
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .boutique-crate-card {
+  border-color: transparent;
+}
+
+.vt-tablet .boutique-crate-image {
+  border-color: transparent;
+}

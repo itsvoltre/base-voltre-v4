@@ -1,0 +1,75 @@
+/* Généré par refonte-ui/outils/neutralise.py depuis CatalogTablet.css — surcharge DA Voltre (11/12/2026). Retouches à la main en bas du fichier. */
+
+.vt-tablet .catalog-container {
+  background: var(--vt-surface);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.vt-tablet .catalog-header {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .catalog-search {
+  border-color: transparent;
+}
+
+.vt-tablet .catalog-search:focus-within {
+  border-color: transparent;
+}
+
+.vt-tablet .catalog-search input {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .catalog-close-btn:hover {
+  background: var(--vt-surface-hover);
+}
+
+.vt-tablet .catalog-card {
+  border-color: transparent;
+}
+
+.vt-tablet .catalog-card:hover {
+  border-color: transparent;
+}
+
+.vt-tablet .catalog-modal {
+  background: rgba(0, 0, 0, 0.85);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.vt-tablet .catalog-modal-close:hover {
+  background: var(--vt-surface-hover);
+}
+
+.vt-tablet .catalog-modal-select {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .catalog-modal-select:focus {
+  border-color: transparent;
+}
+
+.vt-tablet .catalog-modal-select option {
+  background: rgba(0, 0, 0, 0.85);
+}
+
+.vt-tablet .catalog-modal-buy {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .catalog-notification.success {
+  background: var(--vt-surface);
+  border-color: transparent;
+}
+
+.vt-tablet .catalog-notification.success svg {
+  color: var(--vt-text);
+}
+
+.vt-tablet .catalog-notification.error {
+  border-color: transparent;
+}

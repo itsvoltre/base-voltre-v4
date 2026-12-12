@@ -1,0 +1,120 @@
+/* Tablette illégale (item) v3 — dans le cadre commun (kit/TabletShell). DA du 11/12/2026.
+   Le cadre d'iPad (coque, écran verrouillé, barre d'état, grille d'apps) est remplacé par
+   le cadre commun : les apps Go-Fast et Organisation deviennent ses sections.
+   IllegalDeviceV3.gen.css est produit par refonte-ui/outils/neutralise.py (ne pas le retoucher) ;
+   les retouches à la main sont ici. Les pages restent en px, dans le div zoomé. */
+
+.vt-tablet .idev-v3-legacy { font-family: var(--vt-font); color: var(--vt-text); }
+.vt-tablet .idev-v3-legacy :is(button, input) { font-family: var(--vt-font); }
+
+/* Les vues d'app remplissaient l'écran de l'iPad : elles suivent maintenant le contenu du cadre */
+.vt-tablet .idev-app-view { position: static; inset: auto; height: auto; padding: 0; overflow: visible; }
+.vt-tablet :is(.idev-crew, .idev-market) { padding: 0; }
+.vt-tablet :is(.idev-crew-home, .idev-crew-section, .idev-crew-create, .idev-market-body) { flex: none; min-height: 0; overflow: visible; }
+.vt-tablet :is(.idev-crew-members, .idev-crew-ranks, .idev-crew-missions, .idev-market-body) { overflow: visible; padding-right: 0; }
+
+/* Barre d'une sous-page : retour puis nom de la page, alignés à gauche */
+.vt-tablet .idev-app-bar { justify-content: flex-start; gap: 16px; margin-bottom: 18px; }
+.vt-tablet .idev-app-title { text-align: left; display: flex; align-items: baseline; gap: 10px; }
+.vt-tablet .idev-app-title span { font-size: 20px; font-weight: 700; }
+.vt-tablet .idev-app-title small { font-size: 13px; color: var(--vt-text-3); }
+.vt-tablet .idev-back { background: var(--vt-surface-hover); border-radius: 12px; padding: 8px 14px; font-weight: 600; color: var(--vt-text); }
+.vt-tablet .idev-back:hover { background: var(--vt-surface-sel); }
+
+/* Blocs : surface blanche, sans bordure ni ombre, sans reflet */
+.vt-tablet :is(.idev-card, .idev-crew-advantage, .idev-crew-form, .idev-crew-overview, .idev-crew-member, .idev-crew-rank,
+  .idev-market-card, .idev-actions-item, .idev-banner) {
+  background: var(--vt-surface);
+  border: 0;
+  box-shadow: none;
+}
+.vt-tablet :is(.idev-crew-member, .idev-market-card, .idev-actions-item):hover:not(:disabled) { background: var(--vt-surface-hover); }
+.vt-tablet .idev-crew-member.is-selected { background: var(--vt-surface-sel); border-color: transparent; }
+.vt-tablet .idev-card::before { display: none; }
+.vt-tablet .idev-banner-warn { background: var(--vt-surface); color: var(--vt-text); }
+
+/* Libellés : gris, sans majuscules */
+.vt-tablet :is(.idev-card-dist, .idev-meta-k, .idev-gf-dist, .idev-crew-overview-eyebrow, .idev-crew-field span,
+  .idev-market-group-head, .idev-crew-create-eyebrow) {
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--vt-text-3);
+}
+.vt-tablet :is(.idev-card-dist, .idev-meta-k, .idev-gf-dist, .idev-crew-overview-eyebrow) { font-size: 12px; }
+.vt-tablet .idev-market-group-head { font-size: 12px; font-weight: 700; }
+
+/* Go-Fast : l'image du contrat en fond, le bouton à sa taille */
+.vt-tablet .idev-cards { flex: none; }
+.vt-tablet .idev-gf-card { min-height: 380px; background-color: var(--vt-surface); }
+.vt-tablet .idev-gf-card:hover { transform: none; }
+.vt-tablet .idev-gf-reward { background: rgba(0, 0, 0, 0.62); color: var(--vt-text); }
+.vt-tablet .idev-gf-cta { width: fit-content; padding: 11px 22px; background: var(--vt-surface-sel); font-weight: 700; }
+.vt-tablet :is(.idev-gf-cta, .idev-gf-easy .idev-gf-cta, .idev-gf-medium .idev-gf-cta, .idev-gf-hard .idev-gf-cta):hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+/* Organisation : tableau de bord */
+.vt-tablet .idev-crew-xp-bar { background: var(--vt-track); }
+.vt-tablet .idev-crew-xp-bar > div { background: var(--vt-accent); }
+.vt-tablet .idev-bento { flex: none; grid-auto-rows: 150px; }
+.vt-tablet .idev-bento-cell { background-color: var(--vt-surface); border-radius: 16px; }
+.vt-tablet .idev-bento-cell:hover:not(:disabled) { transform: none; background-color: var(--vt-surface-hover); }
+.vt-tablet :is(.idev-bento-badge, .idev-bento-soon) { background: rgba(0, 0, 0, 0.62); color: var(--vt-text); }
+.vt-tablet .idev-bento-sub { color: var(--vt-text-2); }
+
+/* Boutons neutres : le survol éclaircit, il ne colore pas */
+.vt-tablet :is(.idev-crew-tool-btn, .idev-card-cta, .idev-market-cta, .idev-market-stepper button, .idev-terr-controls button) {
+  background: var(--vt-surface-hover);
+  color: var(--vt-text);
+  border: 0;
+  border-radius: 10px;
+  box-shadow: none;
+}
+.vt-tablet :is(.idev-crew-tool-btn, .idev-card-cta, .idev-market-cta, .idev-market-stepper button, .idev-terr-controls button,
+  .idev-card-easy .idev-card-cta, .idev-card-medium .idev-card-cta, .idev-card-hard .idev-card-cta):hover:not(:disabled) {
+  background: var(--vt-surface-sel);
+}
+.vt-tablet .idev-card-cta { width: fit-content; padding: 10px 20px; font-weight: 700; }
+.vt-tablet .idev-crew-tool-btn.idev-danger { background: var(--vt-surface-hover); color: var(--vt-danger); }
+.vt-tablet .idev-crew-tool-btn.idev-danger:hover { background: var(--vt-surface-sel); }
+.vt-tablet .idev-crew-action-bar { background: var(--vt-surface-hover); border-radius: 16px; margin-top: 4px; }
+.vt-tablet .idev-crew-rank-add input { background: var(--vt-surface); border-radius: 10px; }
+
+/* Bouton principal (créer son organisation, seul contrat ouvert) : l'accent, à sa taille */
+.vt-tablet :is(.idev-crew-create-cta, .idev-card-hard .idev-card-cta:not(:disabled)) {
+  width: fit-content;
+  background: var(--vt-accent);
+  color: var(--vt-on-accent);
+}
+.vt-tablet :is(.idev-crew-create-cta, .idev-card-hard .idev-card-cta):hover:not(:disabled) { background: var(--vt-accent); opacity: 0.88; }
+
+/* Statut en ligne : blanc, pas de vert */
+.vt-tablet .idev-crew-status.is-on { background: var(--vt-text); box-shadow: none; }
+.vt-tablet .idev-crew-adv-dot { background: var(--vt-text-3); }
+.vt-tablet .idev-crew-create-hero strong { color: var(--vt-text); }
+.vt-tablet .idev-crew-err { color: var(--vt-danger); }
+
+/* Marché noir */
+.vt-tablet .idev-market-grid { grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); }
+.vt-tablet .idev-market-card { border-radius: 16px; }
+.vt-tablet .idev-market-card-thumb { background: var(--vt-surface-hover); }
+.vt-tablet .idev-market-discount { background: var(--vt-surface-hover); color: var(--vt-text); }
+.vt-tablet .idev-market-stepper { background: none; }
+
+/* Actions */
+.vt-tablet .idev-actions { padding: 0; }
+.vt-tablet .idev-actions-intro { background: none; padding: 0; }
+.vt-tablet .idev-actions-item { border-radius: 16px; }
+
+/* Carte des territoires : les couleurs des groupes restent (ce sont des données) ; l'infobulle en noir */
+.vt-tablet .idev-tmap-tip { background: rgba(0, 0, 0, 0.85); }
+.vt-tablet .idev-tmap-tip-badge { background: var(--vt-surface-hover); color: var(--vt-text); }
+.vt-tablet .idev-tmap-swatch.is-mine { background: rgba(46, 204, 113, 0.45); }
+.vt-tablet .idev-tmap-swatch.is-other { background: rgba(231, 76, 60, 0.30); }
+.vt-tablet .idev-tmap-swatch.is-free { background: rgba(154, 160, 166, 0.20); }
+
+/* La carte remplissait l'écran de l'iPad : hauteur fixe dans le cadre */
+.vt-tablet .idev-terr { padding: 0; flex: none; }
+.vt-tablet .idev-tmap-wrap { flex: none; height: 520px; border-radius: 16px; background: var(--vt-surface); box-shadow: none; }
+.vt-tablet .idev-terr-controls button { padding: 6px 12px; }
+.vt-tablet .idev-crew-rank-info small { display: none; } /* nom interne du rang : pas pour le joueur */

@@ -1,0 +1,57 @@
+/* Cadenas posé sur une porte v3 — DA du 11/12/2026 (refonte-ui/DA-VOLTRE.md).
+   L'icône Material (cadenas fermé / ouvert) est blanche, sans fond ; quand le joueur
+   est assez près pour agir, une bande noire translucide sous l'icône donne le nom de
+   la porte et les touches. Tailles en --vt-u (1/1920 de l'écran). */
+
+#root .dl-prompt {
+  width: calc(var(--vt-u) * 64);
+  height: calc(var(--vt-u) * 64);
+  font-family: var(--vt-font);
+  color: var(--vt-text);
+}
+#root .dl-icon-shell { filter: none; animation: none; }
+#root .dl-state-icon,
+#root .dl-lock-icon,
+#root .dl-unlock-icon,
+#root .dl-unlocked .dl-lock-icon,
+#root .dl-unlocked .dl-unlock-icon {
+  width: auto;
+  height: auto;
+  font-size: calc(var(--vt-u) * 46);
+  color: var(--vt-text);
+  filter: none;
+  transition: opacity 0.22s var(--vt-ease), transform var(--vt-t-in) var(--vt-ease);
+}
+/* Hors de portée : l'icône s'efface un peu */
+#root .dl-passive { opacity: 0.6; filter: none; }
+
+/* Bande d'action, centrée sous l'icône */
+#root .dl-band {
+  position: absolute;
+  top: calc(100% + var(--vt-u) * 4);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--vt-u) * 6);
+  padding: calc(var(--vt-u) * 8) calc(var(--vt-u) * 12);
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-panel);
+  white-space: nowrap;
+  animation: dlV3Band 0.3s var(--vt-ease) backwards;
+}
+@keyframes dlV3Band { from { opacity: 0; } to { opacity: 1; } }
+#root .dl-band-label { font-size: var(--vt-fs-body); font-weight: 700; color: var(--vt-text); }
+#root .dl-band-actions { display: flex; gap: calc(var(--vt-u) * 14); }
+#root .dl-band-action {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--vt-u) * 7);
+  font-size: var(--vt-fs-label);
+  font-weight: 700;
+  color: var(--vt-text);
+}
+
+/* Icône posée sur le monde : sans fond, détachée du décor par une ombre légère (sinon invisible sur un ciel clair) */
+#root .dl-state-icon { filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 8px rgba(0, 0, 0, 0.35)); }

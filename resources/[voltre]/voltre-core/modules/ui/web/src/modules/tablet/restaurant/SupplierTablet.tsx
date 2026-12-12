@@ -1,13 +1,12 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { cacheImg } from '@/shared/cacheVersion';
 import { generateAccentVars } from '@/utils/accentColors';
-import {
-  X, Truck, ShoppingCart, Plus, Minus, Package, Clock,
-  CheckCircle2, AlertCircle, CreditCard, Loader2, ClipboardList,
-  ChevronRight, Search, Trash2, Check
-} from 'lucide-react';
+import { Icon, useScreenScale } from '@/kit';
+import TabletShell from '@/kit/TabletShell';
 import { SupplierTabletProps, SupplierTabletData, SupplierItem, SupplierOrder } from './types';
 import './SupplierTablet.css';
+import './SupplierTabletV3.gen.css';
+import './SupplierTabletV3.css';
 
 const GetParentResourceName = () => 'voltre-core';
 
@@ -30,12 +29,13 @@ const formatTime = (seconds: number) => {
   return m > 0 ? `${m}m ${s}s` : `${s}s`;
 };
 
-const STATUS_LABELS: Record<string, { label: string; color: string }> = {
-  pending: { label: 'En attente', color: '#f59e0b' },
-  preparing: { label: 'Préparation', color: '#3b82f6' },
-  delivering: { label: 'En livraison', color: '#8b5cf6' },
-  ready: { label: 'Livré', color: '#22c55e' },
-  collected: { label: 'Récupéré', color: 'var(--text-tertiary)' },
+// Statuts : écrits, sans couleur (DA Voltre)
+const STATUS_LABELS: Record<string, { label: string }> = {
+  pending: { label: 'En attente' },
+  preparing: { label: 'Préparation' },
+  delivering: { label: 'En livraison' },
+  ready: { label: 'Livré' },
+  collected: { label: 'Récupéré' },
 };
 
 type ViewMode = 'items' | 'cart' | 'tracking';
@@ -49,8 +49,9 @@ const SupplierTablet: React.FC<SupplierTabletProps> = ({ visible, onClose, prima
   const [notification, setNotification] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
 
-  const accent = primaryColor || '#22c55e';
+  const accent = primaryColor || '#6CB8FF';
   const accentVars = useMemo(() => generateAccentVars('--sp-accent', accent), [accent]);
+  const screenScale = useScreenScale();
 
   useEffect(() => {
     const handler = (event: MessageEvent) => {
@@ -194,81 +195,39 @@ const SupplierTablet: React.FC<SupplierTabletProps> = ({ visible, onClose, prima
 
   const overlayClass = hiding ? 'sp-hiding' : 'sp-visible';
 
+  const viewTitles: Record<ViewMode, string> = { items: 'Catalogue fournisseur', cart: 'Panier', tracking: 'Suivi des commandes' };
+
   return (
-    <div className={`sp-overlay ${overlayClass}`}>
-      <div className="sp-container" style={accentVars as React.CSSProperties}>
+    <>
+      <TabletShell
+        className={`sp-v3 ${overlayClass}`}
+        apps={data ? [
+          { id: 'items', label: 'Articles', icon: 'package_2' },
+          { id: 'cart', label: cartCount > 0 ? `Panier ${cartCount}` : 'Panier', icon: 'shopping_cart' },
+          { id: 'tracking', label: activeOrders > 0 ? `Suivi ${activeOrders}` : 'Suivi', icon: 'assignment' },
+        ] : []}
+        active={view}
+        onSelect={(id) => setView(id as ViewMode)}
+        eyebrow={<>Fournisseur{data ? <> · {data.restaurantLabel}</> : null}</>}
+        title={viewTitles[view]}
+        headerRight={data ? (
+          <div className="sp-v3-money">
+            <span><Icon name="account_balance" size={13} /> Caisse société</span>
+            <b>{formatMoney(data.societyMoney)}</b>
+          </div>
+        ) : undefined}
+        hiding={hiding}
+        accent={accent}
+      >
+      <div className="sp-v3-legacy" style={{ zoom: screenScale, ...accentVars } as React.CSSProperties}>
 
         {!data ? (
           <div className="sp-loading-state">
-            <Loader2 size={32} className="sp-spin" />
+            <Icon name="progress_activity" size={32} className="sp-spin" />
             <span>Chargement...</span>
           </div>
         ) : (
           <>
-            {/* Sidebar */}
-            <div className="sp-sidebar">
-              <div className="sp-sidebar-header">
-                <div className="sp-sidebar-icon" style={{ background: `linear-gradient(135deg, ${accent}, ${accent}88)` }}>
-                  <Truck size={20} />
-                </div>
-                <div className="sp-sidebar-title">
-                  <h1>Fournisseur</h1>
-                  <p>{data.restaurantLabel}</p>
-                </div>
-              </div>
-
-              {/* Money display */}
-              <div className="sp-money-section">
-                <div className="sp-money-item">
-                  <CreditCard size={14} />
-                  <span>{formatMoney(data.societyMoney)}</span>
-                </div>
-              </div>
-
-              {/* Navigation */}
-              <nav className="sp-sidebar-nav">
-                <button
-                  className={`sp-sidebar-item ${view === 'items' ? 'active' : ''}`}
-                  onClick={() => setView('items')}
-                >
-                  {view === 'items' && <div className="sp-sidebar-indicator" style={{ background: accent }} />}
-                  <Package size={16} />
-                  <span>Articles</span>
-                  <ChevronRight size={14} className="sp-sidebar-arrow" />
-                </button>
-                <button
-                  className={`sp-sidebar-item ${view === 'tracking' ? 'active' : ''}`}
-                  onClick={() => setView('tracking')}
-                >
-                  {view === 'tracking' && <div className="sp-sidebar-indicator" style={{ background: accent }} />}
-                  <ClipboardList size={16} />
-                  <span>Suivi</span>
-                  {activeOrders > 0 && (
-                    <span className="sp-sidebar-badge" style={{ backgroundColor: accent }}>{activeOrders}</span>
-                  )}
-                  <ChevronRight size={14} className="sp-sidebar-arrow" />
-                </button>
-              </nav>
-
-              {/* Cart + Close */}
-              <div className="sp-sidebar-footer">
-                <button
-                  className={`sp-cart-btn ${view === 'cart' ? 'active' : ''}`}
-                  onClick={() => setView('cart')}
-                >
-                  <ShoppingCart size={16} />
-                  <span>Panier</span>
-                  {cartCount > 0 && (
-                    <span className="sp-cart-badge" style={{ backgroundColor: accent }}>{cartCount}</span>
-                  )}
-                </button>
-                <button className="sp-close-btn" onClick={handleClose}>
-                  <X size={16} />
-                  <span>Fermer</span>
-                </button>
-              </div>
-            </div>
-
             {/* Main content */}
             <div className="sp-content">
 
@@ -281,7 +240,7 @@ const SupplierTablet: React.FC<SupplierTabletProps> = ({ visible, onClose, prima
                       <p>Sélectionnez les articles à commander pour votre restaurant</p>
                     </div>
                     <div className="sp-search">
-                      <Search size={16} />
+                      <Icon name="search" size={16} />
                       <input
                         type="text"
                         placeholder="Rechercher un article..."
@@ -306,21 +265,20 @@ const SupplierTablet: React.FC<SupplierTabletProps> = ({ visible, onClose, prima
                               }}
                               onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
                             />
-                            <div className="sp-item-image-fallback"><Package size={32} /></div>
+                            <div className="sp-item-image-fallback"><Icon name="package_2" size={32} /></div>
                           </div>
                           <div className="sp-item-info">
                             <span className="sp-item-label">{item.label}</span>
-                            <span className="sp-item-price" style={{ color: accent }}>{formatMoney(item.price)}</span>
+                            <span className="sp-item-price">{formatMoney(item.price)}</span>
                           </div>
                           <button
                             className={`sp-item-add-btn ${inCart > 0 ? 'in-cart' : ''}`}
                             onClick={() => addToCart(item)}
-                            style={inCart > 0 ? { backgroundColor: accent, borderColor: accent } : { borderColor: accent, color: accent }}
                           >
                             {inCart > 0 ? (
-                              <><Check size={14} /> {inCart}x</>
+                              <><Icon name="check" size={14} /> {inCart}x</>
                             ) : (
-                              <><Plus size={14} /> Ajouter</>
+                              <><Icon name="add" size={14} /> Ajouter</>
                             )}
                           </button>
                         </div>
@@ -328,7 +286,7 @@ const SupplierTablet: React.FC<SupplierTabletProps> = ({ visible, onClose, prima
                     })}
                     {filteredItems.length === 0 && (
                       <div className="sp-empty">
-                        <Search size={48} />
+                        <Icon name="search" size={48} />
                         <p>Aucun article trouvé</p>
                       </div>
                     )}
@@ -341,8 +299,8 @@ const SupplierTablet: React.FC<SupplierTabletProps> = ({ visible, onClose, prima
                 <div className="sp-cart-view">
                   <div className="sp-cart-header">
                     <div className="sp-section-header">
-                      <div className="sp-section-header-icon" style={{ backgroundColor: `${accent}15`, color: accent }}>
-                        <ShoppingCart size={20} />
+                      <div className="sp-section-header-icon">
+                        <Icon name="shopping_cart" size={20} />
                       </div>
                       <div>
                         <h2>Panier</h2>
@@ -353,7 +311,7 @@ const SupplierTablet: React.FC<SupplierTabletProps> = ({ visible, onClose, prima
 
                   {cartItems.length === 0 ? (
                     <div className="sp-empty">
-                      <ShoppingCart size={48} />
+                      <Icon name="shopping_cart" size={48} />
                       <p>Votre panier est vide</p>
                     </div>
                   ) : (
@@ -367,19 +325,19 @@ const SupplierTablet: React.FC<SupplierTabletProps> = ({ visible, onClose, prima
                                 alt={item.label}
                                 onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
                               />
-                              <div className="sp-cart-item-image-fallback"><Package size={20} /></div>
+                              <div className="sp-cart-item-image-fallback"><Icon name="package_2" size={20} /></div>
                             </div>
                             <div className="sp-cart-item-info">
                               <span className="sp-cart-item-label">{item.label}</span>
                               <span className="sp-cart-item-price">{formatMoney(item.price)} / unité</span>
                             </div>
                             <div className="sp-cart-item-quantity">
-                              <button onClick={() => updateCartQty(item.name, -1)} disabled={item.quantity <= 1}><Minus size={14} /></button>
+                              <button onClick={() => updateCartQty(item.name, -1)} disabled={item.quantity <= 1}><Icon name="remove" size={14} /></button>
                               <span>{item.quantity}</span>
-                              <button onClick={() => updateCartQty(item.name, 1)}><Plus size={14} /></button>
+                              <button onClick={() => updateCartQty(item.name, 1)}><Icon name="add" size={14} /></button>
                             </div>
-                            <span className="sp-cart-item-total" style={{ color: accent }}>{formatMoney(item.total)}</span>
-                            <button className="sp-cart-item-remove" onClick={() => removeFromCart(item.name)}><Trash2 size={14} /></button>
+                            <span className="sp-cart-item-total">{formatMoney(item.total)}</span>
+                            <button className="sp-cart-item-remove" onClick={() => removeFromCart(item.name)}><Icon name="delete" size={14} /></button>
                           </div>
                         ))}
                       </div>
@@ -388,7 +346,7 @@ const SupplierTablet: React.FC<SupplierTabletProps> = ({ visible, onClose, prima
                       <div className="sp-cart-footer">
                         <div className="sp-cart-total">
                           <span>Total</span>
-                          <span className="sp-cart-total-amount" style={{ color: accent }}>{formatMoney(cartTotal)}</span>
+                          <span className="sp-cart-total-amount">{formatMoney(cartTotal)}</span>
                         </div>
                         <div className="sp-cart-payment">
                           <span className="sp-cart-payment-title">Paiement via caisse société</span>
@@ -396,14 +354,13 @@ const SupplierTablet: React.FC<SupplierTabletProps> = ({ visible, onClose, prima
                             className={`sp-pay-btn ${ordering ? 'sp-pay-loading' : ''}`}
                             onClick={handleOrder}
                             disabled={ordering || cartTotal > data.societyMoney}
-                            style={!ordering && cartTotal <= data.societyMoney ? { backgroundColor: accent } : {}}
                           >
                             {ordering ? (
-                              <><Loader2 size={16} className="sp-spin" /> Commande en cours...</>
+                              <><Icon name="progress_activity" size={16} className="sp-spin" /> Commande en cours...</>
                             ) : cartTotal > data.societyMoney ? (
-                              <><AlertCircle size={16} /> Fonds insuffisants ({formatMoney(data.societyMoney)} disponibles)</>
+                              <><Icon name="error" size={16} /> Fonds insuffisants ({formatMoney(data.societyMoney)} disponibles)</>
                             ) : (
-                              <><CreditCard size={16} /> Passer la commande · {formatMoney(cartTotal)}</>
+                              <><Icon name="credit_card" size={16} /> Passer la commande · {formatMoney(cartTotal)}</>
                             )}
                           </button>
                         </div>
@@ -425,7 +382,7 @@ const SupplierTablet: React.FC<SupplierTabletProps> = ({ visible, onClose, prima
 
                   {data.orders.length === 0 ? (
                     <div className="sp-empty">
-                      <Package size={48} />
+                      <Icon name="package_2" size={48} />
                       <p>Aucune commande en cours</p>
                     </div>
                   ) : (
@@ -437,10 +394,10 @@ const SupplierTablet: React.FC<SupplierTabletProps> = ({ visible, onClose, prima
                           <div key={order.orderId} className="sp-order-card">
                             <div className="sp-order-header">
                               <div className="sp-order-id">
-                                <Package size={14} />
+                                <Icon name="package_2" size={14} />
                                 <span>#{order.orderId}</span>
                               </div>
-                              <div className="sp-order-status" style={{ color: statusInfo.color, borderColor: statusInfo.color + '40', background: statusInfo.color + '15' }}>
+                              <div className="sp-order-status">
                                 {statusInfo.label}
                               </div>
                             </div>
@@ -450,12 +407,12 @@ const SupplierTablet: React.FC<SupplierTabletProps> = ({ visible, onClose, prima
                               ))}
                             </div>
                             <div className="sp-order-footer">
-                              <span className="sp-order-total" style={{ color: accent }}>{formatMoney(order.totalPrice)}</span>
+                              <span className="sp-order-total">{formatMoney(order.totalPrice)}</span>
                               {(order.status === 'pending' || order.status === 'preparing' || order.status === 'delivering') && remaining > 0 && (
-                                <span className="sp-order-timer"><Clock size={12} /> {formatTime(remaining)}</span>
+                                <span className="sp-order-timer"><Icon name="schedule" size={12} /> {formatTime(remaining)}</span>
                               )}
                               {order.status === 'ready' && (
-                                <span className="sp-order-ready"><CheckCircle2 size={12} /> Palette disponible</span>
+                                <span className="sp-order-ready"><Icon name="check_circle" size={12} /> Palette disponible</span>
                               )}
                             </div>
                           </div>
@@ -469,16 +426,17 @@ const SupplierTablet: React.FC<SupplierTabletProps> = ({ visible, onClose, prima
             </div>
           </>
         )}
-
-        {/* Notification */}
-        {notification && (
-          <div className={`sp-notification ${notification.type}`}>
-            {notification.type === 'success' ? <Check size={16} /> : <AlertCircle size={16} />}
-            <span>{notification.message}</span>
-          </div>
-        )}
       </div>
-    </div>
+      </TabletShell>
+
+      {/* Notification */}
+      {notification && (
+        <div className={`sp-notification vt-tablet-toast ${notification.type}`}>
+          {notification.type === 'success' ? <Icon name="check" size={16} /> : <Icon name="error" size={16} />}
+          <span>{notification.message}</span>
+        </div>
+      )}
+    </>
   );
 };
 

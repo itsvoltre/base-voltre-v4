@@ -1,0 +1,129 @@
+/* Généré par refonte-ui/outils/neutralise.py depuis UtilsShopView.css — surcharge DA Voltre (11/12/2026). Retouches à la main en bas du fichier. */
+
+#root .utilshop-overlay {
+  background: var(--vt-surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  font-family: var(--vt-font);
+}
+
+#root .utilshop-container {
+  background: var(--vt-surface);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#root .utilshop-header {
+  background: var(--vt-surface);
+  border-bottom-color: transparent;
+}
+
+#root .utilshop-brand-logo,
+#root .utilshop-brand-fallback {
+  border-color: transparent;
+  color: var(--vt-text);
+}
+
+#root .utilshop-mode-pill {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+  border-color: transparent;
+}
+
+#root .utilshop-close {
+  border-color: transparent;
+}
+
+#root .utilshop-close:hover {
+  background: var(--vt-surface-hover);
+  border-color: transparent;
+}
+
+#root .utilshop-sidebar {
+  border-right-color: transparent;
+}
+
+#root .utilshop-cat {
+  border-color: transparent;
+}
+
+#root .utilshop-cat.active {
+  background: var(--vt-accent);
+  border-color: transparent;
+  color: var(--vt-on-accent);
+}
+
+#root .utilshop-cat.has-selection .utilshop-cat-check {
+  color: var(--vt-text);
+}
+
+#root .utilshop-toolbar {
+  border-bottom-color: transparent;
+}
+
+#root .utilshop-search {
+  border-color: transparent;
+}
+
+#root .utilshop-item {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+#root .utilshop-item:hover {
+  border-color: transparent;
+}
+
+#root .utilshop-item.selected {
+  border-color: transparent;
+  background: var(--vt-accent);
+  box-shadow: none;
+  color: var(--vt-on-accent);
+}
+
+#root .utilshop-item-price {
+  color: var(--vt-text);
+}
+
+#root .utilshop-item-check {
+  box-shadow: none;
+  color: var(--vt-on-accent);
+}
+
+#root .utilshop-cart {
+  border-left-color: transparent;
+}
+
+#root .utilshop-cart-header {
+  border-bottom-color: transparent;
+}
+
+#root .utilshop-cart-row {
+  border-color: transparent;
+}
+
+#root .utilshop-cart-price {
+  color: var(--vt-text);
+}
+
+#root .utilshop-cart-remove {
+  border-color: transparent;
+}
+
+#root .utilshop-cart-total {
+  border-top-color: transparent;
+}
+
+#root .utilshop-cart-total strong {
+  color: var(--vt-text);
+}
+
+#root .utilshop-pay {
+  color: var(--vt-on-accent);
+}
+
+#root .utilshop-sidebar::-webkit-scrollbar-thumb:hover,
+#root .utilshop-grid::-webkit-scrollbar-thumb:hover,
+#root .utilshop-cart-items::-webkit-scrollbar-thumb:hover {
+  background: var(--vt-surface-hover);
+}

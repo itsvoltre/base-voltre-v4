@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback, memo } from 'react';
 import './styles/Interaction3D.css';
+import './styles/InteractionsV3.css';
 
 // Parse text data once and cache result
 const parseTextData = (text) => {
@@ -75,7 +76,7 @@ const InteractionItem = memo(({ id, data }) => {
                     {typeof line.right === 'boolean' ? '' : (line.right || '')}
                   </span>
                   {line.key && !isDisabled && (
-                    <span className="line-key">{line.key}</span>
+                    <span className="vt-key line-key">{line.key}</span>
                   )}
                   {isDisabled && line.disabledReason && (
                     <span className="line-disabled-reason">{line.disabledReason}</span>
@@ -98,7 +99,7 @@ const InteractionItem = memo(({ id, data }) => {
       <div className="interaction-3d-dot" />
       <div className={contentClass}>
         {data.key && (
-          <span className={`interaction-3d-key ${data.disabled ? 'disabled' : ''}`}>
+          <span className={`vt-key interaction-3d-key ${data.disabled ? 'disabled' : ''}`}>
             {data.key}
           </span>
         )}

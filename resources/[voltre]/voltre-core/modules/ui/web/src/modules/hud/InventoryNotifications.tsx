@@ -4,6 +4,7 @@ import { getAnchorTransform } from '../../utils/anchorPositioning';
 import { HUD_MODULES } from '../hud-editor/HUDModulesConfig';
 import { cacheImg } from '@shared/cacheVersion';
 import './InventoryNotifications.css';
+import './InventoryNotificationsV3.css';
 
 interface InventoryNotificationsProps {
   hudEditorOpen?: boolean;

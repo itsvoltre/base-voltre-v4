@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Clock, Package, AlertTriangle, Shield, ChevronRight, LogOut, Minus, Plus } from 'lucide-react';
+import { Icon, KeyCap } from '@/kit';
 import { cacheImg } from '@shared/cacheVersion';
 import type { MinigameConfig } from './Burglary';
 
@@ -134,8 +134,8 @@ const BurglaryLootPanel: React.FC<Props> = ({
         {/* ══ SIDEBAR ══ */}
         <div className="tablet-sidebar">
           <div className="tablet-sidebar-header">
-            <div className="tablet-sidebar-icon" style={{ background: 'linear-gradient(135deg,#c0392b,#8e44ad)' }}>
-              <Shield size={18} />
+            <div className="tablet-sidebar-icon">
+              <Icon name="shield" size={18} />
             </div>
             <div className="tablet-sidebar-title">
               <h1>Cambriolage</h1>
@@ -146,7 +146,7 @@ const BurglaryLootPanel: React.FC<Props> = ({
           {/* Timer */}
           <div className="blp-side-timer-wrap">
             <div className={`blp-side-timer${danger ? ' danger' : ''}`}>
-              <Clock size={28} />
+              <Icon name="schedule" size={28} />
               <span className="blp-side-timer-val">{timeFmt}</span>
               <span className="blp-side-timer-label">Temps restant</span>
             </div>
@@ -161,16 +161,17 @@ const BurglaryLootPanel: React.FC<Props> = ({
           {/* Stats */}
           <div className="tablet-sidebar-nav">
             <div className="blp-stat-card">
-              <Package size={16} />
+              <Icon name="package_2" size={16} />
               <div>
                 <span className="blp-stat-val">{taken} <span className="blp-stat-max">/ {max}</span></span>
                 <span className="blp-stat-label">Types volés</span>
               </div>
             </div>
-            <div className="blp-stat-card">
-              <AlertTriangle size={16} style={{ color: danger ? '#e74c3c' : 'rgba(255,255,255,0.4)' }} />
+            {/* Alerte police : la seule ligne en rouge (vraie alerte) */}
+            <div className={`blp-stat-card${danger ? ' blp-alert' : ''}`}>
+              <Icon name="warning" size={16} />
               <div>
-                <span className="blp-stat-val" style={{ color: danger ? '#e74c3c' : undefined }}>
+                <span className="blp-stat-val">
                   {danger ? 'ALERTE' : 'Normal'}
                 </span>
                 <span className="blp-stat-label">Statut police</span>
@@ -179,14 +180,14 @@ const BurglaryLootPanel: React.FC<Props> = ({
 
             {pickedToast && (
               <div className="blp-toast-side">
-                <ChevronRight size={13} />
+                <Icon name="chevron_right" size={13} />
                 +{pickedToast.count} {pickedToast.label}
               </div>
             )}
 
             {endReason && (
               <div className="blp-end-side">
-                <AlertTriangle size={14} />
+                <Icon name="warning" size={14} />
                 <strong>
                   {endReason === 'timeout' ? 'Temps écoulé !' :
                    endReason === 'max'     ? 'Limite atteinte !' : 'Session terminée'}
@@ -199,9 +200,9 @@ const BurglaryLootPanel: React.FC<Props> = ({
           {/* Close */}
           <div className="tablet-sidebar-footer">
             <button className="tablet-close-btn" onClick={onClose}>
-              <LogOut size={14} />
+              <Icon name="logout" size={14} />
               Fuir la propriété
-              <kbd>ESC</kbd>
+              <KeyCap>Échap</KeyCap>
             </button>
           </div>
         </div>
@@ -210,8 +211,8 @@ const BurglaryLootPanel: React.FC<Props> = ({
         <div className="tablet-content blp-content">
           {/* Section header */}
           <div className="tablet-section-header">
-            <div className="tablet-section-header-icon" style={{ background: 'rgba(192,57,43,0.15)', color: '#c0392b' }}>
-              <Package size={22} />
+            <div className="tablet-section-header-icon">
+              <Icon name="package_2" size={22} />
             </div>
             <div>
               <h2>Contenu du coffre</h2>
@@ -230,7 +231,7 @@ const BurglaryLootPanel: React.FC<Props> = ({
           {/* Grid */}
           {items.length === 0 ? (
             <div className="blp-empty">
-              <AlertTriangle size={36} />
+              <Icon name="warning" size={36} />
               <span>Le coffre est vide</span>
             </div>
           ) : (
@@ -259,15 +260,15 @@ const BurglaryLootPanel: React.FC<Props> = ({
                       <div className="blp-item-overlay">
                         <div className="blp-qty-row">
                           <button className="blp-qty-btn" onClick={e => { e.stopPropagation(); adjustQty(it.key, -1, it.count); }} disabled={qty <= 1}>
-                            <Minus size={10} />
+                            <Icon name="remove" size={10} />
                           </button>
                           <span className="blp-qty-val">{qty}<span className="blp-qty-max">/{Math.min(maxQtyPerItem, it.count)}</span></span>
                           <button className="blp-qty-btn" onClick={e => { e.stopPropagation(); adjustQty(it.key, 1, it.count); }} disabled={qty >= Math.min(maxQtyPerItem, it.count)}>
-                            <Plus size={10} />
+                            <Icon name="add" size={10} />
                           </button>
                         </div>
                         <button className="blp-steal-btn" onClick={() => onPick(it.key, qty, it.label)}>
-                          <LogOut size={12} />
+                          <Icon name="logout" size={12} />
                           Voler ×{qty}
                         </button>
                       </div>

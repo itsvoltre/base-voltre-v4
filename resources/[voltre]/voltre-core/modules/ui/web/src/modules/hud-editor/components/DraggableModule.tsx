@@ -1,5 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
-import { Move, RotateCcw, Settings } from 'lucide-react';
+import { Icon } from '@/kit';
 import { HUDModule } from '../HUDModulesConfig';
 import { Position, Size } from '../types';
 import AnnouncementDialog from '@modules/interactions/AnnouncementDialog';
@@ -17,8 +17,6 @@ import InventoryNotifications from '@modules/hud/InventoryNotifications';
 import ProgressBar from '@modules/hud/ProgressBar';
 import Chat from '@modules/chat/Chat';
 import PlayerInfo from '@modules/hud/PlayerInfo';
-import PlayerInfoModern from '@modules/hud/PlayerInfoModern';
-import PlayerInfoModernMinimal from '@modules/hud/PlayerInfoModernMinimal';
 import { getAnchorTransform } from '../../../utils/anchorPositioning';
 
 interface DraggableModuleProps {
@@ -248,16 +246,6 @@ const DraggableModule: React.FC<DraggableModuleProps> = ({
     };
   }, [isDragging, dragOffset, module.id, onDrag, onDragEnd]);
 
-  const categoryColors: Record<string, string> = {
-    Info: '#3b82f6',
-    Interaction: '#10b981',
-    Menu: '#8b5cf6',
-    Notification: '#f59e0b',
-    Status: '#ef4444',
-  };
-
-  const categoryColor = categoryColors[module.category] || primaryColor;
-
   const defaultServerConfig = {
     serverName: 'Voltre',
     serverColor: primaryColor,
@@ -273,16 +261,15 @@ const DraggableModule: React.FC<DraggableModuleProps> = ({
 
   // Compact placeholder card shown in the editor when a module is running in
   // its "3D hologram" variant (no 2D preview to render).
-  const render3DPlaceholder = (title: string, subtitle: string, faIcon: string) => (
+  const render3DPlaceholder = (title: string, subtitle: string, iconName: string) => (
     <div
-      className="flex items-center gap-[1vh] rounded-lg"
+      className="flex items-center gap-[1vh]"
       style={{
-        padding: '0.7vh 1.2vh',
-        background: 'var(--bg-primary)',
-        boxShadow: '0 2px 10px rgba(0, 0, 0, 0.35)',
-        border: `1px dashed ${primaryColor}55`,
-        fontFamily: 'Outfit, sans-serif',
-        color: 'var(--text-primary)',
+        padding: '0.7vh 1.4vh 0.7vh 0.7vh',
+        borderRadius: '1.1vh',
+        background: 'var(--vt-panel)',
+        fontFamily: 'var(--vt-font)',
+        color: 'var(--vt-text)',
       }}
     >
       <div
@@ -290,16 +277,15 @@ const DraggableModule: React.FC<DraggableModuleProps> = ({
         style={{
           width: '3.4vh',
           height: '3.4vh',
-          borderRadius: 9,
-          background: `${primaryColor}22`,
-          border: `1px solid ${primaryColor}55`,
+          borderRadius: '0.9vh',
+          background: 'var(--vt-surface-hover)',
         }}
       >
-        <i className={faIcon} style={{ fontSize: '1.6vh', color: primaryColor }} />
+        <Icon name={iconName} style={{ fontSize: '1.9vh' }} />
       </div>
-      <div className="flex flex-col" style={{ lineHeight: 1.1 }}>
-        <span style={{ fontSize: '1.35vh', fontWeight: 600 }}>{title}</span>
-        <span style={{ fontSize: '1vh', color: 'var(--text-secondary)' }}>{subtitle}</span>
+      <div className="flex flex-col" style={{ lineHeight: 1.15 }}>
+        <span style={{ fontSize: '1.35vh', fontWeight: 700 }}>{title}</span>
+        <span style={{ fontSize: '1.05vh', fontWeight: 500, color: 'var(--vt-text-3)' }}>{subtitle}</span>
       </div>
     </div>
   );
@@ -321,32 +307,32 @@ const DraggableModule: React.FC<DraggableModuleProps> = ({
       case 'status_bars':
         return <StatusBars serverConfig={serverConfig} previewMode={true} previewPosition={previewPosition} statusColors={statusColors} />;
       case 'status_bar_mic':
-        return <StatusBar barId="mic" value={100} icon="fa-solid fa-microphone-lines" color={statusColors?.mic || primaryColor} style={statusColors?.barStyle || 1} previewMode={true} previewPosition={previewPosition} />;
+        return <StatusBar barId="mic" value={100} icon="mic" color={statusColors?.mic || primaryColor} previewMode={true} previewPosition={previewPosition} />;
       case 'status_bar_health':
-        return <StatusBar barId="health" value={100} icon="fa-solid fa-heart" color={statusColors?.health || primaryColor} style={statusColors?.barStyle || 1} previewMode={true} previewPosition={previewPosition} />;
+        return <StatusBar barId="health" value={100} icon="favorite" color={statusColors?.health || primaryColor} previewMode={true} previewPosition={previewPosition} />;
       case 'status_bar_armor':
-        return <StatusBar barId="armor" value={50} icon="fa-solid fa-shield" color={statusColors?.armor || primaryColor} style={statusColors?.barStyle || 1} previewMode={true} previewPosition={previewPosition} />;
+        return <StatusBar barId="armor" value={50} icon="shield" color={statusColors?.armor || primaryColor} previewMode={true} previewPosition={previewPosition} />;
       case 'status_bar_hunger':
-        return <StatusBar barId="hunger" value={100} icon="fa-solid fa-burger" color={statusColors?.hunger || primaryColor} style={statusColors?.barStyle || 1} previewMode={true} previewPosition={previewPosition} />;
+        return <StatusBar barId="hunger" value={100} icon="lunch_dining" color={statusColors?.hunger || primaryColor} previewMode={true} previewPosition={previewPosition} />;
       case 'status_bar_thirst':
-        return <StatusBar barId="thirst" value={100} icon="fa-solid fa-droplet" color={statusColors?.thirst || primaryColor} style={statusColors?.barStyle || 1} previewMode={true} previewPosition={previewPosition} />;
+        return <StatusBar barId="thirst" value={100} icon="water_drop" color={statusColors?.thirst || primaryColor} previewMode={true} previewPosition={previewPosition} />;
       case 'status_bar_stamina':
-        return <StatusBar barId="stamina" value={100} icon="fa-solid fa-person-running" color={statusColors?.stamina || primaryColor} style={statusColors?.barStyle || 1} previewMode={true} previewPosition={previewPosition} />;
+        return <StatusBar barId="stamina" value={100} icon="sprint" color={statusColors?.stamina || primaryColor} previewMode={true} previewPosition={previewPosition} />;
       case 'status_bar_oxygen':
-        return <StatusBar barId="oxygen" value={100} icon="fa-solid fa-lungs" color={statusColors?.oxygen || primaryColor} style={statusColors?.barStyle || 1} previewMode={true} previewPosition={previewPosition} />;
+        return <StatusBar barId="oxygen" value={100} icon="pulmonology" color={statusColors?.oxygen || primaryColor} previewMode={true} previewPosition={previewPosition} />;
       case 'speedometer': {
         const variant = (module as any).colors?.variant || 'hologram';
         if (variant === '2d') {
           return <Speedometer serverConfig={serverConfig} previewMode={true} previewPosition={previewPosition} speedometerColors={speedometerColors} globalConfig={{ primaryColor, theme: 'dark', style: 'modern' }} />;
         }
-        return render3DPlaceholder('Compteur 3D', 'Attaché au véhicule', 'fa-solid fa-gauge-high');
+        return render3DPlaceholder('Compteur 3D', 'Attaché au véhicule', 'speed');
       }
       case 'ammo': {
         const variant = (module as any).colors?.variant || 'hologram';
         if (variant === '2d') {
           return <AmmoHud previewMode={true} previewPosition={previewPosition} primaryColor={primaryColor} />;
         }
-        return render3DPlaceholder('Munitions 3D', 'Touche E pour afficher', 'fa-solid fa-gun');
+        return render3DPlaceholder('Munitions 3D', 'Touche E pour afficher', 'target');
       }
       case 'progress_bar':
         return <ProgressBar serverConfig={serverConfig} previewMode={true} previewPosition={previewPosition} globalConfig={{ primaryColor, theme: 'dark', style: 'modern' }} />;
@@ -374,7 +360,6 @@ const DraggableModule: React.FC<DraggableModuleProps> = ({
                   height: '100%',
                   width: '50%',
                   backgroundColor: primaryColor,
-                  boxShadow: `0px 0px 7px ${primaryColor}CC`,
                   borderRadius: '15px'
                 }}
               />
@@ -382,13 +367,6 @@ const DraggableModule: React.FC<DraggableModuleProps> = ({
           </div>
         );
       case 'player_info': {
-        const variant = (module as any).colors?.variant || 'modern';
-        if (variant === 'minimal') {
-          return <PlayerInfoModernMinimal serverConfig={actualServerConfig} primaryColor={primaryColor} previewMode={true} previewPosition={previewPosition} previewAnchor={module.anchor} globalConfig={{ primaryColor, theme: 'dark', style: 'modern' }} />;
-        }
-        if (variant === 'modern') {
-          return <PlayerInfoModern serverConfig={actualServerConfig} primaryColor={primaryColor} previewMode={true} previewPosition={previewPosition} previewAnchor={module.anchor} globalConfig={{ primaryColor, theme: 'dark', style: 'modern' }} />;
-        }
         return <PlayerInfo serverConfig={actualServerConfig} primaryColor={primaryColor} previewMode={true} previewPosition={previewPosition} previewAnchor={module.anchor} globalConfig={{ primaryColor, theme: 'dark', style: 'modern' }} />;
       }
       case 'help_notification':
@@ -407,7 +385,7 @@ const DraggableModule: React.FC<DraggableModuleProps> = ({
         // Circle: 292px width x 237px height (actual measurements on 1920x1080)
         return (
           <div
-            className="bg-theme-primary border-2 border-theme-strong flex items-center justify-center relative overflow-hidden"
+            className="bg-theme-primary flex items-center justify-center relative overflow-hidden"
             style={{
               width: isCircle ? '292px' : '310px',
               height: isCircle ? '237px' : '200px',
@@ -419,8 +397,8 @@ const DraggableModule: React.FC<DraggableModuleProps> = ({
               className="absolute inset-0 opacity-20"
               style={{
                 backgroundImage: `
-                  linear-gradient(rgba(100, 200, 255, 0.3) 1px, transparent 1px),
-                  linear-gradient(90deg, rgba(100, 200, 255, 0.3) 1px, transparent 1px)
+                  linear-gradient(rgba(255, 255, 255, 0.35) 1px, transparent 1px),
+                  linear-gradient(90deg, rgba(255, 255, 255, 0.35) 1px, transparent 1px)
                 `,
                 backgroundSize: '20px 20px',
               }}
@@ -428,12 +406,11 @@ const DraggableModule: React.FC<DraggableModuleProps> = ({
             {/* Center indicator */}
             <div className="absolute inset-0 flex items-center justify-center">
               <div
-                className="bg-blue-500/60 border-2 border-white/80"
                 style={{
                   width: '12px',
                   height: '12px',
                   borderRadius: '50%',
-                  boxShadow: '0 0 10px rgba(59, 130, 246, 0.8)'
+                  backgroundColor: primaryColor,
                 }}
               />
             </div>
@@ -463,9 +440,11 @@ const DraggableModule: React.FC<DraggableModuleProps> = ({
     >
       {/* Content wrapper with border */}
       <div
-        className="relative rounded-lg pointer-events-none"
+        className="relative pointer-events-none"
         style={{
-          border: isDragging ? `3px dashed ${primaryColor}` : '3px dashed var(--text-tertiary)',
+          borderRadius: 12,
+          outline: isDragging ? `2px dashed ${primaryColor}` : '2px dashed var(--vt-text-4)',
+          outlineOffset: 3,
         }}
       >
         {/* Actual UI component */}
@@ -483,8 +462,6 @@ const DraggableModule: React.FC<DraggableModuleProps> = ({
           height: '15px',
           borderRadius: '50%',
           background: primaryColor,
-          border: '2px solid white/10',
-          boxShadow: '0 2px 8px rgba(0,0,0,0.3)',
           left: module.anchor.includes('left') ? '0' : module.anchor.includes('right') ? '100%' : '50%',
           top: module.anchor.includes('top') ? '0' : module.anchor.includes('bottom') ? '100%' : '50%',
           transform: 'translate(-50%, -50%)',
@@ -498,63 +475,26 @@ const DraggableModule: React.FC<DraggableModuleProps> = ({
         style={{ zIndex: 10004 }}
         onClick={(e) => e.stopPropagation()}
       >
+        {/* Boutons ronds noirs translucides, icône blanche (survol : surface plus claire) */}
         <button
           onClick={(e) => {
             e.stopPropagation();
             onReset(module.id);
           }}
-          className="p-1 transition-colors border-[3px] border-dashed rounded-full"
-          style={{
-            borderColor: isDragging ? primaryColor : 'rgba(177,177,177,0.3)'
-          }}
-          onMouseEnter={(e) => {
-            if (!isDragging) e.currentTarget.style.borderColor = primaryColor;
-          }}
-          onMouseLeave={(e) => {
-            if (!isDragging) e.currentTarget.style.borderColor = 'rgba(177,177,177,0.3)';
-          }}
+          className="hde-handle-btn"
           title="Réinitialiser"
         >
-          <RotateCcw
-            size={14}
-            className="text-gray-300 transition-colors"
-            style={{ color: isDragging ? primaryColor : undefined }}
-            onMouseEnter={(e) => {
-              if (!isDragging) (e.currentTarget as SVGElement).style.color = primaryColor;
-            }}
-            onMouseLeave={(e) => {
-              if (!isDragging) (e.currentTarget as SVGElement).style.color = '';
-            }}
-          />
+          <Icon name="undo" size={14} />
         </button>
         <button
           onClick={(e) => {
             e.stopPropagation();
             onConfigure(module.id);
           }}
-          className="p-1 transition-colors border-[3px] border-dashed rounded-full"
-          style={{
-            borderColor: isDragging ? primaryColor : 'rgba(177,177,177,0.3)'
-          }}
-          onMouseEnter={(e) => {
-            if (!isDragging) e.currentTarget.style.borderColor = primaryColor;
-          }}
-          onMouseLeave={(e) => {
-            if (!isDragging) e.currentTarget.style.borderColor = 'rgba(177,177,177,0.3)';
-          }}
+          className="hde-handle-btn"
           title="Configurer"
         >
-          <Settings
-            size={14}
-            className="text-gray-300 transition-colors"
-            style={{ color: isDragging ? primaryColor : undefined }}
-            onMouseEnter={(e) => {
-              if (!isDragging) (e.currentTarget as SVGElement).style.color = primaryColor;
-            }}
-            onMouseLeave={(e) => {
-              if (!isDragging) (e.currentTarget as SVGElement).style.color = '';
-            }}
-          />
+          <Icon name="settings" size={14} />
         </button>
       </div>
     </div>

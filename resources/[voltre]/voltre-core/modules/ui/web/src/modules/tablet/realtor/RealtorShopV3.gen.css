@@ -1,0 +1,135 @@
+/* Généré par refonte-ui/outils/neutralise.py depuis ShopUI.css — surcharge DA Voltre (11/12/2026). Retouches à la main en bas du fichier. */
+
+.vt-tablet.realtor-v3 .shopui-container {
+  background: var(--vt-surface);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.vt-tablet.realtor-v3 .shopui-brand-hero {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet.realtor-v3 .shopui-brand-logo-fallback {
+  color: var(--vt-text);
+}
+
+.vt-tablet.realtor-v3 .shopui-brand-hero-text h1 {
+  text-shadow: none;
+}
+
+.vt-tablet.realtor-v3 .shopui-sidebar {
+  background: var(--vt-surface);
+  border-right-color: transparent;
+}
+
+.vt-tablet.realtor-v3 .shopui-sidebar-header {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet.realtor-v3 .shopui-money-section {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet.realtor-v3 .shopui-sidebar-item {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet.realtor-v3 .shopui-sidebar-footer {
+  border-top-color: transparent;
+}
+
+.vt-tablet.realtor-v3 .shopui-cart-btn {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet.realtor-v3 .shopui-close-btn {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet.realtor-v3 .shopui-close-btn:hover {
+  background: var(--vt-surface-hover);
+}
+
+.vt-tablet.realtor-v3 .shopui-search {
+  border-color: transparent;
+}
+
+.vt-tablet.realtor-v3 .shopui-search:focus-within {
+  border-color: transparent;
+}
+
+.vt-tablet.realtor-v3 .shopui-search input {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet.realtor-v3 .shopui-item-card {
+  background: var(--vt-surface);
+  border-color: transparent;
+}
+
+.vt-tablet.realtor-v3 .shopui-item-card:hover {
+  border-color: transparent;
+}
+
+.vt-tablet.realtor-v3 .shopui-item-add-btn {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet.realtor-v3 .shopui-cart-item {
+  border-color: transparent;
+}
+
+.vt-tablet.realtor-v3 .shopui-cart-footer {
+  border-top-color: transparent;
+}
+
+.vt-tablet.realtor-v3 .shopui-pay-btn {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet.realtor-v3 .shopui-pay-btn.cash:hover:not(:disabled) {
+  background: var(--vt-surface-hover);
+}
+
+.vt-tablet.realtor-v3 .shopui-pay-btn.bank:hover:not(:disabled) {
+  background: var(--vt-surface-hover);
+}
+
+.vt-tablet.realtor-v3 .shopui-notification.success {
+  background: var(--vt-surface);
+  border-color: transparent;
+}
+
+.vt-tablet.realtor-v3 .shopui-notification.success svg {
+  color: var(--vt-text);
+}
+
+.vt-tablet.realtor-v3 .shopui-notification.error {
+  border-color: transparent;
+}
+
+.vt-tablet.realtor-v3 .shopui-repair-card {
+  border-color: transparent;
+}
+
+.vt-tablet.realtor-v3 .shopui-repair-card:hover {
+  border-color: transparent;
+}
+
+.vt-tablet.realtor-v3 .shopui-repair-card.repair-ready {
+  border-color: transparent;
+  background: var(--vt-surface);
+}
+
+.vt-tablet.realtor-v3 .shopui-repair-card.repair-progress {
+  border-color: transparent;
+}
+
+.vt-tablet.realtor-v3 .shopui-repair-card-label {
+  color: var(--vt-text);
+}
+
+.vt-tablet.realtor-v3 .shopui-repair-ready-text {
+  color: var(--vt-text);
+}

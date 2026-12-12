@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Delete, Hash, X, Check } from 'lucide-react';
+import { Icon, useScreenScale } from '@/kit';
 import { generateAccentVars } from '@/utils/accentColors';
 import './DoorCodePad.css';
+import './DoorCodePadV3.gen.css';
+import './DoorCodePadV3.css';
 
 const GetParentResourceName = () => 'voltre-core';
 
@@ -29,6 +31,8 @@ const DoorCodePad: React.FC<Props> = ({ primaryColor = '#4A90E2' }) => {
   const [doorId, setDoorId] = useState<number | null>(null);
   const [label, setLabel] = useState<string>('');
   const [code, setCode] = useState('');
+  // Pad écrit en px : il suit l'écran par zoom (avant tout return, règle des hooks)
+  const screenScale = useScreenScale();
 
   const accentVars = useMemo(
     () => generateAccentVars('--dcp-accent', primaryColor),
@@ -88,14 +92,14 @@ const DoorCodePad: React.FC<Props> = ({ primaryColor = '#4A90E2' }) => {
 
   return (
     <div className="dcp-overlay" style={accentVars}>
-      <div className="dcp-pad">
+      <div className="dcp-pad" style={{ zoom: screenScale } as React.CSSProperties}>
         <div className="dcp-header">
-          <div className="dcp-header-icon"><Hash size={18} /></div>
+          <div className="dcp-header-icon"><Icon name="dialpad" size={18} /></div>
           <div>
             <div className="dcp-title">Code de la porte</div>
             {label && <div className="dcp-sub">{label}</div>}
           </div>
-          <button className="dcp-close" onClick={close}><X size={16} /></button>
+          <button className="dcp-close" onClick={close}><Icon name="close" size={16} /></button>
         </div>
 
         <div className="dcp-display">
@@ -108,9 +112,9 @@ const DoorCodePad: React.FC<Props> = ({ primaryColor = '#4A90E2' }) => {
           {keys.map(k => (
             <button key={k} className="dcp-key" onClick={() => press(k)}>{k}</button>
           ))}
-          <button className="dcp-key dcp-key-action" onClick={backspace}><Delete size={18} /></button>
+          <button className="dcp-key dcp-key-action" onClick={backspace}><Icon name="backspace" size={24} /></button>
           <button className="dcp-key" onClick={() => press('0')}>0</button>
-          <button className="dcp-key dcp-key-confirm" onClick={submit}><Check size={18} /></button>
+          <button className="dcp-key dcp-key-confirm" onClick={submit}><Icon name="check" size={18} /></button>
         </div>
       </div>
     </div>

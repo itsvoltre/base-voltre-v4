@@ -1,0 +1,125 @@
+/* Généré par refonte-ui/outils/neutralise.py depuis IDCard.css — surcharge DA Voltre (11/12/2026). Retouches à la main en bas du fichier. */
+
+#root .idcard-card {
+  font-family: var(--vt-font);
+  box-shadow: none;
+}
+
+#root .idcard-type-drive {
+  background: var(--vt-surface);
+}
+
+#root .idcard-type-weapon {
+  background: var(--vt-surface);
+}
+
+#root .idcard-top-band {
+  border-bottom-color: transparent;
+}
+
+#root .idcard-type-identity_card .idcard-top-band::after {
+  background: var(--vt-surface);
+}
+
+#root .idcard-type-drive .idcard-top-band::after {
+  background: var(--vt-surface);
+}
+
+#root .idcard-type-weapon .idcard-top-band::after {
+  background: var(--vt-surface);
+}
+
+#root .idcard-flag {
+  box-shadow: none;
+}
+
+#root .idcard-type-identity_card .idcard-flag-green {
+  background: var(--vt-surface);
+}
+
+#root .idcard-type-identity_card .idcard-flag-orange {
+  background: var(--vt-surface);
+}
+
+#root .idcard-type-drive .idcard-flag-green {
+  background: var(--vt-surface);
+}
+
+#root .idcard-type-drive .idcard-flag-orange {
+  background: var(--vt-surface);
+}
+
+#root .idcard-type-weapon .idcard-flag-green {
+  background: var(--vt-surface);
+}
+
+#root .idcard-type-weapon .idcard-flag-orange {
+  background: var(--vt-surface);
+}
+
+#root .idcard-title {
+  color: var(--vt-text);
+}
+
+#root .idcard-type-identity_card .idcard-title {
+  color: var(--vt-text);
+}
+
+#root .idcard-type-drive .idcard-title {
+  color: var(--vt-text);
+}
+
+#root .idcard-type-weapon .idcard-title {
+  color: var(--vt-text);
+}
+
+#root .idcard-type-identity_card .idcard-emblem {
+  color: var(--vt-text);
+}
+
+#root .idcard-type-drive .idcard-emblem {
+  color: var(--vt-text);
+}
+
+#root .idcard-type-weapon .idcard-emblem {
+  color: var(--vt-text);
+}
+
+#root .idcard-photo {
+  border-color: transparent;
+}
+
+#root .idcard-type-identity_card .idcard-photo {
+  background: var(--vt-surface);
+}
+
+#root .idcard-type-drive .idcard-photo {
+  background: var(--vt-surface);
+}
+
+#root .idcard-type-weapon .idcard-photo {
+  background: var(--vt-surface);
+}
+
+#root .idcard-type-drive .idcard-category-badge {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+  border-color: transparent;
+}
+
+#root .idcard-type-weapon .idcard-category-badge {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+  border-color: transparent;
+}
+
+#root .idcard-type-identity_card .idcard-category-badge {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+  border-color: transparent;
+}
+
+#root .idcard-mrz {
+  border-top-color: transparent;
+  font-family: var(--vt-font);
+}

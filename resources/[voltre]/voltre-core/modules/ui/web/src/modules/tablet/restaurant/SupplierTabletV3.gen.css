@@ -1,0 +1,110 @@
+/* Généré par refonte-ui/outils/neutralise.py depuis SupplierTablet.css — surcharge DA Voltre (11/12/2026). Retouches à la main en bas du fichier. */
+
+.vt-tablet .sp-container {
+  background: var(--vt-surface);
+  border-color: transparent;
+  box-shadow: none;
+  font-family: var(--vt-font);
+  color: var(--vt-text);
+}
+
+.vt-tablet .sp-sidebar {
+  border-right-color: transparent;
+}
+
+.vt-tablet .sp-sidebar-header {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .sp-money-section {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .sp-sidebar-item {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .sp-sidebar-footer {
+  border-top-color: transparent;
+}
+
+.vt-tablet .sp-cart-btn {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .sp-close-btn {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .sp-close-btn:hover {
+  background: var(--vt-surface-hover);
+}
+
+.vt-tablet .sp-search {
+  border-color: transparent;
+}
+
+.vt-tablet .sp-search:focus-within {
+  border-color: transparent;
+}
+
+.vt-tablet .sp-search input {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .sp-item-card {
+  border-color: transparent;
+}
+
+.vt-tablet .sp-item-card:hover {
+  border-color: transparent;
+}
+
+.vt-tablet .sp-item-add-btn {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .sp-cart-item {
+  border-color: transparent;
+}
+
+.vt-tablet .sp-cart-footer {
+  border-top-color: transparent;
+}
+
+.vt-tablet .sp-pay-btn {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .sp-order-card {
+  border-color: transparent;
+}
+
+.vt-tablet .sp-order-card:hover {
+  border-color: transparent;
+}
+
+.vt-tablet .sp-order-status {
+  border-color: transparent;
+}
+
+.vt-tablet .sp-order-timer {
+  color: var(--vt-text);
+}
+
+.vt-tablet .sp-order-ready {
+  color: var(--vt-text);
+}
+
+.vt-tablet .sp-notification.success {
+  background: var(--vt-surface);
+  border-color: transparent;
+}
+
+.vt-tablet .sp-notification.success svg {
+  color: var(--vt-text);
+}
+
+.vt-tablet .sp-notification.error {
+  border-color: transparent;
+}

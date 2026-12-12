@@ -1,0 +1,247 @@
+/* Radio v3 — DA du 11/12/2026 (refonte-ui/DA-VOLTRE.md).
+   RadioV3.gen.css est produit par refonte-ui/outils/neutralise.py (ne pas le retoucher) ;
+   les retouches à la main sont ici. La radio reste un petit appareil posé en bas à
+   droite ; le plastique, l'écran vert, l'antenne et la grille du haut-parleur
+   laissent place à un panneau noir, des cases blanches et l'accent sur la jauge
+   du volume et le bouton « OK ». Tailles en --vt-u (1/1920 de l'écran). */
+
+#root .rw-wrap {
+  bottom: calc(var(--vt-u) * 28);
+  right: calc(var(--vt-u) * 28);
+  font-family: var(--vt-font);
+  transform: translate3d(0, calc(var(--vt-u) * 24), 0);
+  transition: opacity var(--vt-t-in) var(--vt-ease), transform var(--vt-t-in) var(--vt-ease);
+}
+#root .rw-wrap.rw-visible { transform: none; }
+#root .rw-wrap.rw-hidden,
+#root .rw-wrap.rw-hiding { transform: translate3d(0, calc(var(--vt-u) * 24), 0); }
+#root .rw-wrap.rw-hiding { transition: opacity 0.28s var(--vt-ease), transform 0.28s var(--vt-ease); }
+
+/* ---- L'appareil : panneau noir ---- */
+#root .rw-body {
+  width: calc(var(--vt-u) * 236);
+  gap: calc(var(--vt-u) * 10);
+  padding: calc(var(--vt-u) * 16);
+  border: 0;
+  border-radius: var(--vt-r-panel);
+  background: var(--vt-panel);
+  box-shadow: none;
+  color: var(--vt-text);
+  font-family: var(--vt-font);
+}
+#root .rw-body::before,
+#root .rw-antenna,
+#root .rw-speaker,
+#root .rw-bottom-label,
+#root .rw-knob,
+#root .rw-lcd::after,
+#root .rw-lcd-bars { display: none; }
+
+/* ---- En-tête : nom et statut écrit ---- */
+#root .rw-top-strip { padding: 0 calc(var(--vt-u) * 2); }
+#root .rw-brand {
+  font-size: var(--vt-fs-value);
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--vt-text);
+}
+#root .rw-led,
+#root .rw-led.rw-led-rx,
+#root .rw-led.rw-led-tx {
+  width: auto;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  animation: none;
+  font-size: var(--vt-fs-label);
+  font-weight: 700;
+  color: var(--vt-text-3);
+}
+#root .rw-led.rw-led-rx { color: var(--vt-text-2); }
+#root .rw-led.rw-led-tx { color: var(--vt-text); }
+
+/* ---- Écran : le canal en grand, en blanc ---- */
+#root .rw-lcd {
+  min-height: calc(var(--vt-u) * 64);
+  padding: calc(var(--vt-u) * 12) calc(var(--vt-u) * 14);
+  justify-content: center;
+  border: 0;
+  border-radius: var(--vt-r-case);
+  background: var(--vt-surface);
+  box-shadow: none;
+}
+#root .rw-lcd-inner { align-items: baseline; gap: calc(var(--vt-u) * 6); }
+#root .rw-lcd-label,
+#root .rw-lcd-unit {
+  margin: 0;
+  font-size: var(--vt-fs-label);
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--vt-text-3);
+}
+#root .rw-lcd-freq {
+  font-size: calc(var(--vt-u) * 34);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--vt-text);
+  text-shadow: none;
+}
+#root .rw-lcd-scan,
+#root .rw-lcd-off {
+  font-size: var(--vt-fs-value);
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--vt-text-3);
+  animation: none;
+}
+
+/* ---- Volume : jauge en accent ---- */
+#root .rw-knob-row { gap: calc(var(--vt-u) * 10); padding: calc(var(--vt-u) * 2) calc(var(--vt-u) * 2); }
+#root .rw-knob-label {
+  min-width: 0;
+  font-size: 0;
+  color: var(--vt-text-3);
+}
+/* « VOL » devient une icône */
+#root .rw-knob-label::before {
+  content: 'volume_up';
+  font-family: 'Material Symbols Rounded';
+  font-size: calc(var(--vt-u) * 18);
+  font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+  font-feature-settings: 'liga';
+  line-height: 1;
+}
+#root .rw-vol-slider {
+  height: calc(var(--vt-u) * 6);
+  border-radius: var(--vt-r-pill);
+  background: linear-gradient(90deg, var(--vt-accent) var(--rw-vol, 80%), var(--vt-track) var(--rw-vol, 80%));
+}
+#root .rw-vol-slider::-webkit-slider-thumb {
+  width: calc(var(--vt-u) * 14);
+  height: calc(var(--vt-u) * 14);
+  border: 0;
+  background: #fff;
+  box-shadow: none;
+}
+
+/* ---- Boutons : cases blanches, l'état choisi en blanc 16 % ---- */
+#root .rw-btns { gap: calc(var(--vt-u) * 6); }
+#root .rw-btn,
+#root .rw-btn-power,
+#root .rw-btn-active,
+#root .rw-btn-close {
+  gap: calc(var(--vt-u) * 4);
+  height: calc(var(--vt-u) * 56);
+  padding: 0 calc(var(--vt-u) * 2);
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface);
+  box-shadow: none;
+  color: var(--vt-text-2);
+  font-family: var(--vt-font);
+  transition: background var(--vt-t-hover) ease-in-out, color var(--vt-t-hover) ease-in-out;
+}
+#root .rw-btn:hover { background: var(--vt-surface-hover); color: var(--vt-text); }
+#root .rw-btn:active { transform: scale(0.97); box-shadow: none; }
+#root .rw-btn-power.rw-btn-on,
+#root .rw-btn-active { background: var(--vt-surface-sel); color: var(--vt-text); box-shadow: none; }
+#root .rw-btn-icon { font-size: calc(var(--vt-u) * 20); }
+#root .rw-btn-label {
+  font-size: var(--vt-fs-small);
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* ---- Fréquence : champ et bouton principal ---- */
+#root .rw-freq-zone { padding: 0; border: 0; background: none; }
+#root .rw-freq-input-row { gap: calc(var(--vt-u) * 6); }
+#root .rw-freq-input {
+  height: calc(var(--vt-u) * 38);
+  padding: 0 calc(var(--vt-u) * 12);
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface);
+  color: var(--vt-text);
+  font-family: var(--vt-font);
+  font-size: var(--vt-fs-value);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: left;
+}
+#root .rw-freq-input::placeholder { color: var(--vt-text-4); letter-spacing: 0; font-weight: 600; }
+#root .rw-freq-input:focus { border: 0; box-shadow: none; background: var(--vt-surface-hover); }
+#root .rw-freq-ok {
+  height: calc(var(--vt-u) * 38);
+  padding: 0 calc(var(--vt-u) * 14);
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-accent);
+  color: var(--vt-on-accent);
+  font-family: var(--vt-font);
+  font-size: var(--vt-fs-body);
+  font-weight: 800;
+  letter-spacing: 0;
+}
+#root .rw-freq-ok:hover { background: var(--vt-accent); opacity: 0.88; }
+#root .rw-freq-active {
+  height: calc(var(--vt-u) * 38);
+  padding: 0 calc(var(--vt-u) * 4) 0 calc(var(--vt-u) * 12);
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface);
+}
+#root .rw-freq-active-label {
+  font-size: var(--vt-fs-body);
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--vt-text-2);
+}
+#root .rw-freq-clr {
+  height: calc(var(--vt-u) * 30);
+  padding: 0 calc(var(--vt-u) * 12);
+  border: 0;
+  border-radius: calc(var(--vt-u) * 9);
+  background: var(--vt-surface-hover);
+  color: var(--vt-text);
+  font-family: var(--vt-font);
+  font-size: var(--vt-fs-label);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+#root .rw-freq-clr:hover { background: var(--vt-surface-sel); color: var(--vt-text); }
+#root .rw-freq-err {
+  margin-top: calc(var(--vt-u) * 6);
+  font-size: var(--vt-fs-label);
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--vt-danger);
+}
+
+/* ---- Parler : rangée pleine largeur en bas (n'était qu'un bouton sur la tranche) ---- */
+#root .rw-side-btns { position: static; order: 10; }
+#root .rw-side-btn,
+#root .rw-ptt-ready {
+  writing-mode: horizontal-tb;
+  width: 100%;
+  height: calc(var(--vt-u) * 40);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--vt-u) * 8);
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface);
+  box-shadow: none;
+  color: var(--vt-text-3);
+  font-family: var(--vt-font);
+  font-size: var(--vt-fs-body);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+#root .rw-side-btn .vt-icon { font-size: calc(var(--vt-u) * 18); }
+#root .rw-ptt-ready { background: var(--vt-surface-hover); color: var(--vt-text); }
+#root .rw-ptt-ready:hover { background: var(--vt-surface-sel); }
+#root .rw-side-btn:active { transform: scale(0.98); box-shadow: none; }

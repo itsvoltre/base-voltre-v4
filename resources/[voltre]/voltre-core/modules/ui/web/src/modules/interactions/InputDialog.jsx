@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import './styles/InputDialog.css';
+import './styles/InteractionsV3.css';
 import { soundManager } from '@core/SoundManager';
 import { hudPositionManager } from '../../utils/hudPositionManager';
 import { applyAnchorPosition } from '../../utils/anchorPositioning';
-import { X, Check, AlertCircle, ChevronDown, Calendar, Clock, Pipette } from 'lucide-react';
+import { Icon, KeyCap } from '@/kit';
 
 function InputDialog({ visible, data, onClose, serverConfig, primaryColor, previewMode = false, previewPosition = null, hudEditorOpen = false }) {
   
@@ -321,9 +322,6 @@ function InputDialog({ visible, data, onClose, serverConfig, primaryColor, previ
   }
 
   const actualPrimaryColor = primaryColor || serverConfig?.serverColor || '#646464';
-  
-  // Box shadow for submit button
-  const buttonShadow = `0 4px 15px ${actualPrimaryColor}40`;
 
   // Auto-detect size: if multi-select or date-range fields exist, default to 'lg'
   const hasWideFields = dialogData.fields?.some(f => f.type === 'multi-select' || f.type === 'date-range' || f.type === 'color');
@@ -344,7 +342,6 @@ function InputDialog({ visible, data, onClose, serverConfig, primaryColor, previ
       }}>
       <div 
         className={`input-dialog-container input-dialog-size-${dialogSize}`}
-        // style={{ borderBottom: `2px solid ${actualPrimaryColor}` }}
       >
         <div className="input-dialog-header">
           <div className="input-dialog-header-left">
@@ -382,10 +379,6 @@ function InputDialog({ visible, data, onClose, serverConfig, primaryColor, previ
                     className={`input-dialog-select ${errors[index] ? 'error' : ''}`}
                     value={inputs[index] || ''}
                     onChange={(e) => handleInputChange(index, e.target.value)}
-                    style={{ 
-                      borderColor: errors[index] ? '#ef4444' : 'var(--bg-tertiary)',
-                      ':focus': { borderColor: actualPrimaryColor }
-                    }}
                   >
                     <option value="">Sélectionner...</option>
                     {field.options && field.options.map((option, optIndex) => (
@@ -402,7 +395,6 @@ function InputDialog({ visible, data, onClose, serverConfig, primaryColor, previ
                     value={inputs[index] || ''}
                     onChange={(e) => handleInputChange(index, e.target.value)}
                     rows={field.rows || 4}
-                    style={{ borderColor: errors[index] ? '#ef4444' : 'var(--bg-tertiary)' }}
                   />
                 ) : field.type === 'checkbox' ? (
                   <label className="input-dialog-checkbox">
@@ -413,15 +405,11 @@ function InputDialog({ visible, data, onClose, serverConfig, primaryColor, previ
                       style={{display:"none"}}
                       onChange={(e) => handleInputChange(index, e.target.checked)}
                     />
-                    <span 
-                      className="checkbox-custom" 
-                      style={{ 
-                        borderColor: (inputs[index] === true || inputs[index] === 'true') ? actualPrimaryColor : 'var(--text-tertiary)',
-                        backgroundColor: (inputs[index] === true || inputs[index] === 'true') ? `${actualPrimaryColor}20` : 'transparent'
-                      }}
+                    <span
+                      className={`checkbox-custom ${(inputs[index] === true || inputs[index] === 'true') ? 'checked' : ''}`}
                     >
                       {(inputs[index] === true || inputs[index] === 'true') && (
-                        <Check size={12} color={actualPrimaryColor} strokeWidth={4} />
+                        <Icon name="check" size={12} />
                       )}
                     </span>
                     <span className="checkbox-label">{field.checkboxLabel || 'Activer'}</span>
@@ -432,16 +420,15 @@ function InputDialog({ visible, data, onClose, serverConfig, primaryColor, previ
                     <div
                       className={`input-dialog-multiselect-trigger ${errors[index] ? 'error' : ''}`}
                       onClick={() => setMultiSelectOpen(prev => ({ ...prev, [index]: !prev[index] }))}
-                      style={{ borderColor: errors[index] ? '#ef4444' : 'var(--bg-tertiary)' }}
                     >
                       <div className="input-dialog-multiselect-values">
                         {Array.isArray(inputs[index]) && inputs[index].length > 0 ? (
                           inputs[index].map((val, vi) => {
                             const opt = field.options?.find(o => (o.value || o) === val);
                             return (
-                              <span key={vi} className="input-dialog-multiselect-tag" style={{ backgroundColor: `${actualPrimaryColor}20`, borderColor: `${actualPrimaryColor}40` }}>
+                              <span key={vi} className="input-dialog-multiselect-tag">
                                 {opt?.label || opt || val}
-                                <X size={10} onClick={(e) => { e.stopPropagation(); toggleMultiSelectOption(index, val, field); }} />
+                                <Icon name="close" size={10} onClick={(e) => { e.stopPropagation(); toggleMultiSelectOption(index, val, field); }} />
                               </span>
                             );
                           })
@@ -449,7 +436,7 @@ function InputDialog({ visible, data, onClose, serverConfig, primaryColor, previ
                           <span className="input-dialog-multiselect-placeholder">{field.placeholder || 'Sélectionner...'}</span>
                         )}
                       </div>
-                      <ChevronDown size={14} className={`input-dialog-multiselect-chevron ${multiSelectOpen[index] ? 'open' : ''}`} />
+                      <Icon name="expand_more" size={14} className={`input-dialog-multiselect-chevron ${multiSelectOpen[index] ? 'open' : ''}`} />
                     </div>
                     {multiSelectOpen[index] && (
                       <div className="input-dialog-multiselect-dropdown">
@@ -481,11 +468,8 @@ function InputDialog({ visible, data, onClose, serverConfig, primaryColor, previ
                               className={`input-dialog-multiselect-option ${isSelected ? 'selected' : ''}`}
                               onClick={() => toggleMultiSelectOption(index, optValue, field)}
                             >
-                              <span className="input-dialog-multiselect-check" style={{
-                                borderColor: isSelected ? actualPrimaryColor : 'var(--text-tertiary)',
-                                backgroundColor: isSelected ? `${actualPrimaryColor}20` : 'transparent'
-                              }}>
-                                {isSelected && <Check size={10} color={actualPrimaryColor} strokeWidth={4} />}
+                              <span className={`input-dialog-multiselect-check ${isSelected ? 'checked' : ''}`}>
+                                {isSelected && <Icon name="check" size={10} />}
                               </span>
                               {optLabel}
                             </div>
@@ -511,7 +495,7 @@ function InputDialog({ visible, data, onClose, serverConfig, primaryColor, previ
                         '--slider-color': actualPrimaryColor
                       }}
                     />
-                    <span className="input-dialog-slider-value" style={{ color: actualPrimaryColor }}>
+                    <span className="input-dialog-slider-value">
                       {inputs[index] ?? field.min ?? 0}
                     </span>
                   </div>
@@ -530,7 +514,6 @@ function InputDialog({ visible, data, onClose, serverConfig, primaryColor, previ
                       onChange={(e) => handleInputChange(index, e.target.value)}
                       placeholder={field.placeholder || '#ffffff'}
                       disabled={field.disabled || previewMode}
-                      style={{ borderColor: errors[index] ? '#ef4444' : 'var(--bg-tertiary)' }}
                     />
                     {colorPickerOpen[index] && (
                       <div className="input-dialog-color-picker">
@@ -545,7 +528,7 @@ function InputDialog({ visible, data, onClose, serverConfig, primaryColor, previ
 
                 ) : field.type === 'date' ? (
                   <div className="input-dialog-date">
-                    <Calendar size={14} className="input-dialog-date-icon" />
+                    <Icon name="calendar_today" size={14} className="input-dialog-date-icon" />
                     <input
                       ref={el => inputRefs.current[index] = el}
                       type="date"
@@ -555,17 +538,16 @@ function InputDialog({ visible, data, onClose, serverConfig, primaryColor, previ
                       min={field.min}
                       max={field.max}
                       disabled={field.disabled || previewMode}
-                      style={{ borderColor: errors[index] ? '#ef4444' : 'var(--bg-tertiary)' }}
                     />
                     {field.clearable && inputs[index] && (
-                      <X size={14} className="input-dialog-date-clear" onClick={() => handleInputChange(index, '')} />
+                      <Icon name="close" size={14} className="input-dialog-date-clear" onClick={() => handleInputChange(index, '')} />
                     )}
                   </div>
 
                 ) : field.type === 'date-range' ? (
                   <div className="input-dialog-daterange">
                     <div className="input-dialog-date">
-                      <Calendar size={14} className="input-dialog-date-icon" />
+                      <Icon name="calendar_today" size={14} className="input-dialog-date-icon" />
                       <input
                         ref={el => inputRefs.current[index] = el}
                         type="date"
@@ -576,12 +558,11 @@ function InputDialog({ visible, data, onClose, serverConfig, primaryColor, previ
                           handleInputChange(index, [e.target.value, current[1]]);
                         }}
                         disabled={field.disabled || previewMode}
-                        style={{ borderColor: errors[index] ? '#ef4444' : 'var(--bg-tertiary)' }}
                       />
                     </div>
                     <span className="input-dialog-daterange-separator">→</span>
                     <div className="input-dialog-date">
-                      <Calendar size={14} className="input-dialog-date-icon" />
+                      <Icon name="calendar_today" size={14} className="input-dialog-date-icon" />
                       <input
                         type="date"
                         className={`input-dialog-input input-dialog-date-input ${errors[index] ? 'error' : ''}`}
@@ -591,17 +572,16 @@ function InputDialog({ visible, data, onClose, serverConfig, primaryColor, previ
                           handleInputChange(index, [current[0], e.target.value]);
                         }}
                         disabled={field.disabled || previewMode}
-                        style={{ borderColor: errors[index] ? '#ef4444' : 'var(--bg-tertiary)' }}
                       />
                     </div>
                     {field.clearable && inputs[index] && (inputs[index][0] || inputs[index][1]) && (
-                      <X size={14} className="input-dialog-date-clear" onClick={() => handleInputChange(index, ['', ''])} />
+                      <Icon name="close" size={14} className="input-dialog-date-clear" onClick={() => handleInputChange(index, ['', ''])} />
                     )}
                   </div>
 
                 ) : field.type === 'time' ? (
                   <div className="input-dialog-date">
-                    <Clock size={14} className="input-dialog-date-icon" />
+                    <Icon name="schedule" size={14} className="input-dialog-date-icon" />
                     <input
                       ref={el => inputRefs.current[index] = el}
                       type="time"
@@ -609,10 +589,9 @@ function InputDialog({ visible, data, onClose, serverConfig, primaryColor, previ
                       value={inputs[index] || ''}
                       onChange={(e) => handleInputChange(index, e.target.value)}
                       disabled={field.disabled || previewMode}
-                      style={{ borderColor: errors[index] ? '#ef4444' : 'var(--bg-tertiary)' }}
                     />
                     {field.clearable && inputs[index] && (
-                      <X size={14} className="input-dialog-date-clear" onClick={() => handleInputChange(index, '')} />
+                      <Icon name="close" size={14} className="input-dialog-date-clear" onClick={() => handleInputChange(index, '')} />
                     )}
                   </div>
 
@@ -628,13 +607,12 @@ function InputDialog({ visible, data, onClose, serverConfig, primaryColor, previ
                     min={field.min}
                     max={field.max}
                     step={field.type === 'number' ? (field.step || 1) : undefined}
-                    style={{ borderColor: errors[index] ? '#ef4444' : 'var(--bg-tertiary)' }}
                   />
                 )}
 
                 {errors[index] && (
                   <div className="input-dialog-error">
-                    <AlertCircle size={14} />
+                    <Icon name="error" size={14} />
                     <span>{errors[index]}</span>
                   </div>
                 )}
@@ -650,6 +628,7 @@ function InputDialog({ visible, data, onClose, serverConfig, primaryColor, previ
             onMouseEnter={() => !previewMode && soundManager.play('hover')}
             disabled={previewMode}
           >
+            <KeyCap>Échap</KeyCap>
             Annuler
           </button>
           <button 
@@ -657,11 +636,8 @@ function InputDialog({ visible, data, onClose, serverConfig, primaryColor, previ
             onClick={previewMode ? undefined : handleSubmit}
             onMouseEnter={() => !previewMode && soundManager.play('hover')}
             disabled={previewMode}
-            style={{ 
-              backgroundColor: actualPrimaryColor,
-              boxShadow: buttonShadow
-            }}
           >
+            <KeyCap>Entrée</KeyCap>
             Valider
           </button>
         </div>

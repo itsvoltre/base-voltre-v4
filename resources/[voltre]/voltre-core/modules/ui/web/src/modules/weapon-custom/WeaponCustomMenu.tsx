@@ -1,6 +1,9 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Swords, Gem, Check, ChevronLeft, Crosshair, Loader2, Shield, X, ChevronDown, ChevronRight, Eye, EyeOff } from 'lucide-react';
+import { Icon } from '@/kit';
+import { cacheImg } from '@shared/cacheVersion';
 import './WeaponCustomMenu.css';
+import './WeaponCustomMenuV3.gen.css';
+import './WeaponCustomMenuV3.css';
 
 const GetParentResourceName = () => 'voltre-core';
 
@@ -232,18 +235,18 @@ const WeaponCustomMenu: React.FC<WeaponCustomMenuProps> = ({ visible, onClose, p
   const orderedGroups = Object.keys(COMPONENT_GROUPS).filter(g => groupedComponents[g]?.length);
 
   return (
-    <div className="wcm-overlay">
+    <div className="wcm-overlay" style={{ '--vt-accent': primaryColor } as React.CSSProperties}>
       <div className="wcm-container">
         {/* Header */}
         <div className="wcm-header">
           <div className="wcm-header-left">
             {selectedWeapon ? (
               <button className="wcm-back-btn" onClick={handleBack}>
-                <ChevronLeft size={14} />
+                <Icon name="chevron_left" size={14} />
               </button>
             ) : (
               <div className="wcm-header-icon">
-                <Crosshair size={16} style={{ color: primaryColor }} />
+                <Icon name="my_location" size={16} />
               </div>
             )}
             <div className="wcm-header-text">
@@ -257,11 +260,11 @@ const WeaponCustomMenu: React.FC<WeaponCustomMenuProps> = ({ visible, onClose, p
           </div>
           <div className="wcm-header-right">
             <div className="wcm-coins">
-              <Gem size={12} />
+              <Icon name="diamond" size={12} />
               <span>{userCoins.toLocaleString()}</span>
             </div>
             <button className="wcm-close-btn" onClick={handleClose}>
-              <X size={14} />
+              <Icon name="close" size={14} />
             </button>
           </div>
         </div>
@@ -285,14 +288,22 @@ const WeaponCustomMenu: React.FC<WeaponCustomMenuProps> = ({ visible, onClose, p
                       className={`wcm-weapon-card ${!hasCustom ? 'no-custom' : ''}`}
                       onClick={() => hasCustom ? handleSelectWeapon(weapon) : undefined}
                     >
-                      <div className="wcm-weapon-icon" style={{ color: primaryColor }}>
-                        <Swords size={22} />
+                      <div className="wcm-weapon-icon">
+                        <Icon name="swords" size={22} />
+                        {/* L'image de l'arme (celle de l'inventaire) ; l'icône reste en repli */}
+                        <img
+                          className="wcm-weapon-img"
+                          src={cacheImg(`items/${weapon.name.toLowerCase()}.webp`)}
+                          alt=""
+                          draggable={false}
+                          onError={e => { e.currentTarget.style.display = 'none'; }}
+                        />
                       </div>
                       <div className="wcm-weapon-info">
                         <span className="wcm-weapon-name">{weapon.label}</span>
                         {hasCustom ? (
                           <span className="wcm-weapon-count">
-                            <span style={{ color: installed === customizable.length ? primaryColor : undefined }}>
+                            <span>
                               {installed}/{customizable.length}
                             </span> composants
                           </span>
@@ -301,10 +312,10 @@ const WeaponCustomMenu: React.FC<WeaponCustomMenuProps> = ({ visible, onClose, p
                         )}
                       </div>
                       {hasCustom && installed === customizable.length && (
-                        <Check size={16} style={{ color: primaryColor }} className="wcm-weapon-check" />
+                        <Icon name="check" size={16} className="wcm-weapon-check" />
                       )}
                       {hasCustom && (
-                        <ChevronRight size={14} className="wcm-weapon-arrow" />
+                        <Icon name="chevron_right" size={14} className="wcm-weapon-arrow" />
                       )}
                     </div>
                   );
@@ -313,7 +324,7 @@ const WeaponCustomMenu: React.FC<WeaponCustomMenuProps> = ({ visible, onClose, p
               </>
             ) : (
               <div className="wcm-empty">
-                <Swords size={40} />
+                <Icon name="swords" size={40} />
                 <p>Tu ne possèdes aucune arme</p>
               </div>
             )
@@ -333,10 +344,10 @@ const WeaponCustomMenu: React.FC<WeaponCustomMenuProps> = ({ visible, onClose, p
                     <div key={groupKey} className="wcm-group">
                       <button className="wcm-group-header" onClick={() => toggleGroup(groupKey)}>
                         <span className="wcm-group-label">{group.label}</span>
-                        <span className="wcm-group-count" style={{ color: primaryColor }}>
+                        <span className="wcm-group-count">
                           {installedInGroup}/{comps.length}
                         </span>
-                        <ChevronDown size={14} className={`wcm-group-chevron ${isCollapsed ? 'collapsed' : ''}`} />
+                        <Icon name="expand_more" size={14} className={`wcm-group-chevron ${isCollapsed ? 'collapsed' : ''}`} />
                       </button>
                       {!isCollapsed && (
                         <div className="wcm-group-items">
@@ -349,17 +360,15 @@ const WeaponCustomMenu: React.FC<WeaponCustomMenuProps> = ({ visible, onClose, p
                               <div
                                 key={i}
                                 className={`wcm-comp ${comp.installed ? 'installed' : ''} ${isPreviewing ? 'previewing' : ''}`}
-                                style={{
-                                  borderColor: comp.installed ? `${primaryColor}25` : isPreviewing ? `${primaryColor}40` : undefined,
-                                }}
+
                               >
                                 <div className="wcm-comp-info">
                                   <span className="wcm-comp-name">{comp.label}</span>
                                 </div>
                                 <div className="wcm-comp-actions">
                                   {comp.installed ? (
-                                    <div className="wcm-comp-installed" style={{ color: primaryColor }}>
-                                      <Check size={12} />
+                                    <div className="wcm-comp-installed">
+                                      <Icon name="check" size={12} />
                                       <span>Installé</span>
                                     </div>
                                   ) : (
@@ -369,22 +378,20 @@ const WeaponCustomMenu: React.FC<WeaponCustomMenuProps> = ({ visible, onClose, p
                                         className={`wcm-comp-preview-btn ${isPreviewing ? 'active' : ''}`}
                                         onClick={() => handlePreviewComponent(comp)}
                                         title={isPreviewing ? 'Arrêter la prévisualisation' : 'Prévisualiser'}
-                                        style={isPreviewing ? { color: primaryColor, borderColor: `${primaryColor}40` } : {}}
                                       >
-                                        {isPreviewing ? <EyeOff size={12} /> : <Eye size={12} />}
+                                        {isPreviewing ? <Icon name="visibility_off" size={12} /> : <Icon name="visibility" size={12} />}
                                       </button>
                                       {/* Buy button */}
                                       <button
                                         className="wcm-comp-buy"
                                         disabled={!canAfford || isPurchasing}
                                         onClick={() => handleBuy(comp)}
-                                        style={canAfford && !isPurchasing ? { backgroundColor: primaryColor } : {}}
                                       >
                                         {isPurchasing ? (
-                                          <Loader2 size={12} className="wcm-spinner" />
+                                          <Icon name="progress_activity" size={12} className="wcm-spinner" />
                                         ) : (
                                           <>
-                                            <Gem size={11} />
+                                            <Icon name="diamond" size={11} />
                                             <span>{comp.price}</span>
                                           </>
                                         )}
@@ -404,7 +411,7 @@ const WeaponCustomMenu: React.FC<WeaponCustomMenuProps> = ({ visible, onClose, p
               </>
             ) : (
               <div className="wcm-empty">
-                <Shield size={40} />
+                <Icon name="shield" size={40} />
                 <p>Aucune personnalisation disponible</p>
               </div>
             )
@@ -413,9 +420,7 @@ const WeaponCustomMenu: React.FC<WeaponCustomMenuProps> = ({ visible, onClose, p
 
         {/* Notification */}
         {notification && (
-          <div className={`wcm-notification wcm-notification-${notification.type}`}
-            style={notification.type === 'success' ? { borderColor: primaryColor } : {}}
-          >
+          <div className={`wcm-notification wcm-notification-${notification.type}`}>
             {notification.message}
           </div>
         )}

@@ -1,0 +1,217 @@
+/* Généré par refonte-ui/outils/neutralise.py depuis ATM.css — surcharge DA Voltre (11/12/2026). Retouches à la main en bas du fichier. */
+
+#root .atm-machine {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#root .atm-bezel-top {
+  border-bottom-color: transparent;
+}
+
+#root .atm-brand-dot {
+  box-shadow: none;
+  color: var(--vt-on-accent);
+}
+
+#root .atm-bezel-info {
+  font-family: var(--vt-font);
+}
+
+#root .atm-led-on {
+  background: var(--vt-surface);
+  box-shadow: none;
+}
+
+#root .atm-screen {
+  background: var(--vt-surface);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#root .atm-screen-header {
+  border-bottom-color: transparent;
+}
+
+#root .atm-screen-header svg {
+  color: var(--vt-text);
+}
+
+#root .atm-spinner {
+  color: var(--vt-text);
+}
+
+#root .atm-card-hint {
+  font-family: var(--vt-font);
+}
+
+#root .atm-pin-dot {
+  border-color: transparent;
+}
+
+#root .atm-pin-dot.filled {
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--vt-on-accent);
+}
+
+#root .atm-pin-dot.error {
+  border-color: transparent;
+}
+
+#root .atm-error {
+  border-color: transparent;
+}
+
+#root .atm-warning {
+  border-color: transparent;
+}
+
+#root .atm-key {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+#root .atm-key:hover {
+  border-color: transparent;
+}
+
+#root .atm-key:active {
+  border-color: transparent;
+  color: var(--vt-on-accent);
+}
+
+#root .atm-balance-block {
+  border-bottom-color: transparent;
+}
+
+#root .atm-balance-amount {
+  text-shadow: none;
+}
+
+#root .atm-balance-iban {
+  font-family: var(--vt-font);
+}
+
+#root .atm-action {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+#root .atm-action:hover {
+  border-color: transparent;
+}
+
+#root .atm-action-primary svg {
+  color: var(--vt-text);
+}
+
+#root .atm-action-exit svg {
+  color: var(--vt-text);
+}
+
+#root .atm-action-exit:hover {
+  background: var(--vt-surface-hover);
+  border-color: transparent;
+}
+
+#root .atm-recent {
+  border-color: transparent;
+}
+
+#root .atm-recent-amount {
+  font-family: var(--vt-font);
+}
+
+#root .atm-recent-amount.income {
+  color: var(--vt-text);
+}
+
+#root .atm-recent-amount.expense {
+  color: var(--vt-text);
+}
+
+#root .atm-back {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+#root .atm-amount-display {
+  border-color: transparent;
+}
+
+#root .atm-amount-value {
+  font-family: var(--vt-font);
+}
+
+#root .atm-quick-btn {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+#root .atm-quick-btn:hover {
+  background: var(--vt-surface-hover);
+  border-color: transparent;
+}
+
+#root .atm-confirm {
+  background: var(--vt-surface);
+  border-color: transparent;
+  color: var(--vt-text);
+  font-family: var(--vt-font);
+}
+
+#root .atm-confirm:hover:not(:disabled) {
+  color: var(--vt-on-accent);
+}
+
+#root .atm-spending-total {
+  border-color: transparent;
+}
+
+#root .atm-spending-total-value {
+  color: var(--vt-text);
+}
+
+#root .atm-chart {
+  border-color: transparent;
+}
+
+#root .atm-chart-value {
+  font-family: var(--vt-font);
+}
+
+#root .atm-chart-fill {
+  background: var(--vt-accent);
+  color: var(--vt-on-accent);
+}
+
+#root .atm-success-icon {
+  background: var(--vt-surface);
+  border-color: transparent;
+  color: var(--vt-text);
+}
+
+#root .atm-success-amount {
+  font-family: var(--vt-font);
+  color: var(--vt-text);
+}
+
+#root .atm-slot-line {
+  border-top-color: transparent;
+  border-bottom-color: transparent;
+}
+
+#root .atm-slot span {
+  font-family: var(--vt-font);
+}
+
+#root .atm-toast.success {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+  border-color: transparent;
+}
+
+#root .atm-toast.error {
+  border-color: transparent;
+}

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { generateAccentVars } from '@/utils/accentColors';
 import { BattlePassData, BPRewardLevel, BPReward } from '../types';
-import { Shield, Lock, Check, Gift, ChevronLeft, ChevronRight, Star, Clock, Gem, Car, Swords, Package, DollarSign, Box, Zap, Crown, ArrowUp } from 'lucide-react';
+import { Icon } from '@/kit';
 
 import { cacheImg } from '@shared/cacheVersion';
 
@@ -15,12 +15,12 @@ interface BoutiqueBattlePassProps {
 }
 
 const REWARD_ICONS: Record<string, React.ReactNode> = {
-  money: <DollarSign size={18} />,
-  item: <Package size={18} />,
-  weapon: <Swords size={18} />,
-  vehicle: <Car size={18} />,
-  coins: <Gem size={18} />,
-  crate: <Box size={18} />,
+  money: <Icon name="payments" size={18} />,
+  item: <Icon name="package_2" size={18} />,
+  weapon: <Icon name="swords" size={18} />,
+  vehicle: <Icon name="directions_car" size={18} />,
+  coins: <Icon name="diamond" size={18} />,
+  crate: <Icon name="inventory_2" size={18} />,
 };
 
 const REWARD_COLORS: Record<string, string> = {
@@ -203,11 +203,11 @@ const BoutiqueBattlePass: React.FC<BoutiqueBattlePassProps> = ({ primaryColor, o
           {image ? (
             <img src={image} alt={reward.label} className="bbp-reward-img" draggable={false} onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; (e.target as HTMLImageElement).nextElementSibling?.classList.remove('bbp-reward-icon-hidden'); }} />
           ) : null}
-          <div className={`bbp-reward-icon-fallback ${image ? 'bbp-reward-icon-hidden' : ''}`} style={{ color, backgroundColor: `${color}18` }}>
-            {REWARD_ICONS[reward.type] || <Gift size={18} />}
+          <div className={`bbp-reward-icon-fallback ${image ? 'bbp-reward-icon-hidden' : ''}`}>
+            {REWARD_ICONS[reward.type] || <Icon name="redeem" size={18} />}
           </div>
           {/* Type badge */}
-          <div className="bbp-reward-type-badge" style={{ backgroundColor: `${color}`, color: '#fff' }}>
+          <div className="bbp-reward-type-badge">
             {REWARD_ICONS[reward.type]}
           </div>
         </div>
@@ -224,7 +224,7 @@ const BoutiqueBattlePass: React.FC<BoutiqueBattlePassProps> = ({ primaryColor, o
         {compact && (
           <div className="bbp-reward-compact-meta">
             <span className={`bbp-reward-compact-track ${track === 'premium' ? 'is-premium' : ''}`}>
-              {track === 'premium' ? <Shield size={9} /> : <Gift size={9} />}
+              {track === 'premium' ? <Icon name="shield" size={9} /> : <Icon name="redeem" size={9} />}
               {track === 'premium' ? 'Premium' : 'Gratuit'}
             </span>
             <span className="bbp-reward-compact-lvl">Niv. {level}</span>
@@ -234,17 +234,17 @@ const BoutiqueBattlePass: React.FC<BoutiqueBattlePassProps> = ({ primaryColor, o
         {/* Status overlays */}
         {isClaimed && (
           <div className="bbp-reward-overlay claimed-overlay">
-            <Check size={20} strokeWidth={3} />
+            <Icon name="check" size={20} />
           </div>
         )}
         {isLocked && !isClaimed && (
           <div className="bbp-reward-overlay locked-overlay">
-            <Lock size={16} />
+            <Icon name="lock" size={16} />
           </div>
         )}
         {!compact && canClaim && (
-          <div className="bbp-reward-claim-glow" style={{ boxShadow: `0 0 16px 2px ${color}40` }}>
-            <button className="bbp-reward-claim-btn" style={{ backgroundColor: color }}>
+          <div className="bbp-reward-claim-glow">
+            <button className="bbp-reward-claim-btn">
               {isClaiming ? '...' : 'Récupérer'}
             </button>
           </div>
@@ -256,7 +256,7 @@ const BoutiqueBattlePass: React.FC<BoutiqueBattlePassProps> = ({ primaryColor, o
   if (loading) {
     return (
       <div className="bbp-loading">
-        <Shield size={36} className="bbp-loading-icon" />
+        <Icon name="shield" size={36} className="bbp-loading-icon" />
         <p>Chargement du Passe de Combat...</p>
       </div>
     );
@@ -265,7 +265,7 @@ const BoutiqueBattlePass: React.FC<BoutiqueBattlePassProps> = ({ primaryColor, o
   if (!data) {
     return (
       <div className="bbp-loading">
-        <Shield size={36} className="bbp-loading-icon" />
+        <Icon name="shield" size={36} className="bbp-loading-icon" />
         <p>Le Passe de Combat n'est pas disponible</p>
       </div>
     );
@@ -297,7 +297,7 @@ const BoutiqueBattlePass: React.FC<BoutiqueBattlePassProps> = ({ primaryColor, o
       <div className="bbp-header">
         <div className="bbp-header-left">
           <div className="bbp-season-icon">
-            <Shield size={18} />
+            <Icon name="shield" size={18} />
           </div>
           <div className="bbp-header-text">
             <h2>{data.season?.name || 'Passe de Combat'}</h2>
@@ -307,18 +307,18 @@ const BoutiqueBattlePass: React.FC<BoutiqueBattlePassProps> = ({ primaryColor, o
         <div className="bbp-header-right">
           {data.hasPremium ? (
             <div className="bbp-premium-tag active">
-              <Crown size={12} />
+              <Icon name="workspace_premium" size={12} />
               Premium
             </div>
           ) : (
             <div className="bbp-premium-tag">
-              <Lock size={12} />
+              <Icon name="lock" size={12} />
               Premium non actif
             </div>
           )}
           {data.season && (
             <div className="bbp-timer-tag">
-              <Clock size={12} />
+              <Icon name="schedule" size={12} />
               {formatTimeLeft(data.season.timeLeft)}
             </div>
           )}
@@ -329,7 +329,7 @@ const BoutiqueBattlePass: React.FC<BoutiqueBattlePassProps> = ({ primaryColor, o
       {pendingRewards.length > 0 && (
         <div className="bbp-quickclaim">
           <div className="bbp-quickclaim-header">
-            <Gift size={14} />
+            <Icon name="redeem" size={14} />
             <span>Récompenses à récupérer ({pendingRewards.length})</span>
           </div>
           <div className="bbp-quickclaim-grid">
@@ -345,20 +345,20 @@ const BoutiqueBattlePass: React.FC<BoutiqueBattlePassProps> = ({ primaryColor, o
       {/* Reward Track */}
       <div className="bbp-track-wrapper">
         <button className="bbp-track-nav left" onClick={() => handleScroll('left')}>
-          <ChevronLeft size={20} />
+          <Icon name="chevron_left" size={20} />
         </button>
         <button className="bbp-track-nav right" onClick={() => handleScroll('right')}>
-          <ChevronRight size={20} />
+          <Icon name="chevron_right" size={20} />
         </button>
 
         {/* Track labels (Premium / Gratuit) */}
         <div className="bbp-track-labels">
           <div className="bbp-track-label premium">
-            <Shield size={12} />
+            <Icon name="shield" size={12} />
             Premium
           </div>
           <div className="bbp-track-label free">
-            <Gift size={12} />
+            <Icon name="redeem" size={12} />
             Gratuit
           </div>
         </div>
@@ -408,20 +408,20 @@ const BoutiqueBattlePass: React.FC<BoutiqueBattlePassProps> = ({ primaryColor, o
         <div className="bbp-xp-bar-wrapper">
           <div className="bbp-xp-bar-info">
             <div className="bbp-xp-level-badge">
-              <Star size={12} />
+              <Icon name="star" size={12} />
               {data.level}
             </div>
             <div className="bbp-xp-bar-track">
               <div className="bbp-xp-bar-fill" style={{ width: `${xpPercent}%` }} />
             </div>
             <div className="bbp-xp-level-badge next">
-              {data.level < data.maxLevel ? data.level + 1 : <Star size={12} />}
+              {data.level < data.maxLevel ? data.level + 1 : <Icon name="star" size={12} />}
             </div>
           </div>
           <div className="bbp-xp-text">
             {data.level < data.maxLevel
               ? <>{data.xp} <span>/ {data.requiredXP} XP</span></>
-              : <span style={{ color: '#f59e0b' }}>Niveau MAX atteint</span>
+              : <span>Niveau MAX atteint</span>
             }
           </div>
         </div>
@@ -431,7 +431,7 @@ const BoutiqueBattlePass: React.FC<BoutiqueBattlePassProps> = ({ primaryColor, o
             onClick={handleBuyLevel}
             disabled={buyingLevel}
           >
-            <ArrowUp size={16} />
+            <Icon name="arrow_upward" size={16} />
             <div className="bbp-buy-level-text">
               <span className="bbp-buy-level-title">Passer un palier</span>
               <span className="bbp-buy-level-cost">

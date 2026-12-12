@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { Star, Smile, Music, Users, Box, Footprints, Drama, PawPrint, Search, X, Square, ChevronRight, Play, Heart } from 'lucide-react';
+import { Icon } from '@/kit';
 import './AnimationsMenu.css';
+import './AnimationsMenuV3.gen.css';
+import './AnimationsMenuV3.css';
 
 const GetParentResourceName = () => 'voltre-core';
 
@@ -31,19 +33,19 @@ interface AnimationsMenuProps {
 }
 
 const CATEGORIES: { id: AnimCategory; label: string; icon: React.ReactNode }[] = [
-  { id: 'favorites', label: 'Favoris', icon: <Star size={18} /> },
-  { id: 'emotes', label: 'Émotes', icon: <Smile size={18} /> },
-  { id: 'dances', label: 'Danses', icon: <Music size={18} /> },
-  { id: 'shared', label: 'Partagées', icon: <Users size={18} /> },
-  { id: 'props', label: 'Avec Objets', icon: <Box size={18} /> },
-  { id: 'walks', label: 'Démarches', icon: <Footprints size={18} /> },
-  { id: 'expressions', label: 'Expressions', icon: <Drama size={18} /> },
-  { id: 'animals', label: 'Animaux', icon: <PawPrint size={18} /> },
+  { id: 'favorites', label: 'Favoris', icon: <Icon name="star" size={18} /> },
+  { id: 'emotes', label: 'Émotes', icon: <Icon name="sentiment_satisfied" size={18} /> },
+  { id: 'dances', label: 'Danses', icon: <Icon name="music_note" size={18} /> },
+  { id: 'shared', label: 'Partagées', icon: <Icon name="group" size={18} /> },
+  { id: 'props', label: 'Avec Objets', icon: <Icon name="inventory_2" size={18} /> },
+  { id: 'walks', label: 'Démarches', icon: <Icon name="footprint" size={18} /> },
+  { id: 'expressions', label: 'Expressions', icon: <Icon name="theater_comedy" size={18} /> },
+  { id: 'animals', label: 'Animaux', icon: <Icon name="pets" size={18} /> },
 ];
 
 const STORAGE_KEY = 'animationsMenuPosition';
 
-const AnimationsMenu: React.FC<AnimationsMenuProps> = ({ visible, onClose, primaryColor }) => {
+const AnimationsMenu: React.FC<AnimationsMenuProps> = ({ visible, onClose }) => {
   const [category, setCategory] = useState<AnimCategory>('favorites');
   const [search, setSearch] = useState('');
   const [playing, setPlaying] = useState<string | null>(null);
@@ -240,12 +242,12 @@ const AnimationsMenu: React.FC<AnimationsMenuProps> = ({ visible, onClose, prima
           <div className="anims-sidebar-header" onMouseDown={handleMouseDown} style={{ cursor: 'grab' }}>
             <h2 className="anims-sidebar-title">Animations</h2>
             <button className="anims-close-btn" onClick={handleClose}>
-              <X size={16} />
+              <Icon name="close" size={16} />
             </button>
           </div>
 
           <div className="anims-search">
-            <Search size={14} className="anims-search-icon" />
+            <Icon name="search" size={14} className="anims-search-icon" />
             <input
               ref={searchRef}
               type="text"
@@ -256,7 +258,7 @@ const AnimationsMenu: React.FC<AnimationsMenuProps> = ({ visible, onClose, prima
             />
             {search && (
               <button className="anims-search-clear" onClick={() => setSearch('')}>
-                <X size={12} />
+                <Icon name="close" size={12} />
               </button>
             )}
           </div>
@@ -267,14 +269,13 @@ const AnimationsMenu: React.FC<AnimationsMenuProps> = ({ visible, onClose, prima
                 key={cat.id}
                 className={`anims-category-btn ${category === cat.id ? 'active' : ''}`}
                 onClick={() => handleCategoryChange(cat.id)}
-                style={category === cat.id ? { backgroundColor: primaryColor } : {}}
               >
                 {cat.icon}
                 <span>{cat.label}</span>
                 {cat.id === 'favorites' && data.favorites.length > 0 && (
                   <span className="anims-category-count">{data.favorites.length}</span>
                 )}
-                <ChevronRight size={14} className="anims-category-arrow" />
+                <Icon name="chevron_right" size={14} className="anims-category-arrow" />
               </button>
             ))}
           </nav>
@@ -283,7 +284,7 @@ const AnimationsMenu: React.FC<AnimationsMenuProps> = ({ visible, onClose, prima
           {playing && (
             <div className="anims-sidebar-footer">
               <button className="anims-stop-btn" onClick={handleStop}>
-                <Square size={14} />
+                <Icon name="stop" size={18} />
                 <span>Arrêter l'animation</span>
               </button>
             </div>
@@ -304,19 +305,19 @@ const AnimationsMenu: React.FC<AnimationsMenuProps> = ({ visible, onClose, prima
               <div className="anims-empty">
                 {category === 'favorites' ? (
                   <>
-                    <Star size={40} />
+                    <Icon name="star" size={40} />
                     <p>Aucun favori</p>
                     <span>Clique sur le cœur d'une animation pour l'ajouter</span>
                   </>
                 ) : search ? (
                   <>
-                    <Search size={40} />
+                    <Icon name="search" size={40} />
                     <p>Aucun résultat</p>
                     <span>Essaie un autre terme de recherche</span>
                   </>
                 ) : (
                   <>
-                    <Box size={40} />
+                    <Icon name="inventory_2" size={40} />
                     <p>Aucune animation</p>
                     <span>Cette catégorie est vide</span>
                   </>
@@ -334,14 +335,12 @@ const AnimationsMenu: React.FC<AnimationsMenuProps> = ({ visible, onClose, prima
                     <div
                       key={key}
                       className={`anims-item ${isPlaying ? 'playing' : ''}`}
-                      style={isPlaying ? { borderColor: `${primaryColor}60` } : {}}
                     >
                       <button
                         className="anims-item-play"
                         onClick={() => handlePlay(key, category)}
-                        style={isPlaying ? { backgroundColor: primaryColor } : {}}
                       >
-                        <Play size={14} />
+                        <Icon name="play_arrow" size={20} />
                       </button>
                       <div className="anims-item-info">
                         <span className="anims-item-name">{animName}</span>
@@ -350,9 +349,8 @@ const AnimationsMenu: React.FC<AnimationsMenuProps> = ({ visible, onClose, prima
                       <button
                         className={`anims-item-fav ${isFav ? 'active' : ''}`}
                         onClick={() => handleToggleFavorite(key)}
-                        style={isFav ? { color: primaryColor } : {}}
                       >
-                        <Heart size={14} fill={isFav ? primaryColor : 'none'} />
+                        <Icon name="favorite" size={18} />
                       </button>
                     </div>
                   );

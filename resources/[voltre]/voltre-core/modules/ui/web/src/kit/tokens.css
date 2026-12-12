@@ -1,0 +1,53 @@
+/* ============================================================================
+   Voltre — tokens de l'interface (DA du 11/12/2026, voir refonte-ui/DA-VOLTRE.md)
+
+   - Unité : --vt-u = 1/1920 de la largeur d'écran (1/1080 de la hauteur si l'écran
+     est plus large que 16:9), soit 1 px en 1080p : une valeur de 12 px s'écrit
+     calc(var(--vt-u) * 12). Le rendu est donc le même en 1080p, 1440p, 4K et ne
+     déborde pas en ultra-large. (Réglé sur 1600 × 900 au départ, tout sortait
+     20 % trop gros en 1080p : Voltre, 11/12/2026.)
+   - Accent : réglé par le serveur (serverColor). Seulement pour le bouton
+     principal, les jauges et barres, et l'élément choisi de la navigation.
+     Jamais en fond de bloc, de case, d'icône ou de texte.
+   - Fonds noirs translucides, surfaces blanches translucides. Pas de
+     backdrop-filter : CEF ne floute rien.
+   ============================================================================ */
+:root {
+  --vt-u: min(calc(100vw / 1920), calc(100vh / 1080));
+
+  /* Couleurs */
+  --vt-accent: #6CB8FF;
+  --vt-on-accent: #041220;
+  --vt-panel: rgba(0, 0, 0, 0.6);
+  --vt-surface-empty: rgba(255, 255, 255, 0.03);
+  --vt-surface: rgba(255, 255, 255, 0.06);
+  --vt-surface-hover: rgba(255, 255, 255, 0.1);
+  --vt-surface-sel: rgba(255, 255, 255, 0.16);
+  --vt-track: rgba(255, 255, 255, 0.12);
+  --vt-text: #fff;
+  --vt-text-2: rgba(255, 255, 255, 0.7);
+  --vt-text-3: rgba(255, 255, 255, 0.5);
+  --vt-text-4: rgba(255, 255, 255, 0.35);
+  --vt-danger: #ff5a5a;
+
+  /* Formes */
+  --vt-r-panel: calc(var(--vt-u) * 22);
+  --vt-r-case: calc(var(--vt-u) * 16);
+  --vt-r-btn: calc(var(--vt-u) * 12);
+  --vt-r-key: calc(var(--vt-u) * 7);
+  --vt-r-pill: 999px;
+
+  /* Texte */
+  --vt-font: 'Outfit', sans-serif;
+  --vt-fs-small: calc(var(--vt-u) * 10.5);
+  --vt-fs-label: calc(var(--vt-u) * 12);
+  --vt-fs-body: calc(var(--vt-u) * 13.5);
+  --vt-fs-value: calc(var(--vt-u) * 15);
+  --vt-fs-title: calc(var(--vt-u) * 26);
+  --vt-fs-big: calc(var(--vt-u) * 42);
+
+  /* Mouvement : une seule courbe, deux durées */
+  --vt-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --vt-t-in: 0.45s;
+  --vt-t-hover: 0.12s;
+}

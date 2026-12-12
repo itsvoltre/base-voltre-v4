@@ -1,0 +1,131 @@
+/* Généré par refonte-ui/outils/neutralise.py depuis DoorlockManager.css — surcharge DA Voltre (11/12/2026). Retouches à la main en bas du fichier. */
+
+#root .dlm-overlay {
+  font-family: var(--vt-font);
+}
+
+#root .dlm-panel {
+  background: var(--vt-surface);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#root .dlm-header {
+  border-bottom-color: transparent;
+  background: var(--vt-surface);
+}
+
+#root .dlm-header-icon {
+  color: var(--vt-text);
+}
+
+#root .dlm-back,
+#root .dlm-close {
+  border-color: transparent;
+}
+
+#root .dlm-row {
+  border-color: transparent;
+}
+
+#root .dlm-row:hover {
+  border-color: transparent;
+}
+
+#root .dlm-row-status.locked {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+}
+
+#root .dlm-row-status.unlocked {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+}
+
+#root .dlm-icon-btn {
+  border-color: transparent;
+}
+
+#root .dlm-icon-btn:hover {
+  background: var(--vt-surface-hover);
+}
+
+#root .dlm-footer {
+  border-top-color: transparent;
+}
+
+#root .dlm-btn-primary {
+  box-shadow: none;
+  color: var(--vt-on-accent);
+}
+
+#root .dlm-btn-ghost {
+  border-color: transparent;
+}
+
+#root .dlm-section {
+  border-color: transparent;
+}
+
+#root .dlm-section-title {
+  color: var(--vt-text);
+}
+
+#root .dlm-field input,
+#root .dlm-field select,
+#root .dlm-job-row input {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+#root .dlm-field input:focus,
+#root .dlm-field select:focus,
+#root .dlm-job-row input:focus {
+  border-color: transparent;
+}
+
+#root .dlm-field select option {
+  background: var(--vt-surface);
+}
+
+#root .dlm-mini-btn {
+  background: var(--vt-surface);
+  border-color: transparent;
+  color: var(--vt-text);
+}
+
+#root .dlm-mini-btn:hover {
+  background: var(--vt-surface-hover);
+}
+
+#root .dlm-mini-btn.danger {
+  border-color: transparent;
+}
+
+#root .dlm-door-chip {
+  background: var(--vt-surface);
+  border-color: transparent;
+}
+
+#root .dlm-selection {
+  font-family: var(--vt-font);
+}
+
+#root .dlm-sel-card {
+  background: var(--vt-surface);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#root .dlm-sel-icon {
+  color: var(--vt-text);
+}
+
+#root .dlm-kbd {
+  color: var(--vt-on-accent);
+}
+
+#root .dlm-sel-count {
+  background: var(--vt-surface);
+  border-color: transparent;
+}

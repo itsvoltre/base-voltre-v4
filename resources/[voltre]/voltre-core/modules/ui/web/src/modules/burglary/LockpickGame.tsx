@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
-import { KeyRound, AlertTriangle, Check, X } from 'lucide-react';
+import { Icon, KeyCap } from '@/kit';
 import { Difficulty } from './Burglary';
 
 /**
@@ -208,15 +208,15 @@ const LockpickGame: React.FC<Props> = ({ difficulty, interior, onDone }) => {
     <div className={`burg-mg-wrap ${flash ? `flash-${flash}` : ''} ${outcome || ''}`}>
       <div className="burg-mg-card">
         <div className="burg-mg-head">
-          <div className="burg-mg-icon"><KeyRound size={22} /></div>
+          <div className="burg-mg-icon"><Icon name="key" size={22} /></div>
           <div className="burg-mg-text">
             <h2>Crochetage</h2>
-            <p>{interiorLabel} • {pinCount} pins • {Math.max(0, maxMisses - misses)} essais restants</p>
+            <p>{interiorLabel} · {pinCount} goupilles · {Math.max(0, maxMisses - misses)} essais restants</p>
           </div>
           <div className="burg-mg-badge" data-tone={outcome ?? 'live'}>
-            {outcome === 'success' ? <Check size={16} /> :
-             outcome === 'fail'    ? <X size={16} /> :
-                                      <AlertTriangle size={16} />}
+            {outcome === 'success' ? <Icon name="check" size={16} /> :
+             outcome === 'fail'    ? <Icon name="close" size={16} /> :
+                                      <Icon name="warning" size={16} />}
             <span>
               {outcome === 'success' ? 'Réussi'
                 : outcome === 'fail' ? 'Échec'
@@ -293,7 +293,7 @@ const LockpickGame: React.FC<Props> = ({ difficulty, interior, onDone }) => {
             ))}
           </div>
           <div className="burg-mg-keys">
-            <kbd>SPACE</kbd> ou <kbd>ENTER</kbd> pour crocheter • <kbd>ESC</kbd> pour annuler
+            <KeyCap>Espace</KeyCap> ou <KeyCap>Entrée</KeyCap> pour crocheter · <KeyCap>Échap</KeyCap> pour annuler
           </div>
         </div>
       </div>

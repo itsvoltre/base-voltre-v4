@@ -1,9 +1,9 @@
 import React, { useRef, useLayoutEffect, useState } from 'react';
-import { Hand, Gift, Pen, Trash2, Backpack, ShieldOff, Weight } from 'lucide-react';
 import { InventoryItem, isBagItem } from '../types';
 import { TYPE_LABELS, getItemImageSrc, handleImgError, isLicenseItem, LICENSE_TYPE_LABELS, LICENSE_CATEGORY_LABELS, isKevlarItem, KEVLAR_TYPE_LABELS, KEVLAR_TYPE_COLORS, getKevlarDurability, getKevlarProtection } from './utils';
 import { soundManager } from '@core/SoundManager';
 
+import { Icon } from '@/kit';
 interface ContextMenuProps {
   item: InventoryItem;
   x: number;
@@ -86,7 +86,7 @@ const ContextMenu: React.FC<ContextMenuProps> = ({
         </div>
         {item.weight != null && item.weight > 0 && (
           <div className="ni-ctx-weight">
-            <Weight size={10} /> {(item.weight * (item.count || 1)).toFixed(1)} kg
+            <Icon name="weight" size={10} /> {(item.weight * (item.count || 1)).toFixed(1)} kg
           </div>
         )}
       </div>
@@ -185,12 +185,12 @@ const ContextMenu: React.FC<ContextMenuProps> = ({
     <div className="ni-ctx-actions">
       {isBagItem(item) && onOpenBag && (
         <button className="ni-ctx-btn ni-ctx-wide" onClick={run(() => onOpenBag(item))} onMouseEnter={hover}>
-          <Backpack size={14} /> Ouvrir le sac
+          <Icon name="backpack" size={14} /> Ouvrir le sac
         </button>
       )}
       {isOwnKevlar && (
         <button className="ni-ctx-btn ni-ctx-wide" onClick={run(() => onKevlarUnequip!())} onMouseEnter={hover}>
-          <ShieldOff size={14} /> Retirer le gilet
+          <Icon name="remove_moderator" size={14} /> Retirer le gilet
         </button>
       )}
       <button className="ni-ctx-btn ni-ctx-primary ni-ctx-wide" onClick={run(() => onUse(item))} onMouseEnter={hover}>

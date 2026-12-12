@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { BoutiqueItem } from '../types';
-import { Box, Loader2, Eye, Minus, Plus } from 'lucide-react';
+import { Icon } from '@/kit';
 
 interface BoutiqueCratesProps {
   primaryColor: string;
@@ -37,7 +37,7 @@ const BoutiqueCrates: React.FC<BoutiqueCratesProps> = ({ primaryColor, items, lo
   if (loading) {
     return (
       <div className="boutique-loading">
-        <Loader2 size={32} className="boutique-spinner" />
+        <Icon name="progress_activity" size={32} className="boutique-spinner" />
         <p>Chargement...</p>
       </div>
     );
@@ -68,7 +68,7 @@ const BoutiqueCrates: React.FC<BoutiqueCratesProps> = ({ primaryColor, items, lo
                     <img src={crate.image} alt={crate.label} />
                   ) : (
                     <div className="boutique-crate-placeholder">
-                      <Box size={48} />
+                      <Icon name="inventory_2" size={48} />
                     </div>
                   )}
                 </div>
@@ -96,7 +96,7 @@ const BoutiqueCrates: React.FC<BoutiqueCratesProps> = ({ primaryColor, items, lo
                     if (rarityItems.length === 0) return null;
                     return (
                       <div key={rarity} className="boutique-crate-rarity-row">
-                        <span className="boutique-crate-rarity-badge" style={{ backgroundColor: `${RARITY_COLORS[rarity]}20`, color: RARITY_COLORS[rarity] }}>
+                        <span className="boutique-crate-rarity-badge">
                           {RARITY_NAMES[rarity]}
                         </span>
                         <span className="boutique-crate-rarity-count">{rarityItems.length} item{rarityItems.length > 1 ? 's' : ''}</span>
@@ -111,7 +111,7 @@ const BoutiqueCrates: React.FC<BoutiqueCratesProps> = ({ primaryColor, items, lo
                 className="boutique-crate-view-btn"
                 onClick={() => onItemClick(crate)}
               >
-                <Eye size={14} />
+                <Icon name="visibility" size={14} />
                 Voir le contenu complet
               </button>
 
@@ -124,7 +124,7 @@ const BoutiqueCrates: React.FC<BoutiqueCratesProps> = ({ primaryColor, items, lo
                       onClick={() => setQuantity(crate.id, qty - 1)}
                       disabled={qty <= 1}
                     >
-                      <Minus size={14} />
+                      <Icon name="remove" size={14} />
                     </button>
                     <span className="boutique-crate-qty-value">{qty}</span>
                     <button
@@ -132,7 +132,7 @@ const BoutiqueCrates: React.FC<BoutiqueCratesProps> = ({ primaryColor, items, lo
                       onClick={() => setQuantity(crate.id, qty + 1)}
                       disabled={qty >= 10}
                     >
-                      <Plus size={14} />
+                      <Icon name="add" size={14} />
                     </button>
                   </div>
                   <button
@@ -180,7 +180,7 @@ const BoutiqueCrates: React.FC<BoutiqueCratesProps> = ({ primaryColor, items, lo
 
       {items.length === 0 && !loading && (
         <div className="boutique-empty">
-          <Box size={48} className="boutique-empty-icon" />
+          <Icon name="inventory_2" size={48} className="boutique-empty-icon" />
           <p>Aucune caisse disponible</p>
         </div>
       )}

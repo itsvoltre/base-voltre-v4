@@ -1,0 +1,75 @@
+/* Catalogue v3 — dans le cadre commun (kit/TabletShell). DA du 11/12/2026.
+   CatalogTabletV3.gen.css est produit par refonte-ui/outils/neutralise.py (ne pas le retoucher) ;
+   les retouches à la main sont ici. */
+
+/* ---- Recherche, à droite du titre (hors du contenu zoomé : en --vt-u) ---- */
+.vt-tablet .catalog-search {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--vt-u) * 8);
+  min-width: calc(var(--vt-u) * 260);
+  padding: calc(var(--vt-u) * 10) calc(var(--vt-u) * 16);
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface);
+}
+.vt-tablet .catalog-search:focus-within { background: var(--vt-surface-hover); }
+.vt-tablet .catalog-search .vt-icon { font-size: calc(var(--vt-u) * 18); color: var(--vt-text-3); }
+/* (sélecteur renforcé : le cadre pose déjà un fond sur tous ses champs) */
+.vt-tablet .catalog-search input:not([type='checkbox']):not([type='radio']):not([type='range']),
+.vt-tablet .catalog-search input:not([type='checkbox']):not([type='radio']):not([type='range']):focus {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  background: transparent;
+  font-size: var(--vt-fs-body);
+}
+
+.vt-tablet .catalog-search input::placeholder { color: var(--vt-text-3); }
+
+/* ---- Grille : c'est le cadre qui défile ---- */
+.vt-tablet .catalog-grid-wrapper { padding: 0; overflow: visible; }
+.vt-tablet .catalog-grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.vt-tablet .catalog-card {
+  border: 0;
+  border-radius: 16px;
+  background: var(--vt-surface);
+  padding: 14px;
+}
+.vt-tablet .catalog-card:hover { background: var(--vt-surface-hover); transform: none; }
+.vt-tablet .catalog-card-image { height: 96px; border-radius: 12px; background: transparent; }
+.vt-tablet .catalog-card-image img { max-width: 100%; max-height: 100%; filter: none; }
+.vt-tablet .catalog-card-image-fallback,
+.vt-tablet .catalog-modal-image-fallback { color: var(--vt-text-4); }
+.vt-tablet .catalog-card-label { font-weight: 700; }
+.vt-tablet .catalog-card-desc { color: var(--vt-text-3); }
+.vt-tablet .catalog-card-price { color: var(--vt-text); font-weight: 800; }
+.vt-tablet .catalog-empty { color: var(--vt-text-3); }
+
+/* ---- Fiche d'un article ---- */
+.vt-tablet .catalog-modal-overlay { background: rgba(0, 0, 0, 0.5); }
+.vt-tablet .catalog-modal { border-radius: 22px; }
+.vt-tablet .catalog-modal-image { background: var(--vt-surface); }
+.vt-tablet .catalog-modal-image img { filter: none; }
+.vt-tablet .catalog-modal-close { background: var(--vt-surface); color: var(--vt-text-2); border-radius: 12px; }
+.vt-tablet .catalog-modal-description { color: var(--vt-text-3); }
+.vt-tablet .catalog-modal-price { color: var(--vt-text); }
+.vt-tablet .catalog-modal-options-label { color: var(--vt-text-3); text-transform: none; letter-spacing: 0; font-size: 12px; }
+.vt-tablet .catalog-modal-select { background-color: var(--vt-surface); border-radius: 12px; }
+.vt-tablet .catalog-modal-select option { background: #111; }
+/* Bouton principal : l'accent, à sa taille */
+.vt-tablet .catalog-modal-buy {
+  align-self: flex-start;
+  padding: 11px 22px;
+  border-radius: 12px;
+  background: var(--vt-accent);
+  color: var(--vt-on-accent);
+  font-weight: 700;
+}
+.vt-tablet .catalog-modal-buy:hover { filter: brightness(1.08); transform: none; }
+
+/* ---- Message de retour (hors du cadre) ---- */
+.vt-tablet-toast.catalog-notification.success,
+.vt-tablet-toast.catalog-notification.error { background: rgba(0, 0, 0, 0.85); border: 0; }
+.vt-tablet-toast.catalog-notification.success .vt-icon { color: var(--vt-text); }
+.vt-tablet-toast.catalog-notification.error .vt-icon { color: var(--vt-danger); }

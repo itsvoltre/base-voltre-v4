@@ -1,0 +1,700 @@
+/* ============================================================================
+   INVENTAIRE v3 — DA du 11/12/2026 (refonte-ui/DA-VOLTRE.md, maquette Inventaire 5)
+
+   Chargé après Inventory.css et limité à .ni-overlay.ni-v3 : il reprend la mise
+   en page (trois blocs) et l'habillage, sans toucher aux comportements.
+   - Tailles en --vt-u (1/1920 de l'écran) : même rendu en 1080p, 1440p et 4K.
+   - Fonds noirs translucides, surfaces blanches translucides, aucune bordure.
+   - Accent : bouton principal, jauges, onglet ou filtre choisi. Rien d'autre.
+   - Le bloc du milieu n'a pas de fond : le personnage, dessiné par le jeu
+     derrière la page, reste net entre les deux colonnes.
+   ============================================================================ */
+
+.ni-overlay.ni-v3 {
+  /* Plein écran : l'inventaire garde l'échelle de sa maquette (1600 × 900), un
+     peu plus grande que le reste de l'interface, pour couvrir tout l'écran
+     (Voltre, 11/12/2026). */
+  --vt-u: min(calc(100vw / 1600), calc(100vh / 900));
+  /* Anciennes variables du thème, ramenées aux tokens */
+  --bg-primary: var(--vt-panel);
+  --bg-secondary: var(--vt-surface);
+  --bg-tertiary: var(--vt-surface-hover);
+  --bg-hover: var(--vt-surface-hover);
+  --border-color: transparent;
+  --text-primary: var(--vt-text);
+  --text-secondary: var(--vt-text-2);
+  --text-tertiary: var(--vt-text-3);
+  --ni-surface: var(--vt-surface);
+  --ni-surface-strong: var(--vt-surface-hover);
+  --ni-edge: transparent;
+  --ni-edge-soft: transparent;
+  /* Élément posé sur le jeu, hors panneau : il porte son propre fond noir */
+  --ni-solo: linear-gradient(var(--vt-surface), var(--vt-surface)), var(--vt-panel);
+  --ni-solo-hover: linear-gradient(var(--vt-surface-sel), var(--vt-surface-sel)), var(--vt-panel);
+
+  font-family: var(--vt-font);
+  grid-template-columns: 1fr auto 1fr;
+  align-items: stretch;
+  gap: calc(var(--vt-u) * 24);
+  padding: calc(var(--vt-u) * 24);
+}
+.ni-overlay.ni-v3 ::-webkit-scrollbar { width: calc(var(--vt-u) * 4); }
+.ni-overlay.ni-v3 ::-webkit-scrollbar-thumb,
+.ni-overlay.ni-v3 ::-webkit-scrollbar-thumb:hover,
+.ni-overlay.ni-v3 .ni-grid::-webkit-scrollbar-thumb,
+.ni-overlay.ni-v3 .ni-grid::-webkit-scrollbar-thumb:hover { background: var(--vt-surface-sel); }
+.ni-overlay.ni-v3 .ni-grid::-webkit-scrollbar-track { background: transparent; }
+
+/* ============================================================================
+   PANNEAUX
+   ============================================================================ */
+.ni-overlay.ni-v3 .ni-panel {
+  height: auto;
+  max-height: none;
+  background: var(--vt-panel);
+  border: 0;
+  border-radius: var(--vt-r-panel);
+  box-shadow: none;
+}
+.ni-overlay.ni-v3 .ni-panel.ni-left {
+  width: calc(var(--vt-u) * 556);
+  padding: calc(var(--vt-u) * 24);
+  background: var(--vt-panel);
+  overflow: hidden;
+}
+.ni-overlay.ni-v3 .ni-hub {
+  width: calc(var(--vt-u) * 556);
+  padding: calc(var(--vt-u) * 18);
+  gap: calc(var(--vt-u) * 14);
+}
+
+/* ---- En-tête : logo, titre, charge ---- */
+.ni-overlay.ni-v3 .ni-panel-header,
+.ni-overlay.ni-v3 .ni-flat .ni-panel-header {
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0 0 calc(var(--vt-u) * 18);
+  gap: calc(var(--vt-u) * 16);
+}
+.ni-overlay.ni-v3 .ni-panel-title,
+.ni-overlay.ni-v3 .ni-flat .ni-panel-title { gap: calc(var(--vt-u) * 12); min-width: 0; }
+.ni-overlay.ni-v3 .ni-panel-title-icon,
+.ni-overlay.ni-v3 .ni-flat .ni-panel-title-icon {
+  width: calc(var(--vt-u) * 36);
+  height: calc(var(--vt-u) * 36);
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface);
+  color: var(--vt-text);
+  font-size: calc(var(--vt-u) * 20);
+}
+.ni-overlay.ni-v3 .ni-panel-title-icon.ni-panel-title-logo,
+.ni-overlay.ni-v3 .ni-flat .ni-panel-title-icon.ni-panel-title-logo {
+  background: transparent;
+  width: calc(var(--vt-u) * 40);
+  height: calc(var(--vt-u) * 34);
+}
+.ni-overlay.ni-v3 .ni-panel-title h2,
+.ni-overlay.ni-v3 .ni-flat .ni-panel-title h2 {
+  font-size: var(--vt-fs-title);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ni-overlay.ni-v3 .ni-panel-header-right { display: flex; align-items: center; gap: calc(var(--vt-u) * 10); }
+
+/* ---- Charge : valeur au-dessus, barre dessous ---- */
+.ni-overlay.ni-v3 .ni-weight {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: calc(var(--vt-u) * 7);
+  width: calc(var(--vt-u) * 140);
+  flex-shrink: 0;
+}
+.ni-overlay.ni-v3 .ni-weight-value { font-size: calc(var(--vt-u) * 11.5); color: var(--vt-text-3); white-space: nowrap; }
+.ni-overlay.ni-v3 .ni-weight-value b { font-size: var(--vt-fs-value); font-weight: 800; color: var(--vt-text); }
+.ni-overlay.ni-v3 .ni-weight-bar { width: 100%; }
+.ni-overlay.ni-v3 .ni-weight-bar.ni-weight-full > span { background: var(--vt-danger); }
+.ni-overlay.ni-v3 .ni-bag-close-btn {
+  width: calc(var(--vt-u) * 34);
+  height: calc(var(--vt-u) * 34);
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface-hover);
+  color: var(--vt-text);
+  font-size: calc(var(--vt-u) * 18);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+}
+
+/* ---- Recherche et filtres ---- */
+.ni-overlay.ni-v3 .ni-search-row,
+.ni-overlay.ni-v3 .ni-flat .ni-search-row { gap: calc(var(--vt-u) * 8); margin: 0 0 calc(var(--vt-u) * 14); }
+.ni-overlay.ni-v3 .ni-search-input,
+.ni-overlay.ni-v3 .ni-flat .ni-search-input,
+.ni-overlay.ni-v3 .ni-flat .ni-search-input:focus-within,
+.ni-overlay.ni-v3 .ni-search-input:focus-within {
+  height: calc(var(--vt-u) * 40);
+  box-sizing: border-box;
+  padding: 0 calc(var(--vt-u) * 14);
+  gap: calc(var(--vt-u) * 10);
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface);
+  box-shadow: none;
+}
+.ni-overlay.ni-v3 .ni-search-input:focus-within { background: var(--vt-surface-hover); }
+.ni-overlay.ni-v3 .ni-search-input .vt-icon { font-size: calc(var(--vt-u) * 18); color: var(--vt-text-3); }
+.ni-overlay.ni-v3 .ni-search-input input,
+.ni-overlay.ni-v3 .ni-flat .ni-search-input input { font-size: var(--vt-fs-body); color: var(--vt-text); }
+.ni-overlay.ni-v3 .ni-search-input input::placeholder { color: var(--vt-text-3); }
+.ni-overlay.ni-v3 .ni-filters { gap: calc(var(--vt-u) * 6); }
+.ni-overlay.ni-v3 .ni-filter-btn,
+.ni-overlay.ni-v3 .ni-flat .ni-filter-btn {
+  width: calc(var(--vt-u) * 40);
+  height: calc(var(--vt-u) * 40);
+  padding: 0;
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface);
+  color: var(--vt-text-2);
+  transition: background var(--vt-t-hover) ease-in-out, color var(--vt-t-hover) ease-in-out;
+}
+.ni-overlay.ni-v3 .ni-filter-btn:hover,
+.ni-overlay.ni-v3 .ni-flat .ni-filter-btn:hover { background: var(--vt-surface-hover); color: var(--vt-text); }
+.ni-overlay.ni-v3 .ni-filter-btn.active,
+.ni-overlay.ni-v3 .ni-flat .ni-filter-btn.active { background: var(--vt-accent); color: var(--vt-on-accent); }
+.ni-overlay.ni-v3 .ni-filter-btn.active::before { display: none; }
+.ni-overlay.ni-v3 .ni-filter-icon,
+.ni-overlay.ni-v3 .ni-flat .ni-filter-icon { width: auto; height: auto; font-size: calc(var(--vt-u) * 20); }
+
+/* ============================================================================
+   CASES D'OBJETS
+   ============================================================================ */
+.ni-overlay.ni-v3 .ni-grid,
+.ni-overlay.ni-v3 .ni-flat .ni-grid { gap: calc(var(--vt-u) * 8); padding: 0 calc(var(--vt-u) * 4) 0 0; }
+.ni-overlay.ni-v3 .ni-item-slot,
+.ni-overlay.ni-v3 .ni-flat .ni-item-slot {
+  border: 0;
+  border-radius: var(--vt-r-case);
+  background: var(--vt-surface);
+  box-shadow: none;
+  transform: none;
+  transition: background var(--vt-t-hover) ease-in-out;
+}
+.ni-overlay.ni-v3 .ni-item-slot:hover,
+.ni-overlay.ni-v3 .ni-flat .ni-item-slot:hover { background: var(--vt-surface-hover); }
+.ni-overlay.ni-v3 .ni-item-slot.ni-slot-empty,
+.ni-overlay.ni-v3 .ni-flat .ni-item-slot.ni-slot-empty,
+.ni-overlay.ni-v3 .ni-flat .ni-item-slot.ni-slot-empty:hover { border: 0; background: var(--vt-surface-empty); }
+.ni-overlay.ni-v3 .ni-item-slot.ni-slot-drop-active,
+.ni-overlay.ni-v3 .ni-flat .ni-item-slot.ni-slot-drop-active,
+.ni-overlay.ni-v3 .ni-item-slot.ni-slot-empty.ni-slot-drop-active {
+  border: 0;
+  background: var(--vt-surface-sel);
+  box-shadow: inset 0 0 0 calc(var(--vt-u) * 2) var(--vt-accent);
+}
+.ni-overlay.ni-v3 .ni-item-slot.ni-dragging,
+.ni-overlay.ni-v3 .ni-flat .ni-item-slot.ni-dragging { opacity: 0.35; background: var(--vt-surface); }
+.ni-overlay.ni-v3 .ni-item-content,
+.ni-overlay.ni-v3 .ni-flat .ni-item-content { padding: calc(var(--vt-u) * 6); border-radius: var(--vt-r-case); }
+.ni-overlay.ni-v3 .ni-item-content img,
+.ni-overlay.ni-v3 .ni-flat .ni-item-content img { width: 50%; height: 50%; margin: 0 0 14%; filter: none; }
+.ni-overlay.ni-v3 .ni-item-slot:hover .ni-item-content img { filter: none; transform: none; }
+/* Quantité : texte nu en haut à droite */
+.ni-overlay.ni-v3 .ni-item-count,
+.ni-overlay.ni-v3 .ni-flat .ni-item-count {
+  top: calc(var(--vt-u) * 8);
+  right: calc(var(--vt-u) * 9);
+  min-width: 0;
+  padding: 0;
+  background: none;
+  color: var(--vt-text);
+  font-size: var(--vt-fs-label);
+  font-weight: 800;
+}
+/* Poids : discret en haut à gauche */
+.ni-overlay.ni-v3 .ni-item-weight,
+.ni-overlay.ni-v3 .ni-flat .ni-item-weight {
+  top: calc(var(--vt-u) * 9);
+  left: calc(var(--vt-u) * 9);
+  padding: 0;
+  background: none;
+  color: var(--vt-text-3);
+  font-size: var(--vt-fs-small);
+  font-weight: 500;
+}
+.ni-overlay.ni-v3 .ni-item-label,
+.ni-overlay.ni-v3 .ni-flat .ni-item-label {
+  padding: 0 calc(var(--vt-u) * 7) calc(var(--vt-u) * 9);
+  background: none;
+  color: var(--vt-text);
+  font-size: var(--vt-fs-label);
+  font-weight: 600;
+}
+.ni-overlay.ni-v3 .ni-item-durability,
+.ni-overlay.ni-v3 .ni-flat .ni-item-durability {
+  left: calc(var(--vt-u) * 10);
+  right: calc(var(--vt-u) * 10);
+  bottom: calc(var(--vt-u) * 28);
+  height: calc(var(--vt-u) * 3);
+  background: var(--vt-track);
+}
+.ni-overlay.ni-v3 .ni-empty { color: var(--vt-text-4); font-size: var(--vt-fs-body); }
+.ni-overlay.ni-v3 .ni-drop-indicator {
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: none;
+  border: 0;
+  border-radius: var(--vt-r-case);
+  box-shadow: inset 0 0 0 calc(var(--vt-u) * 2) var(--vt-accent);
+}
+.ni-overlay.ni-v3 .ni-drop-indicator-content { color: var(--vt-text); animation: none; }
+
+/* ============================================================================
+   BLOC DU MILIEU — actions, équipement, vêtements, raccourcis
+   ============================================================================ */
+.ni-overlay.ni-v3 .ni-center {
+  width: calc(var(--vt-u) * 392);
+  height: auto;
+  gap: calc(var(--vt-u) * 12);
+}
+
+/* ---- Actions : on y lâche l'objet tenu ---- */
+.ni-overlay.ni-v3 .ni-action-buttons { gap: calc(var(--vt-u) * 8); margin: 0; }
+.ni-overlay.ni-v3 .ni-action-btn {
+  flex-direction: column;
+  gap: calc(var(--vt-u) * 6);
+  height: calc(var(--vt-u) * 62);
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--vt-u) * 14);
+  background: var(--ni-solo);
+  box-shadow: none;
+  transform: none;
+  transition: background var(--vt-t-hover) ease-in-out;
+}
+.ni-overlay.ni-v3 .ni-action-btn:hover { background: var(--ni-solo-hover); border: 0; box-shadow: none; transform: none; }
+.ni-overlay.ni-v3 .ni-action-btn-icon { font-size: calc(var(--vt-u) * 21); color: var(--vt-text); }
+.ni-overlay.ni-v3 .ni-action-btn-label { font-size: var(--vt-fs-label); font-weight: 700; color: var(--vt-text); letter-spacing: 0; }
+.ni-overlay.ni-v3 .ni-action-btn.ni-action-primary,
+.ni-overlay.ni-v3 .ni-action-btn.ni-action-primary:hover { background: var(--vt-accent); }
+.ni-overlay.ni-v3 .ni-action-primary .ni-action-btn-icon,
+.ni-overlay.ni-v3 .ni-action-primary .ni-action-btn-label { color: var(--vt-on-accent); }
+.ni-overlay.ni-v3 .ni-action-btn.ni-action-drop-hover {
+  background: var(--ni-solo-hover);
+  border: 0;
+  box-shadow: inset 0 0 0 calc(var(--vt-u) * 2) var(--vt-accent);
+  transform: none;
+}
+.ni-overlay.ni-v3 .ni-action-btn.ni-action-primary.ni-action-drop-hover {
+  background: var(--vt-accent);
+  box-shadow: inset 0 0 0 calc(var(--vt-u) * 2) var(--vt-text);
+}
+
+/* ---- Équipement : deux colonnes de grandes cases sur toute la hauteur ---- */
+.ni-overlay.ni-v3 .ni-equipment { flex: 1; min-height: 0; }
+.ni-overlay.ni-v3 .ni-equip-slots {
+  height: 100%;
+  transform: none;
+  align-items: stretch;
+}
+.ni-overlay.ni-v3 .ni-equip-col {
+  justify-content: space-between;
+  gap: calc(var(--vt-u) * 8);
+}
+.ni-overlay.ni-v3 .ni-equip-slot {
+  width: calc(var(--vt-u) * 82);
+  height: auto;
+  flex: 1 1 0;
+  min-height: 0;
+  max-height: calc(var(--vt-u) * 92);
+  flex-direction: column;
+  gap: calc(var(--vt-u) * 7);
+  border: 0;
+  border-radius: var(--vt-r-case);
+  background: linear-gradient(rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.02)), var(--vt-panel);
+  box-shadow: none;
+  transform: none;
+  transition: background var(--vt-t-hover) ease-in-out;
+}
+.ni-overlay.ni-v3 .ni-equip-slot.ni-equipped { background: var(--ni-solo); }
+.ni-overlay.ni-v3 .ni-equip-slot:hover { background: var(--ni-solo-hover); border: 0; box-shadow: none; transform: none; }
+.ni-overlay.ni-v3 .ni-equip-slot.ni-drop-hover {
+  background: var(--ni-solo-hover);
+  border: 0;
+  transform: none;
+  box-shadow: inset 0 0 0 calc(var(--vt-u) * 2) var(--vt-accent);
+}
+.ni-overlay.ni-v3 .ni-equip-slot > .ni-equip-placeholder-img,
+.ni-overlay.ni-v3 .ni-equip-slot .ni-ds-item-img {
+  width: calc(var(--vt-u) * 36);
+  height: calc(var(--vt-u) * 36);
+  flex-shrink: 0;
+}
+.ni-overlay.ni-v3 .ni-equip-slot > .ni-equip-placeholder-img { opacity: 0.28; }
+.ni-overlay.ni-v3 .ni-equip-slot:hover > .ni-equip-placeholder-img { opacity: 0.45; }
+.ni-overlay.ni-v3 .ni-equip-slot:hover .ni-ds-item-img { filter: none; transform: none; }
+.ni-overlay.ni-v3 .ni-equip-label {
+  font-size: calc(var(--vt-u) * 11.5);
+  font-weight: 600;
+  color: var(--vt-text-3);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.ni-overlay.ni-v3 .ni-equip-slot.ni-equipped .ni-equip-label { color: var(--vt-text); }
+/* Tenue complète : case nommée au-dessus du personnage, entre les deux colonnes */
+.ni-overlay.ni-v3 .ni-equipment > .ni-outfit-slot {
+  top: 0;
+  width: calc(var(--vt-u) * 82);
+  height: calc(var(--vt-u) * 82);
+  flex: none;
+  max-height: none;
+}
+.ni-overlay.ni-v3 .ni-equipment > .ni-outfit-slot,
+.ni-overlay.ni-v3 .ni-equipment > .ni-outfit-slot:hover,
+.ni-overlay.ni-v3 .ni-equipment > .ni-outfit-slot.ni-drop-hover { transform: translateX(-50%); }
+/* Zone « Utiliser » sur le personnage pendant un glisser */
+/* Elle couvre tout l'espace du personnage : entre les deux colonnes de cases,
+   sous la case de la tenue, jusqu'en bas du bloc. */
+.ni-overlay.ni-v3 .ni-character {
+  position: absolute;
+  top: calc(var(--vt-u) * 94);
+  bottom: 0;
+  left: calc(var(--vt-u) * 94);
+  right: calc(var(--vt-u) * 94);
+  width: auto;
+  height: auto;
+  margin: 0;
+  transform: none;
+  border: 0;
+  border-radius: var(--vt-r-case);
+  background: transparent;
+  box-shadow: none;
+}
+.ni-overlay.ni-v3 .ni-character.ni-drop-hover {
+  background: rgba(0, 0, 0, 0.25);
+  box-shadow: inset 0 0 0 calc(var(--vt-u) * 2) var(--vt-accent);
+}
+.ni-overlay.ni-v3 .ni-character-hint,
+.ni-overlay.ni-v3 .ni-character.ni-drop-hover .ni-character-hint {
+  color: var(--vt-text);
+  font-size: var(--vt-fs-label);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+/* ---- Tout enlever / Remettre ---- */
+.ni-overlay.ni-v3 .ni-clothes-actions { display: flex; gap: calc(var(--vt-u) * 8); flex-shrink: 0; }
+.ni-overlay.ni-v3 .ni-clothes-actions .vt-btn { background: var(--ni-solo); }
+.ni-overlay.ni-v3 .ni-clothes-actions .vt-btn:hover { background: var(--ni-solo-hover); }
+
+/* ---- Raccourcis 1-5 : grandes cases, touche en haut à gauche ---- */
+.ni-overlay.ni-v3 .ni-center .ni-item-grid-wrapper.ni-hotbar-grid { flex: none; margin: 0; overflow: visible; }
+.ni-overlay.ni-v3 .ni-center .ni-hotbar-grid .ni-grid { counter-reset: ni-hotkey; gap: calc(var(--vt-u) * 8); padding: 0; overflow: visible; }
+.ni-overlay.ni-v3 .ni-center .ni-hotbar-grid .ni-item-slot {
+  height: calc(var(--vt-u) * 84);
+  padding-bottom: 0;
+  counter-increment: ni-hotkey;
+  background: var(--ni-solo);
+}
+.ni-overlay.ni-v3 .ni-center .ni-hotbar-grid .ni-item-slot:hover { background: var(--ni-solo-hover); }
+.ni-overlay.ni-v3 .ni-center .ni-hotbar-grid .ni-item-slot.ni-slot-empty {
+  background: linear-gradient(rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.02)), var(--vt-panel);
+}
+.ni-overlay.ni-v3 .ni-center .ni-hotbar-grid .ni-item-slot::before {
+  content: counter(ni-hotkey);
+  position: absolute;
+  top: calc(var(--vt-u) * 7);
+  left: calc(var(--vt-u) * 7);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: calc(var(--vt-u) * 20);
+  height: calc(var(--vt-u) * 20);
+  border-radius: var(--vt-r-key);
+  background: #fff;
+  color: var(--vt-on-accent);
+  font-size: calc(var(--vt-u) * 11.5);
+  font-weight: 800;
+  pointer-events: none;
+}
+.ni-overlay.ni-v3 .ni-center .ni-hotbar-grid .ni-item-content img { width: calc(var(--vt-u) * 54); height: calc(var(--vt-u) * 54); margin: 0; }
+.ni-overlay.ni-v3 .ni-center .ni-hotbar-grid .ni-item-label,
+.ni-overlay.ni-v3 .ni-center .ni-hotbar-grid .ni-item-weight { display: none; }
+.ni-overlay.ni-v3 .ni-center .ni-hotbar-grid .ni-item-count { top: auto; bottom: calc(var(--vt-u) * 7); }
+.ni-overlay.ni-v3 .ni-center .ni-hotbar-grid img.ni-hotbar-mark { width: 44%; height: 44%; opacity: 0.08; }
+
+/* ============================================================================
+   HUB — troisième bloc
+   ============================================================================ */
+.ni-overlay.ni-v3 .ni-hub-tabs {
+  gap: calc(var(--vt-u) * 2);
+  border: 0;
+  flex-shrink: 0;
+}
+.ni-overlay.ni-v3 .ni-hub-tab {
+  flex: none;
+  height: calc(var(--vt-u) * 36);
+  padding: 0 calc(var(--vt-u) * 11);
+  gap: calc(var(--vt-u) * 6);
+  border: 0;
+  border-radius: var(--vt-r-pill);
+  background: transparent;
+  color: var(--vt-text-2);
+  font-size: calc(var(--vt-u) * 12.5);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background var(--vt-t-hover) ease-in-out, color var(--vt-t-hover) ease-in-out;
+}
+.ni-overlay.ni-v3 .ni-hub-tab .vt-icon { font-size: calc(var(--vt-u) * 16); }
+.ni-overlay.ni-v3 .ni-hub-tab:hover { background: var(--vt-surface); color: var(--vt-text); }
+.ni-overlay.ni-v3 .ni-hub-tab.active,
+.ni-overlay.ni-v3 .ni-hub-tab.ni-hub-tab-chest.active { background: var(--vt-accent); color: var(--vt-on-accent); font-weight: 800; }
+.ni-overlay.ni-v3 .ni-hub-tab.active::before { display: none; }
+.ni-overlay.ni-v3 .ni-hub-tab-count {
+  min-width: calc(var(--vt-u) * 16);
+  height: calc(var(--vt-u) * 16);
+  padding: 0 calc(var(--vt-u) * 4);
+  border-radius: var(--vt-r-pill);
+  background: var(--vt-surface-sel);
+  font-size: calc(var(--vt-u) * 10);
+  font-weight: 800;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.ni-overlay.ni-v3 .ni-hub-tab.active .ni-hub-tab-count { background: rgba(4, 18, 32, 0.2); }
+/* Trop d'onglets pour la largeur : les autres onglets gardent leur icône seule */
+.ni-overlay.ni-v3 .ni-hub-tabs.ni-hub-tabs-compact .ni-hub-tab:not(.active) > span:not(.vt-icon):not(.ni-hub-tab-count) { display: none; }
+
+.ni-overlay.ni-v3 .ni-hub-content { padding: 0; min-height: 0; display: flex; flex-direction: column; }
+.ni-overlay.ni-v3 .ni-hub-content > * { flex-shrink: 0; }
+.ni-overlay.ni-v3 .ni-hub-section-title {
+  font-size: var(--vt-fs-small);
+  letter-spacing: 0.08em;
+  color: var(--vt-text-3);
+}
+.ni-overlay.ni-v3 .ni-hub-section-title::before { display: none; }
+
+/* Coffre : le panneau à cases fixes se pose dans l'onglet, sans fond à lui */
+.ni-overlay.ni-v3 .ni-hub-content > .ni-panel.ni-right {
+  width: auto;
+  flex: 1;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  overflow: hidden;
+}
+
+/* Don rapide : l'onglet laisse voir les joueurs proches, dessinés par le jeu */
+.ni-overlay.ni-v3 .ni-hub.ni-hub-clear { background: transparent; }
+.ni-overlay.ni-v3 .ni-hub.ni-hub-clear .ni-hub-tabs {
+  align-self: flex-start;
+  padding: calc(var(--vt-u) * 6);
+  border-radius: var(--vt-r-pill);
+  background: var(--vt-panel);
+}
+.ni-overlay.ni-v3 .ni-hub-give { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: calc(var(--vt-u) * 10); }
+.ni-overlay.ni-v3 .ni-hub-give-hint {
+  align-self: flex-start;
+  padding: calc(var(--vt-u) * 8) calc(var(--vt-u) * 12);
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-panel);
+  color: var(--vt-text-2);
+  font-size: var(--vt-fs-label);
+}
+.ni-overlay.ni-v3 .ni-hub-give .ni-give-grid { align-self: stretch; width: 100%; height: auto; flex: 1; gap: calc(var(--vt-u) * 10); }
+.ni-overlay.ni-v3 .ni-give-drop { border: 0; border-radius: var(--vt-r-case); }
+.ni-overlay.ni-v3 .ni-give-drop.ni-drop-hover { box-shadow: inset 0 0 0 calc(var(--vt-u) * 2) var(--vt-accent); }
+.ni-overlay.ni-v3 .ni-give-drop.ni-drop-hover .ni-give-drop-hint { color: var(--vt-text); }
+
+/* ---- Accent : il ne colore plus ni icône, ni texte, ni filet décoratif ---- */
+.ni-overlay.ni-v3 .ni-panel-title-icon svg,
+.ni-overlay.ni-v3 .ni-weight-info svg,
+.ni-overlay.ni-v3 .ni-give-avatar,
+.ni-overlay.ni-v3 .ni-hub-grid-icon,
+.ni-overlay.ni-v3 .ni-hub-craft-slot.ni-craft-ready .ni-hub-craft-grid-icon,
+.ni-overlay.ni-v3 .ni-hub-craft-slot-status.ni-can,
+.ni-overlay.ni-v3 .ni-hub-back-btn:hover,
+.ni-overlay.ni-v3 .ni-hub-outfit-icon,
+.ni-overlay.ni-v3 .ni-hub-outfit-detail-header,
+.ni-overlay.ni-v3 .ni-hub-backpack-header,
+.ni-overlay.ni-v3 .ni-hub-backpack-item-take:hover,
+.ni-overlay.ni-v3 .ni-oa-arrow-btn.ni-oa-active,
+.ni-overlay.ni-v3 .ni-oa-result-icon,
+.ni-overlay.ni-v3 .ni-opt-cat-icon,
+.ni-overlay.ni-v3 .ni-opt-cat-btn:hover .ni-opt-cat-arrow,
+.ni-overlay.ni-v3 .ni-opt-current-walk svg,
+.ni-overlay.ni-v3 .ni-opt-current-walk strong,
+.ni-overlay.ni-v3 .ni-opt-walk-item.active,
+.ni-overlay.ni-v3 .ni-opt-walk-item.active svg { color: var(--vt-text); }
+.ni-overlay.ni-v3 .ni-opt-walk-item.active { background: var(--vt-surface-sel); }
+.ni-overlay.ni-v3 .ni-modal-sep { background: var(--vt-surface-hover); }
+/* Les boutons d'action et les barres gardent l'accent, texte sombre dessus */
+.ni-overlay.ni-v3 .ni-hub-craft-btn,
+.ni-overlay.ni-v3 .ni-hub-outfit-create-btn { color: var(--vt-on-accent); border: 0; }
+
+/* ============================================================================
+   HUB — pages (accueil, sac, entreprises, craft, options)
+   Plus aucune ligne ni bordure : les blocs se lisent par leur fond.
+   ============================================================================ */
+.ni-overlay.ni-v3 .ni-hub-content :is(div, button, section, label) { border-color: transparent; }
+.ni-overlay.ni-v3 .ni-hub-content :is(div, button):hover { transform: none; }
+.ni-overlay.ni-v3 .ni-hub-content { overflow-y: auto; overflow-x: hidden; padding-right: calc(var(--vt-u) * 4); }
+
+/* ---- Fiche du joueur ---- */
+.ni-overlay.ni-v3 .ni-hub-hero {
+  background: var(--vt-surface);
+  border: 0;
+  border-radius: var(--vt-r-case);
+  margin-bottom: calc(var(--vt-u) * 18);
+}
+.ni-overlay.ni-v3 .ni-hub-hero-head { padding: calc(var(--vt-u) * 16) calc(var(--vt-u) * 18); gap: calc(var(--vt-u) * 14); }
+.ni-overlay.ni-v3 .ni-hub-hero-avatar {
+  width: calc(var(--vt-u) * 52);
+  height: calc(var(--vt-u) * 52);
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface-hover);
+  color: var(--vt-text);
+  font-size: calc(var(--vt-u) * 20);
+}
+.ni-overlay.ni-v3 .ni-hub-hero-name { font-size: calc(var(--vt-u) * 20); font-weight: 800; }
+.ni-overlay.ni-v3 .ni-hub-hero-job { font-size: var(--vt-fs-label); color: var(--vt-text-2); }
+.ni-overlay.ni-v3 .ni-hub-hero-meta { font-family: var(--vt-font); font-size: var(--vt-fs-small); color: var(--vt-text-3); }
+.ni-overlay.ni-v3 .ni-hub-hero-balances { background: none; border: 0; gap: calc(var(--vt-u) * 8); padding: 0 calc(var(--vt-u) * 10) calc(var(--vt-u) * 10); }
+.ni-overlay.ni-v3 .ni-hub-hero-balance {
+  padding: calc(var(--vt-u) * 12) calc(var(--vt-u) * 14);
+  gap: calc(var(--vt-u) * 4);
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface);
+}
+.ni-overlay.ni-v3 .ni-hub-hero-balance-sep { display: none; }
+.ni-overlay.ni-v3 .ni-hub-hero-balance-label { font-size: var(--vt-fs-small); color: var(--vt-text-3); letter-spacing: 0.06em; }
+.ni-overlay.ni-v3 .ni-hub-hero-balance-amount { font-size: calc(var(--vt-u) * 17); font-weight: 800; }
+
+/* ---- Titres de section ---- */
+.ni-overlay.ni-v3 .ni-hub-section-title { font-size: var(--vt-fs-small); margin: calc(var(--vt-u) * 18) 0 calc(var(--vt-u) * 10); }
+.ni-overlay.ni-v3 .ni-hub-section-title:first-child { margin-top: 0; }
+
+/* ---- Tuiles (accès rapide, options, craft) ---- */
+.ni-overlay.ni-v3 .ni-hub-grid { gap: calc(var(--vt-u) * 8); }
+.ni-overlay.ni-v3 .ni-hub-grid-slot {
+  gap: calc(var(--vt-u) * 8);
+  padding: calc(var(--vt-u) * 8);
+  border: 0;
+  border-radius: var(--vt-r-case);
+  background: var(--vt-surface);
+  box-shadow: none;
+  color: var(--vt-text);
+  transition: background var(--vt-t-hover) ease-in-out;
+}
+.ni-overlay.ni-v3 .ni-hub-grid-slot:hover { background: var(--vt-surface-hover); box-shadow: none; transform: none; }
+.ni-overlay.ni-v3 .ni-hub-grid-icon,
+.ni-overlay.ni-v3 .ni-hub-craft-grid-icon,
+.ni-overlay.ni-v3 .ni-hub-craft-slot.ni-craft-ready .ni-hub-craft-grid-icon {
+  width: calc(var(--vt-u) * 38);
+  height: calc(var(--vt-u) * 38);
+  background: none;
+  color: var(--vt-text);
+  box-shadow: none;
+}
+.ni-overlay.ni-v3 .ni-hub-grid-slot:hover .ni-hub-grid-icon { transform: none; box-shadow: none; }
+.ni-overlay.ni-v3 .ni-hub-grid-icon svg { width: calc(var(--vt-u) * 24); height: calc(var(--vt-u) * 24); }
+.ni-overlay.ni-v3 .ni-hub-grid-label { font-size: calc(var(--vt-u) * 11.5); color: var(--vt-text); }
+.ni-overlay.ni-v3 .ni-hub-craft-slot-status.ni-can { background: none; }
+
+/* ---- Lignes de réglages et cartes ---- */
+.ni-overlay.ni-v3 .ni-hub-setting-item { background: var(--vt-surface); border: 0; border-radius: var(--vt-r-btn); }
+
+.ni-overlay.ni-v3 .ni-soc-page { gap: 0; padding: 0; }
+.ni-overlay.ni-v3 .ni-soc-count { font-size: var(--vt-fs-label); font-weight: 600; color: var(--vt-text-3); white-space: nowrap; }
+.ni-overlay.ni-v3 .ni-soc-count strong { color: var(--vt-text); font-weight: 800; }
+.ni-overlay.ni-v3 .ni-soc-group {
+  margin: calc(var(--vt-u) * 4) 0 calc(var(--vt-u) * 10);
+  font-size: var(--vt-fs-small);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--vt-text-3);
+}
+.ni-overlay.ni-v3 .ni-soc-grid + .ni-soc-group { margin-top: calc(var(--vt-u) * 18); }
+.ni-overlay.ni-v3 .ni-soc-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--vt-u) * 8);
+}
+.ni-overlay.ni-v3 .ni-soc-compact { margin-bottom: calc(var(--vt-u) * 12); }
+.ni-overlay.ni-v3 .ni-soc {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--vt-u) * 12);
+  min-width: 0;
+  height: calc(var(--vt-u) * 64);
+  padding: 0 calc(var(--vt-u) * 14) 0 calc(var(--vt-u) * 10);
+  border: 0;
+  border-radius: var(--vt-r-case);
+  background: var(--vt-surface);
+  font-family: var(--vt-font);
+  text-align: left;
+  cursor: default;
+  transition: background var(--vt-t-hover) ease-in-out;
+}
+.ni-overlay.ni-v3 .ni-soc:not(:disabled) { cursor: pointer; }
+.ni-overlay.ni-v3 .ni-soc:not(:disabled):hover { background: var(--vt-surface-hover); }
+.ni-overlay.ni-v3 .ni-soc-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: calc(var(--vt-u) * 44);
+  height: calc(var(--vt-u) * 44);
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface);
+  color: var(--vt-text);
+  overflow: hidden;
+}
+.ni-overlay.ni-v3 .ni-soc-logo img { width: 100%; height: 100%; object-fit: contain; padding: calc(var(--vt-u) * 5); box-sizing: border-box; }
+.ni-overlay.ni-v3 .ni-soc-text { display: flex; flex-direction: column; gap: calc(var(--vt-u) * 2); min-width: 0; flex: 1; }
+.ni-overlay.ni-v3 .ni-soc-name {
+  font-size: var(--vt-fs-body);
+  font-weight: 700;
+  color: var(--vt-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ni-overlay.ni-v3 .ni-soc-sub {
+  font-size: var(--vt-fs-small);
+  font-weight: 500;
+  color: var(--vt-text-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ni-overlay.ni-v3 .ni-soc-state,
+.ni-overlay.ni-v3 .ni-soc-gps {
+  flex-shrink: 0;
+  font-size: var(--vt-fs-label);
+  font-weight: 700;
+  transition: opacity var(--vt-t-hover) ease-in-out;
+}
+.ni-overlay.ni-v3 .ni-soc-state { color: var(--vt-text-4); }
+.ni-overlay.ni-v3 .ni-soc.is-open .ni-soc-state { color: var(--vt-text); }
+.ni-overlay.ni-v3 .ni-soc:not(.is-open) .ni-soc-logo,
+.ni-overlay.ni-v3 .ni-soc:not(.is-open) .ni-soc-name { opacity: 0.6; }
+.ni-overlay.ni-v3 .ni-soc-gps {
+  position: absolute;
+  right: calc(var(--vt-u) * 14);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--vt-u) * 4);
+  color: var(--vt-text);
+  opacity: 0;
+}
+.ni-overlay.ni-v3 .ni-soc:not(:disabled):hover .ni-soc-gps { opacity: 1; }
+.ni-overlay.ni-v3 .ni-soc:not(:disabled):hover .ni-soc-state { opacity: 0; }

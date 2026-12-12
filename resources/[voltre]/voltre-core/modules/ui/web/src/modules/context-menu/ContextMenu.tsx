@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import './ContextMenu.css';
+import './ContextMenuV3.css';
+import { Icon } from '@/kit';
 import { ContextMenuProps, ContextMenuItem } from './types';
 import { soundManager } from '@core/SoundManager';
 
@@ -7,42 +9,39 @@ const GetParentResourceName = () => {
   return 'voltre-core';
 };
 
-// Fonction pour parser les codes couleur FiveM
+// Codes couleur FiveM (~r~, ~g~…) selon la DA Voltre : le rouge reste une alerte
+// (rouge discret), le gris estompe, les autres couleurs passent seulement en gras.
 const parseColorCodes = (text: string): React.ReactNode => {
   if (!text) return text;
-  
-  const colorMap: { [key: string]: string } = {
-    '~r~': '#ff4444',  // Rouge
-    '~b~': '#4444ff',  // Bleu
-    '~g~': '#44ff44',  // Vert
-    '~y~': '#ffff44',  // Jaune
-    '~p~': '#ff44ff',  // Rose/Violet
-    '~o~': '#ff8844',  // Orange
-    '~c~': '#888888',  // Gris
-    '~m~': '#222222',  // Noir
-    '~u~': '#000000',  // Noir complet
-    '~w~': '#ffffff',  // Blanc
-    '~s~': '#ffffff',  // Blanc (reset)
+
+  const classOf: { [key: string]: string } = {
+    '~r~': 'cm-gta-danger',
+    '~c~': 'cm-gta-dim',
+    '~m~': 'cm-gta-dim',
+    '~b~': 'cm-gta-strong',
+    '~g~': 'cm-gta-strong',
+    '~y~': 'cm-gta-strong',
+    '~p~': 'cm-gta-strong',
+    '~o~': 'cm-gta-strong',
+    '~u~': 'cm-gta-strong',
+    '~w~': '',
+    '~s~': '',
   };
-  
+
   const parts: React.ReactNode[] = [];
   let currentText = '';
-  let currentColor = '#ffffff';
+  let currentClass = '';
   let i = 0;
-  
+
   while (i < text.length) {
     if (text[i] === '~' && i + 2 < text.length && text[i + 2] === '~') {
       const code = text.substring(i, i + 3);
-      if (colorMap[code]) {
+      if (code in classOf) {
         if (currentText) {
-          parts.push(
-            <span key={parts.length} style={{ color: currentColor }}>
-              {currentText}
-            </span>
-          );
+          parts.push(<span key={parts.length} className={currentClass || undefined}>{currentText}</span>);
           currentText = '';
         }
-        currentColor = colorMap[code];
+        currentClass = classOf[code];
         i += 3;
         continue;
       }
@@ -50,17 +49,28 @@ const parseColorCodes = (text: string): React.ReactNode => {
     currentText += text[i];
     i++;
   }
-  
+
   if (currentText) {
-    parts.push(
-      <span key={parts.length} style={{ color: currentColor }}>
-        {currentText}
-      </span>
-    );
+    parts.push(<span key={parts.length} className={currentClass || undefined}>{currentText}</span>);
   }
-  
+
   return parts.length > 0 ? <>{parts}</> : text;
 };
+
+// Icône d'une action : un nom Material (« person », « directions_car ») est rendu
+// en icône ; tout autre texte (ancien format) reste affiché tel quel.
+const renderItemIcon = (icon?: string) => {
+  if (!icon) return null;
+  if (/^[a-z0-9_]+$/.test(icon)) return <Icon name={icon} className="context-menu-item-icon" />;
+  return <span className="context-menu-item-icon">{icon}</span>;
+};
+
+// Case à cocher : icône Material pleine (cochée) ou vide
+const renderCheckbox = (checked?: boolean) => (
+  <div className="context-menu-checkbox">
+    <Icon name={checked ? 'check_box' : 'check_box_outline_blank'} className={`cm-check ${checked ? 'checked' : ''}`} />
+  </div>
+);
 
 const ContextMenu: React.FC<ContextMenuProps> = ({ visible, data, primaryColor = '#646464', onClose }) => {
   const [activeSubmenu, setActiveSubmenu] = useState<number | null>(null);
@@ -262,23 +272,13 @@ const ContextMenu: React.FC<ContextMenuProps> = ({ visible, data, primaryColor =
           '--primary-color': primaryColor
         } as React.CSSProperties}
       >
-        {item.icon && <span className="context-menu-item-icon">{item.icon}</span>}
+        {renderItemIcon(item.icon)}
         <span className="context-menu-item-label">{parseColorCodes(item.label)}</span>
         
-        {item.type === 'checkbox' && (
-          <div className="context-menu-checkbox">
-            <div className={`context-menu-checkbox-box ${item.checked ? 'checked' : ''}`}>
-              {item.checked && (
-                <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                  <path d="M2 6L5 9L10 3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
-              )}
-            </div>
-          </div>
-        )}
+        {item.type === 'checkbox' && renderCheckbox(item.checked)}
         
         {item.type === 'submenu' && (
-          <span className="context-menu-arrow">›</span>
+          <Icon name="chevron_right" className="context-menu-arrow" />
         )}
         
         {item.description && (
@@ -313,20 +313,10 @@ const ContextMenu: React.FC<ContextMenuProps> = ({ visible, data, primaryColor =
               '--primary-color': primaryColor
             } as React.CSSProperties}
           >
-            {item.icon && <span className="context-menu-item-icon">{item.icon}</span>}
+            {renderItemIcon(item.icon)}
             <span className="context-menu-item-label">{parseColorCodes(item.label)}</span>
             
-            {item.type === 'checkbox' && (
-              <div className="context-menu-checkbox">
-                <div className={`context-menu-checkbox-box ${item.checked ? 'checked' : ''}`}>
-                  {item.checked && (
-                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                      <path d="M2 6L5 9L10 3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                    </svg>
-                  )}
-                </div>
-              </div>
-            )}
+            {item.type === 'checkbox' && renderCheckbox(item.checked)}
             
             {item.description && (
               <div className="context-menu-item-description">{parseColorCodes(item.description)}</div>
@@ -388,7 +378,7 @@ const ContextMenu: React.FC<ContextMenuProps> = ({ visible, data, primaryColor =
             {parseColorCodes(data.title)}
           </div>
         ) || (
-          <div className="context-menu-header">
+          <div className="context-menu-header context-menu-header-empty">
           </div>
         )}
         <div className="context-menu-items">

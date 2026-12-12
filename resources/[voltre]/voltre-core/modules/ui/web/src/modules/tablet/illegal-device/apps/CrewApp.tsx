@@ -91,7 +91,7 @@ const PLACEHOLDER_MISSIONS = [
 // ============================================================================
 // Component
 // ============================================================================
-const CrewApp: React.FC<CrewAppProps> = ({ onBack, onOpenMarket }) => {
+const CrewApp: React.FC<CrewAppProps> = ({ onOpenMarket }) => {
   const [section, setSection] = useState<Section>('home');
   const [data, setData] = useState<CrewData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -121,16 +121,19 @@ const CrewApp: React.FC<CrewAppProps> = ({ onBack, onOpenMarket }) => {
 
   return (
     <div className="idev-app-view idev-crew">
-      <div className="idev-app-bar">
-        <button className="idev-back" onClick={() => (section === 'home' ? onBack() : setSection('home'))}>
-          ‹ {section === 'home' ? 'Accueil' : 'Crew'}
-        </button>
-        <div className="idev-app-title">
-          <span>{isCreateMode ? 'Organisation' : (data?.ganglabel || 'Crew')}</span>
-          <small>{isCreateMode ? 'Aucune organisation' : sectionTitle(section)}</small>
+      {/* Barre de la sous-page : retour vers le tableau de bord et nom de la page.
+          Sur le tableau de bord, le titre du cadre suffit. */}
+      {section !== 'home' && !isCreateMode && (
+        <div className="idev-app-bar">
+          <button className="idev-back" onClick={() => setSection('home')}>
+            ‹ Retour
+          </button>
+          <div className="idev-app-title">
+            <span>{sectionTitle(section)}</span>
+            <small>{data?.ganglabel || 'Crew'}</small>
+          </div>
         </div>
-        <div style={{ width: 80 }} />
-      </div>
+      )}
 
       {loading && <div className="idev-empty">Chargement…</div>}
 
@@ -289,7 +292,7 @@ const CrewHome: React.FC<CrewHomeProps> = ({ data, onNavigate, onOpenMarket }) =
           <h2 className="idev-crew-overview-name">{data.ganglabel}</h2>
         </div>
         <div className="idev-crew-xp">
-          <div className="idev-crew-xp-bar"><div style={{ width: `${xpPct}%`, background: data.gangcolor || '#e74c3c' }} /></div>
+          <div className="idev-crew-xp-bar"><div style={{ width: `${xpPct}%` }} /></div>
           <span>{(data.xp || 0).toLocaleString()} / {(data.requiredXP || 0).toLocaleString()} XP</span>
         </div>
       </div>

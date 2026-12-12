@@ -24,13 +24,14 @@ const CircularProgressBar: React.FC<CircularProgressBarProps> = ({
   radius,
   strokeWidth,
   color,
-  backgroundColor = 'rgba(0, 0, 0, 0.4)',
+  // DA Voltre : piste noire translucide (token du kit), pas de halo par défaut
+  backgroundColor = 'var(--vt-panel)',
   startAngle = -90, // Start at top by default
   endAngle,
   clockwise = true,
   className = '',
   style = {},
-  showShadow = true,
+  showShadow = false,
   viewBoxSize,
   centerX,
   centerY,
@@ -76,11 +77,12 @@ const CircularProgressBar: React.FC<CircularProgressBarProps> = ({
         cy={center.y}
         r={radius}
         fill="none"
-        stroke={backgroundColor}
         strokeWidth={strokeWidth}
         strokeDasharray={`${arcLength} ${circumference}`}
         strokeDashoffset={0}
         style={{
+          // stroke en style (et non en attribut) pour accepter les variables CSS
+          stroke: backgroundColor,
           transformOrigin: `${center.x}px ${center.y}px`,
           transform: `rotate(${startAngle}deg)`,
         }}
@@ -92,7 +94,6 @@ const CircularProgressBar: React.FC<CircularProgressBarProps> = ({
         cy={center.y}
         r={radius}
         fill="none"
-        stroke={color}
         strokeWidth={strokeWidth}
         strokeDasharray={`${arcLength} ${circumference}`}
         strokeDashoffset={progressOffset}
@@ -100,7 +101,8 @@ const CircularProgressBar: React.FC<CircularProgressBarProps> = ({
         style={{
           transformOrigin: `${center.x}px ${center.y}px`,
           transform: `rotate(${startAngle}deg)`,
-          transition: 'stroke-dashoffset 0.3s ease',
+          stroke: color,
+          transition: 'stroke-dashoffset 0.3s ease, stroke 0.3s ease',
         }}
       />
     </svg>

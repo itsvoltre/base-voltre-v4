@@ -1,0 +1,263 @@
+/* Interaction avec un objet (scène de travail) v3 — DA du 11/12/2026 (refonte-ui/DA-VOLTRE.md).
+   PropInteractV3.gen.css est produit par refonte-ui/outils/neutralise.py (ne pas le retoucher) ;
+   les retouches à la main sont ici. Même disposition : titre en haut, outils à gauche,
+   objets à droite, résultats en bas à droite, touches en bas. Les blocs posés sur le jeu
+   portent leur fond noir translucide ; les repères posés sur l'objet sont des icônes
+   blanches sans fond, leur texte sur une bande noire. Accent : outil choisi, repère
+   actif, anneau de maintien. Tailles en --vt-u (1/1920 de l'écran). */
+
+#root .pi-container { font-family: var(--vt-font); color: var(--vt-text); animation: piV3Fade var(--vt-t-in) var(--vt-ease); }
+@keyframes piV3Fade { from { opacity: 0; } to { opacity: 1; } }
+#root .pi-container.pi-closing { animation: piV3Close 0.28s var(--vt-ease) forwards; }
+@keyframes piV3Close { to { opacity: 0; } }
+/* L'ombre du bord de l'écran, sans teinte */
+#root .pi-container::before { background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.3) 100%); }
+
+/* ---- Titre ---- */
+#root .pi-header {
+  top: calc(var(--vt-u) * 24);
+  gap: calc(var(--vt-u) * 3);
+  padding: calc(var(--vt-u) * 12) calc(var(--vt-u) * 22) calc(var(--vt-u) * 13);
+  border-radius: var(--vt-r-case);
+  background: var(--vt-panel);
+  animation: piV3Down var(--vt-t-in) var(--vt-ease) backwards;
+}
+@keyframes piV3Down { from { opacity: 0; transform: translateX(-50%) translateY(calc(var(--vt-u) * -16)); } to { opacity: 1; transform: translateX(-50%); } }
+#root .pi-header-title { font-size: calc(var(--vt-u) * 18); font-weight: 800; letter-spacing: 0; text-shadow: none; }
+#root .pi-header-subtitle { font-size: var(--vt-fs-body); font-weight: 500; color: var(--vt-text-2); text-shadow: none; }
+
+/* ---- Fermer ---- */
+#root .pi-close-btn {
+  top: calc(var(--vt-u) * 24);
+  right: calc(var(--vt-u) * 24);
+  width: calc(var(--vt-u) * 42);
+  height: calc(var(--vt-u) * 42);
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-panel);
+  color: var(--vt-text-2);
+}
+#root .pi-close-btn .vt-icon { font-size: calc(var(--vt-u) * 20); }
+#root .pi-close-btn:hover { background: rgba(0, 0, 0, 0.75); border: 0; color: var(--vt-text); transform: none; }
+
+/* ---- Touches ---- */
+#root .pi-keybind-hint {
+  bottom: calc(var(--vt-u) * 24);
+  gap: calc(var(--vt-u) * 8);
+  padding: calc(var(--vt-u) * 9) calc(var(--vt-u) * 16);
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-panel);
+}
+#root .pi-keybind-text { margin-right: calc(var(--vt-u) * 6); font-size: var(--vt-fs-body); font-weight: 600; color: var(--vt-text-2); }
+#root .pi-keybind-sep { width: calc(var(--vt-u) * 8); }
+
+/* ---- Outils (gauche) et objets (droite) : une colonne sur fond noir ---- */
+#root .pi-tools-panel,
+#root .pi-items-panel {
+  gap: calc(var(--vt-u) * 6);
+  padding: calc(var(--vt-u) * 10) calc(var(--vt-u) * 8);
+  border-radius: var(--vt-r-panel);
+  background: var(--vt-panel);
+}
+#root .pi-tools-panel { left: calc(var(--vt-u) * 24); }
+#root .pi-items-panel { right: calc(var(--vt-u) * 24); }
+#root .pi-tools-label,
+#root .pi-items-label,
+#root .pi-results-label {
+  margin: 0 0 calc(var(--vt-u) * 2);
+  font-size: var(--vt-fs-small);
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--vt-text-3);
+}
+
+#root .pi-tool-btn,
+#root .pi-item-card {
+  width: calc(var(--vt-u) * 66);
+  height: calc(var(--vt-u) * 66);
+  gap: calc(var(--vt-u) * 4);
+  border: 0;
+  border-radius: var(--vt-r-case);
+  background: var(--vt-surface);
+  color: var(--vt-text);
+  transition: background var(--vt-t-hover) ease-in-out;
+}
+#root .pi-item-card { height: calc(var(--vt-u) * 72); overflow: visible; }
+#root .pi-tool-btn:hover,
+#root .pi-item-card:hover { background: var(--vt-surface-hover); border: 0; color: var(--vt-text); transform: none; }
+/* Outil choisi : l'accent */
+#root .pi-tool-btn.pi-tool-active { background: var(--vt-accent); color: var(--vt-on-accent); border: 0; box-shadow: none; }
+#root .pi-tool-btn-label,
+#root .pi-item-card-label {
+  max-width: calc(var(--vt-u) * 60);
+  font-size: var(--vt-fs-small);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+#root .pi-item-card-img { width: calc(var(--vt-u) * 38); height: calc(var(--vt-u) * 38); filter: none; }
+#root .pi-item-card.pi-item-empty { opacity: 0.35; }
+#root .pi-item-count {
+  top: calc(var(--vt-u) * 4);
+  right: calc(var(--vt-u) * 6);
+  bottom: auto;
+  font-size: var(--vt-fs-small);
+  font-weight: 800;
+  color: var(--vt-text-2);
+  text-shadow: none;
+}
+#root .pi-tool-tooltip,
+#root .pi-item-tooltip {
+  padding: calc(var(--vt-u) * 7) calc(var(--vt-u) * 11);
+  border: 0;
+  border-radius: calc(var(--vt-u) * 10);
+  background: rgba(0, 0, 0, 0.85);
+  color: var(--vt-text);
+  font-size: var(--vt-fs-label);
+  font-weight: 600;
+}
+#root .pi-tool-tooltip { left: calc(100% + var(--vt-u) * 18); }
+#root .pi-item-tooltip { right: calc(100% + var(--vt-u) * 18); }
+
+/* Entrées depuis leur bord */
+#root .pi-tools-panel { animation: piV3Right var(--vt-t-in) var(--vt-ease) 0.1s backwards; }
+#root .pi-items-panel { animation: piV3Left var(--vt-t-in) var(--vt-ease) 0.1s backwards; }
+@keyframes piV3Right { from { opacity: 0; transform: translateY(-50%) translateX(calc(var(--vt-u) * -20)); } to { opacity: 1; transform: translateY(-50%); } }
+@keyframes piV3Left { from { opacity: 0; transform: translateY(-50%) translateX(calc(var(--vt-u) * 20)); } to { opacity: 1; transform: translateY(-50%); } }
+
+/* ---- Résultats (bas droite) ---- */
+#root .pi-results-panel {
+  right: calc(var(--vt-u) * 24);
+  bottom: calc(var(--vt-u) * 24);
+  gap: calc(var(--vt-u) * 4);
+  padding: calc(var(--vt-u) * 10);
+  border-radius: var(--vt-r-case);
+  background: var(--vt-panel);
+}
+#root .pi-result-item {
+  gap: calc(var(--vt-u) * 8);
+  padding: calc(var(--vt-u) * 7) calc(var(--vt-u) * 12);
+  border: 0;
+  border-radius: calc(var(--vt-u) * 10);
+  background: var(--vt-surface);
+  animation: piV3Pop 0.3s var(--vt-ease);
+}
+@keyframes piV3Pop { from { opacity: 0; } to { opacity: 1; } }
+#root .pi-result-item .vt-icon { color: var(--vt-text-2); }
+#root .pi-result-item-text { font-size: var(--vt-fs-body); font-weight: 600; color: var(--vt-text); }
+#root .pi-result-item-count { font-size: var(--vt-fs-body); font-weight: 800; color: var(--vt-text); }
+
+/* ---- Repères posés sur l'objet : icône blanche sans fond ---- */
+#root .pi-zone-marker,
+#root .pi-zone-marker.pi-zone-has-image {
+  width: calc(var(--vt-u) * 48);
+  height: calc(var(--vt-u) * 48);
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  box-shadow: none;
+  color: var(--vt-text);
+  transition: transform var(--vt-t-hover) ease-in-out, color var(--vt-t-hover) ease-in-out, opacity var(--vt-t-hover) ease-in-out;
+}
+#root .pi-zone-marker .vt-icon { font-size: calc(var(--vt-u) * 34); transition: transform var(--vt-t-hover) ease-in-out; }
+#root .pi-zone-marker-img { width: calc(var(--vt-u) * 42); height: calc(var(--vt-u) * 42); filter: none; }
+#root .pi-zone:hover .pi-zone-marker { background: none; border: 0; box-shadow: none; color: var(--vt-text); transform: scale(1.12); }
+#root .pi-zone:hover .pi-zone-marker .vt-icon { transform: none; }
+/* États : actif en accent, terminé et désactivé effacés */
+#root .pi-zone-marker.pi-zone-active,
+#root .pi-zone-marker.pi-zone-highlight { background: none; border: 0; box-shadow: none; color: var(--vt-accent); animation: none; }
+#root .pi-zone-marker.pi-zone-completed { background: none; border: 0; color: var(--vt-text-3); }
+#root .pi-zone-marker.pi-zone-disabled { background: none; border: 0; color: var(--vt-text-4); }
+/* Cible d'un dépôt : une surface blanche derrière l'icône */
+#root .pi-zone-marker.pi-zone-drop-target { background: var(--vt-surface-sel); border: 0; box-shadow: none; transform: scale(1.18); }
+
+/* Appel à l'action : un disque blanc qui s'efface, sans contour */
+#root .pi-zone-pulse {
+  inset: calc(var(--vt-u) * 4);
+  border: 0;
+  background: rgba(255, 255, 255, 0.35);
+  animation: piV3Pulse 2s var(--vt-ease) infinite;
+}
+@keyframes piV3Pulse { 0% { transform: scale(0.8); opacity: 0.7; } 100% { transform: scale(1.7); opacity: 0; } }
+
+/* Nombre d'objets déposés */
+#root .pi-zone-held {
+  top: calc(var(--vt-u) * -2);
+  right: calc(var(--vt-u) * -2);
+  min-width: calc(var(--vt-u) * 20);
+  height: calc(var(--vt-u) * 20);
+  padding: 0 calc(var(--vt-u) * 5);
+  border-radius: var(--vt-r-pill);
+  background: #fff;
+  color: var(--vt-on-accent);
+  font-size: var(--vt-fs-small);
+  font-weight: 800;
+}
+
+/* Nom et consigne : bandes noires translucides */
+#root .pi-zone-label,
+#root .pi-zone-action-hint {
+  border: 0;
+  background: var(--vt-panel);
+  white-space: nowrap;
+}
+#root .pi-zone-label {
+  top: calc(100% + var(--vt-u) * 6);
+  padding: calc(var(--vt-u) * 5) calc(var(--vt-u) * 11);
+  border-radius: calc(var(--vt-u) * 9);
+  font-size: var(--vt-fs-body);
+  font-weight: 700;
+  color: var(--vt-text);
+}
+#root .pi-zone-action-hint {
+  bottom: calc(100% + var(--vt-u) * 4);
+  padding: calc(var(--vt-u) * 4) calc(var(--vt-u) * 10);
+  border-radius: calc(var(--vt-u) * 8);
+  font-size: var(--vt-fs-label);
+  font-weight: 600;
+  color: var(--vt-text-2);
+}
+
+/* Anneau de maintien : une jauge, en accent */
+#root .pi-hold-ring { inset: calc(var(--vt-u) * -4); }
+#root .pi-hold-ring circle { stroke-width: 4; }
+#root .pi-hold-ring .pi-hold-ring-bg { stroke: var(--vt-track); }
+#root .pi-hold-ring .pi-hold-ring-progress { stroke: var(--vt-accent); filter: none; }
+
+/* ---- Objet tenu pendant un glisser ---- */
+#root .pi-drag-ghost {
+  gap: calc(var(--vt-u) * 8);
+  padding: calc(var(--vt-u) * 7) calc(var(--vt-u) * 12);
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  background: rgba(0, 0, 0, 0.75);
+  box-shadow: none;
+}
+#root .pi-drag-ghost .vt-icon { color: var(--vt-text); }
+#root .pi-drag-ghost-img { width: calc(var(--vt-u) * 30); height: calc(var(--vt-u) * 30); filter: none; }
+#root .pi-drag-ghost-label { font-size: var(--vt-fs-body); font-weight: 700; color: var(--vt-text); }
+
+/* ---- Messages : noir, texte blanc, l'icône dit le type (rouge seulement pour une erreur) ---- */
+#root .pi-notifications { top: calc(var(--vt-u) * 100); gap: calc(var(--vt-u) * 6); }
+#root .pi-notification,
+#root .pi-notification.pi-notif-success,
+#root .pi-notification.pi-notif-error,
+#root .pi-notification.pi-notif-info {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--vt-u) * 8);
+  padding: calc(var(--vt-u) * 10) calc(var(--vt-u) * 16);
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  background: rgba(0, 0, 0, 0.85);
+  color: var(--vt-text);
+  font-size: var(--vt-fs-body);
+  font-weight: 600;
+}
+#root .pi-notification .vt-icon { font-size: calc(var(--vt-u) * 18); color: var(--vt-text-2); }
+#root .pi-notification.pi-notif-error .vt-icon { color: var(--vt-danger); }
+
+/* Repères posés sur l'objet : sans fond, détachés du décor par une ombre légère */
+#root .pi-zone-marker .vt-icon,
+#root .pi-zone-marker-img { filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 8px rgba(0, 0, 0, 0.35)); }

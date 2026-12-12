@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { BoutiqueItem } from '../types';
-import { Car, Swords, Package, Zap, Eye, Loader2 } from 'lucide-react';
+import { Icon } from '@/kit';
 import { packBento, SIZE_TO_CELLS } from '../utils/bentoPacker';
 
 interface BoutiqueItemsProps {
@@ -27,10 +27,10 @@ const CATEGORY_DESCS: Record<string, string> = {
 };
 
 const CATEGORY_ICONS: Record<string, React.ReactNode> = {
-  vehicles: <Car size={20} />,
-  weapons: <Swords size={20} />,
-  packs: <Package size={20} />,
-  boosts: <Zap size={20} />,
+  vehicles: <Icon name="directions_car" size={20} />,
+  weapons: <Icon name="swords" size={20} />,
+  packs: <Icon name="package_2" size={20} />,
+  boosts: <Icon name="bolt" size={20} />,
 };
 
 const CAT_LABELS: Record<string, string> = {
@@ -49,7 +49,7 @@ const BoutiqueItems: React.FC<BoutiqueItemsProps> = ({ items, category, loading,
   if (loading) {
     return (
       <div className="boutique-loading">
-        <Loader2 size={32} className="boutique-spinner" />
+        <Icon name="progress_activity" size={32} className="boutique-spinner" />
         <p>Chargement...</p>
       </div>
     );
@@ -93,7 +93,7 @@ const BoutiqueItems: React.FC<BoutiqueItemsProps> = ({ items, category, loading,
                   className="bq-pcard-preview"
                   onClick={(e) => { e.stopPropagation(); onPreview(item.model!, item); }}
                 >
-                  <Eye size={13} />
+                  <Icon name="visibility" size={13} />
                   <span>Aperçu</span>
                 </button>
               )} */}

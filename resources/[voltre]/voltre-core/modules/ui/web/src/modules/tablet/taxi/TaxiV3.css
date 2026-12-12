@@ -1,0 +1,124 @@
+/* Taxi v3 — dans le cadre commun (kit/TabletShell). DA du 11/12/2026.
+   TaxiV3.gen.css est produit par refonte-ui/outils/neutralise.py à partir de la
+   seule partie « tablette » de Taxi.css (lignes 194 à 837) : les HUD de course
+   (taxi-hud, taxi-summary, taxiride) n'y figurent pas et ne sont jamais dans .vt-tablet.
+   Ne pas retoucher le .gen.css : les retouches à la main sont ici. */
+
+/* Le contenu remplace l'ancien .txt-content (colonne, mêmes écarts) */
+.vt-tablet .txt-v3-legacy { display: flex; flex-direction: column; gap: 18px; }
+
+/* Le titre de la page est dans l'en-tête du cadre */
+.vt-tablet .txt-content-header-info h2 { display: none; }
+.vt-tablet .txt-content-header-info p { margin: 0; font-size: 14px; color: var(--vt-text-3); }
+
+/* Pastilles du jour */
+.vt-tablet .txt-header-pill { padding: 10px 16px; border: 0; border-radius: 12px; background: var(--vt-surface); }
+.vt-tablet .txt-header-pill-label { font-size: 11px; letter-spacing: 0; text-transform: none; color: var(--vt-text-3); }
+.vt-tablet .txt-header-pill-value { font-size: 17px; font-weight: 800; }
+
+/* Titres de blocs */
+.vt-tablet .txt-section-title {
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--vt-text-3);
+}
+
+/* Missions */
+.vt-tablet .txt-mission-card { padding: 18px; border: 0; border-radius: 16px; background: var(--vt-surface); }
+.vt-tablet .txt-mission-card:hover { background: var(--vt-surface-hover); transform: none; }
+.vt-tablet .txt-mission-locked:hover { background: var(--vt-surface); }
+.vt-tablet .txt-mission-label { font-size: 16px; font-weight: 700; }
+.vt-tablet .txt-mission-desc { font-size: 13px; color: var(--vt-text-3); }
+.vt-tablet .txt-mission-lock { border-radius: 8px; background: var(--vt-surface); color: var(--vt-text-3); }
+.vt-tablet .txt-mission-meta-item {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--vt-surface);
+  color: var(--vt-text-2);
+  font-size: 11.5px;
+  letter-spacing: 0;
+}
+.vt-tablet .txt-mission-cta {
+  align-self: flex-start;
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--vt-surface);
+  color: var(--vt-text);
+  font-size: 13px;
+  font-weight: 700;
+}
+.vt-tablet .txt-mission-grid-blocked .txt-mission-card { filter: none; }
+
+/* Un joueur attend : le bandeau s'écrit, sans couleur */
+.vt-tablet .txt-priority-banner {
+  margin: 0;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--vt-surface-sel);
+  color: var(--vt-text);
+  font-size: 13.5px;
+}
+.vt-tablet .txt-priority-banner:hover { background: var(--vt-surface-hover); }
+.vt-tablet .txt-priority-banner span { color: var(--vt-text); text-align: left; }
+/* Les icônes sont des span (kit) : elles ne prennent pas la place du texte */
+.vt-tablet .txt-priority-banner span.vt-icon { flex: none; }
+
+/* Progression */
+.vt-tablet .txt-stat-card { padding: 18px; border: 0; border-radius: 16px; background: var(--vt-surface); gap: 8px; }
+.vt-tablet .txt-stat-label { font-size: 12px; letter-spacing: 0; text-transform: none; color: var(--vt-text-3); }
+.vt-tablet .txt-stat-value { font-size: 22px; font-weight: 800; }
+.vt-tablet .txt-stat-progress { height: 6px; background: var(--vt-track); }
+.vt-tablet .txt-stat-progress-bar { background: var(--vt-accent); }
+.vt-tablet .txt-stat-sub { font-size: 12px; color: var(--vt-text-3); }
+
+/* Échelle des rangs : le rang actuel en blanc 16 % (statut, pas navigation) */
+.vt-tablet .txt-rank-step { padding: 14px; border: 0; border-radius: 16px; background: var(--vt-surface); }
+.vt-tablet .txt-rank-step.current { background: var(--vt-surface-sel); }
+.vt-tablet .txt-rank-step-dot { background: var(--vt-surface-hover); color: var(--vt-text-2); }
+.vt-tablet .txt-rank-step.current .txt-rank-step-dot { background: var(--vt-text); color: var(--vt-on-accent); }
+.vt-tablet .txt-rank-step-label { font-size: 14px; font-weight: 700; }
+.vt-tablet .txt-rank-step-xp { font-size: 11.5px; color: var(--vt-text-3); }
+
+/* Demandes : carte à gauche, liste et fiche à droite */
+.vt-tablet .txt-requests-body { grid-template-columns: 1fr 340px; min-height: 560px; }
+.vt-tablet .txt-requests-list { justify-content: flex-start; align-items: stretch; padding-right: 0; }
+.vt-tablet .txt-requests-empty { flex: 1; color: var(--vt-text-3); }
+.vt-tablet .txt-requests-empty p { font-size: 13.5px; }
+.vt-tablet .txt-req-card { padding: 12px 14px; border: 0; border-radius: 16px; background: var(--vt-surface); }
+.vt-tablet .txt-req-card:hover { background: var(--vt-surface-hover); }
+.vt-tablet .txt-req-card.active { background: var(--vt-surface-sel); }
+.vt-tablet .txt-req-avatar { background: var(--vt-surface); color: var(--vt-text); }
+.vt-tablet .txt-req-name { font-size: 14px; font-weight: 700; }
+.vt-tablet .txt-req-sub, .vt-tablet .txt-req-time { font-size: 11.5px; color: var(--vt-text-3); }
+.vt-tablet .txt-req-detail { padding: 18px; border: 0; border-radius: 16px; background: var(--vt-surface); }
+.vt-tablet .txt-req-detail-name { font-size: 16px; }
+.vt-tablet .txt-req-detail-sub { font-size: 12px; color: var(--vt-text-3); }
+.vt-tablet .txt-req-detail-meta-row { font-size: 13px; color: var(--vt-text-3); }
+.vt-tablet .txt-req-detail-note { border: 0; border-radius: 12px; background: var(--vt-surface); color: var(--vt-text-2); font-size: 13px; }
+/* Bouton principal : l'accent, à sa taille */
+.vt-tablet .txt-req-accept {
+  align-self: flex-start;
+  padding: 11px 18px;
+  border-radius: 12px;
+  background: var(--vt-accent);
+  color: var(--vt-on-accent);
+  font-size: 13.5px;
+}
+.vt-tablet .txt-req-accept:hover { filter: none; }
+
+/* Carte : le rendu ne change pas, seul son habillage (cadre, boutons) */
+.vt-tablet .txt-map-wrap { border: 0; border-radius: 16px; background: #000; min-height: 560px; }
+.vt-tablet .txt-map-zoom-btn {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--vt-panel);
+  color: var(--vt-text);
+}
+.vt-tablet .txt-map-zoom-btn:hover { background: rgba(0, 0, 0, 0.8); color: var(--vt-text); }

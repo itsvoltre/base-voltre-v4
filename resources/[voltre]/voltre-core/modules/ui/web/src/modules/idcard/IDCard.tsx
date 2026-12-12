@@ -1,6 +1,9 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { IDCardProps, IDCardData } from './types';
+import { Icon } from '@/kit';
 import './IDCard.css';
+import './IDCardV3.gen.css';
+import './IDCardV3.css';
 
 const GetParentResourceName = () => 'voltre-core';
 
@@ -8,20 +11,20 @@ const LICENSE_LABELS: Record<string, string> = {
   drive: 'Voiture',
   drive_bike: 'Moto',
   drive_truck: 'Camion',
-  weapon: 'Arme legere',
+  weapon: 'Arme légère',
   weapon2: 'Arme lourde',
 };
 
 const CARD_TITLES: Record<string, string> = {
-  identity_card: "CARTE D'IDENTITE",
+  identity_card: "CARTE D'IDENTITÉ",
   drive: 'PERMIS DE CONDUIRE',
   weapon: "PORT D'ARME",
 };
 
 const CARD_SUBTITLES: Record<string, string> = {
-  identity_card: 'ETAT DE SAN ANDREAS',
-  drive: 'ETAT DE SAN ANDREAS',
-  weapon: 'ETAT DE SAN ANDREAS',
+  identity_card: 'ÉTAT DE SAN ANDREAS',
+  drive: 'ÉTAT DE SAN ANDREAS',
+  weapon: 'ÉTAT DE SAN ANDREAS',
 };
 
 function formatDate(timestamp: number): string {
@@ -72,8 +75,8 @@ const IDCard: React.FC<IDCardProps> = ({ visible, onClose }) => {
 
   if (!visible || !cardData) return null;
 
-  const title = CARD_TITLES[cardData.type] || "CARTE D'IDENTITE";
-  const subtitle = CARD_SUBTITLES[cardData.type] || 'ETAT DE SAN ANDREAS';
+  const title = CARD_TITLES[cardData.type] || "CARTE D'IDENTITÉ";
+  const subtitle = CARD_SUBTITLES[cardData.type] || 'ÉTAT DE SAN ANDREAS';
   const issuedDate = formatDate(cardData.creation);
   const fullName = `${cardData.lastname} ${cardData.firstname}`;
 
@@ -102,26 +105,7 @@ const IDCard: React.FC<IDCardProps> = ({ visible, onClose }) => {
             <span className="idcard-title">{title}</span>
           </div>
           <div className="idcard-emblem">
-            <svg viewBox="0 0 24 24" fill="none" width="28" height="28">
-              <path
-                d="M12 2L3 7v5c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z"
-                fill="currentColor"
-                opacity="0.15"
-              />
-              <path
-                d="M12 2L3 7v5c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                fill="none"
-              />
-              <path
-                d="M9 12l2 2 4-4"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+            <Icon name="verified_user" />
           </div>
         </div>
 
@@ -129,22 +113,7 @@ const IDCard: React.FC<IDCardProps> = ({ visible, onClose }) => {
         <div className="idcard-body">
           {/* Photo area */}
           <div className="idcard-photo">
-            <svg viewBox="0 0 80 100" width="80" height="100">
-              <rect
-                width="80"
-                height="100"
-                rx="4"
-                fill="var(--bg-secondary)"
-              />
-              <circle cx="40" cy="36" r="16" fill="var(--border-strong)" />
-              <ellipse
-                cx="40"
-                cy="78"
-                rx="24"
-                ry="18"
-                fill="var(--bg-tertiary)"
-              />
-            </svg>
+            <Icon name="person" />
           </div>
 
           {/* Info fields */}
@@ -156,7 +125,7 @@ const IDCard: React.FC<IDCardProps> = ({ visible, onClose }) => {
               </span>
             </div>
             <div className="idcard-field">
-              <span className="idcard-field-label">Prenom</span>
+              <span className="idcard-field-label">Prénom</span>
               <span className="idcard-field-value">
                 {cardData.firstname}
               </span>
@@ -173,20 +142,20 @@ const IDCard: React.FC<IDCardProps> = ({ visible, onClose }) => {
             </div>
             <div className="idcard-field-row">
               <div className="idcard-field">
-                <span className="idcard-field-label">Nationalite</span>
+                <span className="idcard-field-label">Nationalité</span>
                 <span className="idcard-field-value">
                   {cardData.nationality}
                 </span>
               </div>
               <div className="idcard-field">
-                <span className="idcard-field-label">Delivre le</span>
+                <span className="idcard-field-label">Délivré le</span>
                 <span className="idcard-field-value">{issuedDate}</span>
               </div>
             </div>
 
             {cardData.type !== 'identity_card' && licenseEntries.length > 0 && (
               <div className="idcard-field idcard-field-categories">
-                <span className="idcard-field-label">Categories</span>
+                <span className="idcard-field-label">Catégories</span>
                 <div className="idcard-categories">
                   {licenseEntries.map((label) => (
                     <span key={label} className="idcard-category-badge">

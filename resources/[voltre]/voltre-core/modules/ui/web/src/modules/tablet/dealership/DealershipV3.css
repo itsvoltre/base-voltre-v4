@@ -1,0 +1,142 @@
+/* Concession v3 — dans le cadre commun (kit/TabletShell). DA du 11/12/2026.
+   DealershipV3.gen.css est produit par refonte-ui/outils/neutralise.py (ne pas le retoucher) ;
+   les retouches à la main sont ici. */
+
+.vt-tablet.dealer-v3 {
+  --bg-secondary: var(--vt-surface);
+  --bg-tertiary: var(--vt-surface-hover);
+  --text-primary: var(--vt-text);
+  --text-secondary: var(--vt-text-2);
+  --text-tertiary: var(--vt-text-3);
+}
+/* Le contenu remplit la zone du cadre : la liste défile à gauche, la fiche reste à droite */
+.dealer-v3 .vt-tablet-content { overflow: hidden; }
+.dealer-v3 .dealer-v3-legacy { height: 100%; font-family: var(--vt-font); color: var(--vt-text); }
+.vt-tablet .dealer-main {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  gap: 18px;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
+.vt-tablet .dealer-left { border-right: 0; }
+.vt-tablet :is(.dealer-categories, .dealer-filters, .dealer-tabs) { border-bottom: 0; padding-left: 0; padding-right: 0; }
+.vt-tablet .dealer-categories { padding-top: 0; }
+.vt-tablet :is(.dealer-vehicle-grid, .dealer-stock-list, .dealer-employee-list, .dealer-history-list, .dealer-showroom-section, .dealer-settings) {
+  padding-left: 0;
+  padding-right: 6px;
+}
+.vt-tablet .dealer-stock-section .dealer-search { margin: 0 0 8px !important; }
+
+/* Montant de la société, à droite du titre */
+.dealer-v3 .dealer-v3-money { display: flex; flex-direction: column; align-items: flex-end; gap: calc(var(--vt-u) * 4); }
+.dealer-v3 .dealer-v3-money span { font-size: var(--vt-fs-label); font-weight: 600; color: var(--vt-text-3); }
+.dealer-v3 .dealer-v3-money b { font-size: calc(var(--vt-u) * 24); font-weight: 800; }
+
+/* Filtres de catégorie : pilules, la catégorie choisie en accent */
+.vt-tablet .dealer-cat-pill { border-radius: 999px; padding: 6px 14px; font-size: 12px; background: var(--vt-surface); color: var(--vt-text-2); }
+.vt-tablet .dealer-cat-pill:hover { background: var(--vt-surface-hover); color: var(--vt-text); }
+.vt-tablet .dealer-cat-pill.active,
+.vt-tablet .dealer-cat-pill.active:hover { background: var(--vt-accent); color: var(--vt-on-accent); font-weight: 700; }
+.vt-tablet .dealer-count { color: var(--vt-text-3); }
+
+/* Cases de véhicules : surface blanche, la choisie plus claire, image gardée sans cadre */
+.vt-tablet .dealer-card { border: 0; border-radius: 16px; background: var(--vt-surface); }
+.vt-tablet .dealer-card:hover { background: var(--vt-surface-hover); transform: none; }
+.vt-tablet .dealer-card.selected { background: var(--vt-surface-sel); }
+.vt-tablet :is(.dealer-card-image, .dealer-detail-image) { background: transparent; }
+.vt-tablet .dealer-card-price { color: var(--vt-text); font-weight: 800; }
+.vt-tablet .dealer-card-category { color: var(--vt-text-3); }
+.vt-tablet :is(.dealer-badge, .dealer-badge-stock, .dealer-badge-nostock) { background: rgba(0, 0, 0, 0.6); color: var(--vt-text); border: 0; }
+
+/* Fiche du véhicule : panneau à droite */
+.vt-tablet .dealer-right { width: 340px; border-radius: 22px; background: var(--vt-panel); }
+/* La fiche n'a de sens qu'au catalogue et au stock : ailleurs la liste prend toute la largeur */
+.dealer-v3 :is(.dealer-v3-sec-history, .dealer-v3-sec-showroom, .dealer-v3-sec-employees, .dealer-v3-sec-society) .dealer-right { display: none; }
+.vt-tablet .dealer-detail-category { background: var(--vt-surface-hover); color: var(--vt-text-2); border: 0; }
+.vt-tablet .dealer-detail-model { color: var(--vt-text-3); }
+.vt-tablet .dealer-detail-info-row { background: var(--vt-surface); border: 0; }
+.vt-tablet .dealer-detail-info-row .vt-icon,
+.vt-tablet .dealer-detail-info-label { color: var(--vt-text-3); }
+.vt-tablet .dealer-detail-info-value { color: var(--vt-text); }
+.vt-tablet .dealer-detail-empty { color: var(--vt-text-4); }
+/* Pastilles de couleur de peinture : la choisie se signale par sa taille, sans contour */
+.vt-tablet .dealer-color-btn { border: 0; outline: none; box-shadow: none; }
+.vt-tablet .dealer-color-btn.active { transform: scale(1.18); border: 0; box-shadow: none; }
+.vt-tablet .dealer-detail-actions { flex-direction: row; flex-wrap: wrap; gap: 8px; }
+.vt-tablet .dealer-detail-actions .dealer-btn { width: auto; }
+
+/* Boutons : neutres ; l'action principale en accent, à sa taille */
+.vt-tablet .dealer-btn { border-radius: 12px; }
+.vt-tablet .dealer-btn-outline { background: var(--vt-surface-hover); color: var(--vt-text); }
+.vt-tablet .dealer-btn-outline:hover { background: var(--vt-surface-sel); color: var(--vt-text); }
+.vt-tablet .dealer-btn-accent,
+.vt-tablet .dealer-btn-accent:hover {
+  width: fit-content;
+  background: var(--vt-accent);
+  color: var(--vt-on-accent);
+  font-weight: 700;
+  filter: none;
+}
+
+/* Listes : stock, historique, employés, vitrine */
+.vt-tablet :is(.dealer-stock-item, .dealer-history-item, .dealer-emp-row, .dealer-emp-sale-item, .dealer-emp-stat-card,
+  .dealer-showroom-slot, .dealer-setting-card, .dealer-showroom-pick-item) {
+  border: 0;
+  border-radius: 14px;
+  background: var(--vt-surface);
+}
+.vt-tablet :is(.dealer-stock-item, .dealer-emp-row, .dealer-showroom-pick-item):hover { background: var(--vt-surface-hover); }
+.vt-tablet .dealer-stock-item.selected,
+.vt-tablet .dealer-showroom-slot.slot-selected { background: var(--vt-surface-sel); }
+.vt-tablet :is(.dealer-stock-price, .dealer-history-price, .dealer-emp-ca, .dealer-emp-sale-price, .dealer-showroom-price,
+  .dealer-showroom-pick-price, .dealer-emp-stat-value) { color: var(--vt-text); font-weight: 800; }
+.vt-tablet :is(.dealer-stock-meta, .dealer-history-meta, .dealer-emp-grade-line, .dealer-emp-sale-meta, .dealer-showroom-plate,
+  .dealer-showroom-pick-plate, .dealer-emp-stat-label, .dealer-emp-detail-grade, .dealer-setting-desc) { color: var(--vt-text-3); }
+.vt-tablet .dealer-showroom-header { display: none; }
+.vt-tablet .dealer-showroom-picker { background: rgba(0, 0, 0, 0.25); border: 0; border-radius: 12px; }
+.vt-tablet .dealer-showroom-clear-btn { background: var(--vt-surface-hover); color: var(--vt-danger); border: 0; }
+
+/* Libellés : casse normale, blanc à 50 % */
+.vt-tablet :is(.dealer-emp-stat-label, .dealer-activity-badge, .dealer-showroom-slot-label, .dealer-showroom-picker-title) {
+  text-transform: none;
+  letter-spacing: 0;
+}
+.vt-tablet :is(.dealer-showroom-slot-label, .dealer-showroom-picker-title) { color: var(--vt-text-3); }
+
+/* Pastilles et avatars : blancs, jamais teintés */
+.vt-tablet :is(.dealer-emp-avatar, .dealer-emp-avatar-sm, .dealer-emp-stat-icon, .dealer-header-icon) {
+  background: var(--vt-surface-hover);
+  color: var(--vt-text);
+}
+.vt-tablet .dealer-emp-dot.dot-online { background: var(--vt-text); box-shadow: none; }
+.vt-tablet .dealer-emp-online { color: var(--vt-text-3); }
+.vt-tablet .dealer-emp-online.is-online { color: var(--vt-text); }
+.vt-tablet :is(.dealer-activity-badge, .badge-sale, .badge-purchase) { background: var(--vt-surface-hover); color: var(--vt-text); border: 0; }
+.vt-tablet .dealer-pay-success { background: var(--vt-surface); color: var(--vt-text); border: 0; }
+.vt-tablet .dealer-back-btn { background: transparent; color: var(--vt-text-2); border: 0; }
+.vt-tablet .dealer-back-btn:hover { color: var(--vt-text); }
+.vt-tablet .dealer-emp-sales-title { color: var(--vt-text-3); }
+
+/* Aide de l'aperçu (hors du cadre, par-dessus le jeu) : touches en pastilles du kit */
+.dealer-preview-overlay .dealer-preview-controls {
+  gap: calc(var(--vt-u) * 22);
+  padding: calc(var(--vt-u) * 12) calc(var(--vt-u) * 20);
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-panel);
+  box-shadow: none;
+  font-family: var(--vt-font);
+}
+.dealer-preview-overlay .dealer-preview-key-row { gap: calc(var(--vt-u) * 8); }
+.dealer-preview-overlay .dealer-preview-key-row-exit { border-left: 0; padding-left: 0; }
+.dealer-preview-overlay .dealer-preview-key-label { font-size: var(--vt-fs-body); font-weight: 600; color: var(--vt-text-2); }
+
+/* Boutons à leur taille, jamais en barre pleine largeur */
+.vt-tablet .dealer-btn-full { width: fit-content; }
+/* Société : ouvrir la gestion est l'action de la page */
+.vt-tablet .dealer-setting-card .dealer-btn,
+.vt-tablet .dealer-setting-card .dealer-btn:hover { background: var(--vt-accent); color: var(--vt-on-accent); font-weight: 700; }
+.vt-tablet .dealer-setting-card { max-width: 520px; }

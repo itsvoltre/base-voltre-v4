@@ -11,12 +11,10 @@ import {
   ActionResult,
   Notification,
 } from './types';
-import {
-  X, MousePointer2, Hand, Scissors, Wrench, Package, Leaf, FlaskConical,
-  Hammer, Crosshair, GripVertical, Pipette, Flame, Zap, Star, Circle,
-  Box, Target, Sparkles, Check, AlertCircle, Info,
-} from 'lucide-react';
+import { Icon, KeyCap } from '@/kit';
 import './PropInteract.css';
+import './PropInteractV3.gen.css';
+import './PropInteractV3.css';
 
 const GetParentResourceName = () => 'voltre-core';
 
@@ -33,31 +31,31 @@ const nuiCallback = async (event: string, data: Record<string, any> = {}) => {
   }
 };
 
-// Icon mapping
-const ICON_MAP: Record<string, any> = {
-  hand: Hand,
-  scissors: Scissors,
-  wrench: Wrench,
-  package: Package,
-  leaf: Leaf,
-  flask: FlaskConical,
-  hammer: Hammer,
-  crosshair: Crosshair,
-  grip: GripVertical,
-  pipette: Pipette,
-  flame: Flame,
-  zap: Zap,
-  star: Star,
-  circle: Circle,
-  box: Box,
-  target: Target,
-  sparkles: Sparkles,
-  check: Check,
-  pointer: MousePointer2,
+// Icônes envoyées par le Lua (noms courts) -> Material Symbols
+const ICON_MAP: Record<string, string> = {
+  hand: 'pan_tool',
+  scissors: 'content_cut',
+  wrench: 'build',
+  package: 'package_2',
+  leaf: 'eco',
+  flask: 'science',
+  hammer: 'construction',
+  crosshair: 'my_location',
+  grip: 'drag_indicator',
+  pipette: 'colorize',
+  flame: 'local_fire_department',
+  zap: 'bolt',
+  star: 'star',
+  circle: 'circle',
+  box: 'inventory_2',
+  target: 'target',
+  sparkles: 'star_shine',
+  check: 'check',
+  pointer: 'arrow_selector_tool',
 };
 
-const getIcon = (name: string): any => {
-  return ICON_MAP[name] || Circle;
+const getIcon = (name: string): string => {
+  return ICON_MAP[name] || 'circle';
 };
 
 const PropInteract: React.FC<PropInteractProps> = ({ visible, onClose, primaryColor }) => {
@@ -524,9 +522,9 @@ const PropInteract: React.FC<PropInteractProps> = ({ visible, onClose, primaryCo
     if (!action) return null;
     if (action.requiredTool && action.requiredTool !== activeTool) {
       const tool = tools.find(t => t.id === action.requiredTool);
-      return tool ? `Requis: ${tool.label}` : null;
+      return tool ? `Outil requis : ${tool.label}` : null;
     }
-    if (action.type === 'hold') return 'Maintenir clic';
+    if (action.type === 'hold') return 'Maintenir le clic';
     if (action.type === 'click') return 'Cliquer';
     return null;
   };
@@ -581,24 +579,24 @@ const PropInteract: React.FC<PropInteractProps> = ({ visible, onClose, primaryCo
 
       {/* Close button */}
       <button className="pi-close-btn" onClick={handleClose}>
-        <X size={18} />
+        <Icon name="close" size={18} />
       </button>
 
       {/* Keybind hint */}
       <div className="pi-keybind-hint">
-        <span className="pi-keybind-key">ESC</span>
+        <KeyCap>Échap</KeyCap>
         <span className="pi-keybind-text">Fermer</span>
         {scene?.allowOrbit !== false && (
           <>
-            <span style={{ width: 1, height: 16, background: 'rgba(255,255,255,0.1)', margin: '0 4px' }} />
-            <span className="pi-keybind-key">Clic</span>
+            <span className="pi-keybind-sep" />
+            <KeyCap>Clic</KeyCap>
             <span className="pi-keybind-text">Tourner la caméra</span>
           </>
         )}
         {scene?.allowZoom !== false && (
           <>
-            <span style={{ width: 1, height: 16, background: 'rgba(255,255,255,0.1)', margin: '0 4px' }} />
-            <span className="pi-keybind-key">Scroll</span>
+            <span className="pi-keybind-sep" />
+            <KeyCap>Molette</KeyCap>
             <span className="pi-keybind-text">Zoomer</span>
           </>
         )}
@@ -607,10 +605,10 @@ const PropInteract: React.FC<PropInteractProps> = ({ visible, onClose, primaryCo
       {/* Notifications */}
       <div className="pi-notifications">
         {notifications.map(n => {
-          const NotifIcon = n.type === 'success' ? Check : n.type === 'error' ? AlertCircle : Info;
+          const notifIcon = n.type === 'success' ? 'check_circle' : n.type === 'error' ? 'error' : 'info';
           return (
             <div key={n.id} className={`pi-notification pi-notif-${n.type}`}>
-              <NotifIcon size={14} style={{ marginRight: 6, verticalAlign: 'middle' }} />
+              <Icon name={notifIcon} size={16} />
               {n.text}
             </div>
           );
@@ -622,14 +620,14 @@ const PropInteract: React.FC<PropInteractProps> = ({ visible, onClose, primaryCo
         <div className="pi-tools-panel">
           <div className="pi-tools-label">Outils</div>
           {tools.map(tool => {
-            const Icon = getIcon(tool.icon);
+            const toolIcon = getIcon(tool.icon);
             return (
               <button
                 key={tool.id}
                 className={`pi-tool-btn ${activeTool === tool.id ? 'pi-tool-active' : ''}`}
                 onClick={() => handleSelectTool(tool.id)}
               >
-                <Icon size={22} />
+                <Icon name={toolIcon} size={22} />
                 <span className="pi-tool-btn-label">{tool.label}</span>
                 {tool.description && (
                   <span className="pi-tool-tooltip">{tool.description}</span>
@@ -645,7 +643,7 @@ const PropInteract: React.FC<PropInteractProps> = ({ visible, onClose, primaryCo
         <div className="pi-items-panel">
           <div className="pi-items-label">Objets</div>
           {items.map(item => {
-            const Icon = getIcon(item.icon);
+            const itemIcon = getIcon(item.icon);
             const isEmpty = item.count <= 0;
             return (
               <div
@@ -655,7 +653,7 @@ const PropInteract: React.FC<PropInteractProps> = ({ visible, onClose, primaryCo
               >
                 {item.image
                   ? <img src={item.image} alt={item.label} className="pi-item-card-img" />
-                  : <Icon size={22} />
+                  : <Icon name={itemIcon} size={22} />
                 }
                 <span className="pi-item-card-label">{item.label}</span>
                 {item.count > 1 && <span className="pi-item-count">x{item.count}</span>}
@@ -671,10 +669,10 @@ const PropInteract: React.FC<PropInteractProps> = ({ visible, onClose, primaryCo
         <div className="pi-results-panel">
           <div className="pi-results-label">Résultats</div>
           {results.map(r => {
-            const Icon = getIcon(r.icon);
+            const resultIcon = getIcon(r.icon);
             return (
               <div key={r.id} className="pi-result-item">
-                <Icon size={16} />
+                <Icon name={resultIcon} size={16} />
                 <span className="pi-result-item-text">{r.label}</span>
                 <span className="pi-result-item-count">x{r.count}</span>
               </div>
@@ -685,7 +683,7 @@ const PropInteract: React.FC<PropInteractProps> = ({ visible, onClose, primaryCo
 
       {/* Zone markers (positioned at 3D screen coords) */}
       {zones.map(zone => {
-        const Icon = getIcon(zone.icon);
+        const zoneIcon = getIcon(zone.icon);
         const isDropTarget = dropTargetZone === zone.id && zoneAcceptsDrag(zone);
         const actionHint = getZoneActionHint(zone);
         const isHolding = holdProgress?.zoneId === zone.id;
@@ -699,8 +697,7 @@ const PropInteract: React.FC<PropInteractProps> = ({ visible, onClose, primaryCo
             style={{
               left: `${zone.screenX * 100}%`,
               top: `${zone.screenY * 100}%`,
-              transform: `translate(-50%, -50%) scale(${scaleByDistance})`,
-            }}
+              transform: `translate(-50%, -50%) scale(${scaleByDistance})` }}
             onMouseEnter={() => drag.active && zoneAcceptsDrag(zone) && handleZoneDragEnter(zone.id)}
             onMouseLeave={() => drag.active && handleZoneDragLeave()}
           >
@@ -710,7 +707,7 @@ const PropInteract: React.FC<PropInteractProps> = ({ visible, onClose, primaryCo
             >
               {zone.image
                 ? <img src={zone.image} alt={zone.label} className="pi-zone-marker-img" />
-                : <Icon size={20} />
+                : <Icon name={zoneIcon} size={22} />
               }
 
               {/* Pulse ring */}
@@ -753,12 +750,12 @@ const PropInteract: React.FC<PropInteractProps> = ({ visible, onClose, primaryCo
       {/* Drag ghost */}
       {drag.active && (() => {
         const info = getDragInfo();
-        const GhostIcon = getIcon(info.icon);
+        const ghostIcon = getIcon(info.icon);
         return (
           <div className="pi-drag-ghost" style={{ left: drag.x, top: drag.y }}>
             {info.image
               ? <img src={info.image} alt={info.label} className="pi-drag-ghost-img" />
-              : <GhostIcon size={16} />
+              : <Icon name={ghostIcon} size={18} />
             }
             <span className="pi-drag-ghost-label">{info.label}</span>
           </div>

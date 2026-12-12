@@ -1,0 +1,121 @@
+/* Généré par refonte-ui/outils/neutralise.py depuis PawnShop.css — surcharge DA Voltre (11/12/2026). Retouches à la main en bas du fichier. */
+
+.vt-tablet .pawnshop-container {
+  background: var(--vt-surface);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.vt-tablet .pawnshop-sidebar {
+  background: var(--vt-surface);
+  border-right-color: transparent;
+}
+
+.vt-tablet .pawnshop-sidebar-item {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .pawnshop-close-btn {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .pawnshop-close-btn:hover {
+  background: var(--vt-surface-hover);
+  color: var(--vt-text);
+  border-color: transparent;
+}
+
+.vt-tablet .pawnshop-search {
+  border-color: transparent;
+}
+
+.vt-tablet .pawnshop-item-card {
+  border-color: transparent;
+}
+
+.vt-tablet .pawnshop-item-card:hover {
+  border-color: transparent;
+}
+
+.vt-tablet .pawnshop-item-card.player-listing {
+  border-top-color: transparent;
+}
+
+.vt-tablet .pawnshop-qty-control button {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .pawnshop-buy-btn {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .pawnshop-buy-btn:hover:not(:disabled) {
+  border-color: transparent !important;
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .pawnshop-inv-item {
+  border-color: transparent;
+}
+
+.vt-tablet .pawnshop-inv-item:hover {
+  border-color: transparent;
+}
+
+.vt-tablet .pawnshop-sell-item-preview {
+  border-color: transparent;
+}
+
+.vt-tablet .pawnshop-field input {
+  border-color: transparent;
+}
+
+.vt-tablet .pawnshop-field input:focus {
+  border-color: transparent;
+}
+
+.vt-tablet .pawnshop-sell-summary-row.tax {
+  color: var(--vt-text);
+}
+
+.vt-tablet .pawnshop-sell-summary-row.total {
+  border-top-color: transparent;
+}
+
+.vt-tablet .pawnshop-sell-submit {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .pawnshop-listing-row {
+  border-color: transparent;
+}
+
+.vt-tablet .pawnshop-listing-cancel {
+  border-color: transparent;
+  color: var(--vt-text);
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .pawnshop-listing-cancel:hover:not(:disabled) {
+  background: var(--vt-surface-hover);
+}
+
+.vt-tablet .pawnshop-revenue-total-card {
+  border-color: transparent;
+}
+
+.vt-tablet .pawnshop-collect-all-btn {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .pawnshop-notification.success {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+  border-color: transparent;
+}
+
+.vt-tablet .pawnshop-notification.error {
+  border-color: transparent;
+}

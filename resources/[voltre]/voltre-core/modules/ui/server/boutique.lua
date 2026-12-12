@@ -585,49 +585,46 @@ end
 -- SERVER CALLBACKS
 -- ============================================================================
 
+local function BuildBoutiqueData(playerKey, coins, history, havebuy, totalbuy)
+    local nightMarketData = BoutiqueServer.GetNightMarketData()
+    return {
+        userInfo = {
+            coins = coins,
+            history = history,
+            fidelity = havebuy,
+            fidelityTotal = totalbuy,
+        },
+        items = {
+            vehicles = BoutiqueServer.FormatItems("vehicles"),
+            weapons = BoutiqueServer.FormatItems("weapons"),
+            packs = BoutiqueServer.FormatItems("packs"),
+            boosts = BoutiqueServer.FormatItems("boosts"),
+            crates = BoutiqueServer.FormatItems("crates"),
+        },
+        dailyItems = BoutiqueServer.GenerateDailyShop(playerKey),
+        boutiqueLink = voltre.getConvarKey("boutiqueLink") or "",
+        nightMarket = nightMarketData and {
+            active = true,
+            cards = nightMarketData.cards,
+            timeLeft = math.max(0, NightMarket.expiresAt - os.time()),
+        } or { active = false },
+    }
+end
+
 ESX.RegisterServerCallback('voltre:boutique:getData', function(source, cb)
     local xPlayer = ESX.GetPlayerFromId(source)
     if not xPlayer then cb({}) return end
 
     local fivemId = GetFivemId(source)
-    if not fivemId then cb({}) return end
+    if not fivemId then
+        cb(BuildBoutiqueData(xPlayer.identifier, 0, {}, 0, 0))
+        return
+    end
 
     GetPlayerCoins(fivemId, function(coins)
         GetPlayerHistory(fivemId, function(history)
             GetPlayerFidelity(fivemId, function(havebuy, totalbuy)
-                local dailyItems = BoutiqueServer.GenerateDailyShop(fivemId)
-                local vehicles = BoutiqueServer.FormatItems("vehicles")
-                local weapons = BoutiqueServer.FormatItems("weapons")
-                local packs = BoutiqueServer.FormatItems("packs")
-                local boosts = BoutiqueServer.FormatItems("boosts")
-                local crates = BoutiqueServer.FormatItems("crates")
-
-                local boutiqueLink = voltre.getConvarKey("boutiqueLink") or ""
-
-                local nightMarketData = BoutiqueServer.GetNightMarketData()
-
-                cb({
-                    userInfo = {
-                        coins = coins,
-                        history = history,
-                        fidelity = havebuy,
-                        fidelityTotal = totalbuy,
-                    },
-                    items = {
-                        vehicles = vehicles,
-                        weapons = weapons,
-                        packs = packs,
-                        boosts = boosts,
-                        crates = crates,
-                    },
-                    dailyItems = dailyItems,
-                    boutiqueLink = boutiqueLink,
-                    nightMarket = nightMarketData and {
-                        active = true,
-                        cards = nightMarketData.cards,
-                        timeLeft = math.max(0, NightMarket.expiresAt - os.time()),
-                    } or { active = false },
-                })
+                cb(BuildBoutiqueData(fivemId, coins, history, havebuy, totalbuy))
             end)
         end)
     end)

@@ -1,0 +1,159 @@
+/* Généré par refonte-ui/outils/neutralise.py depuis RulesTablet.css — surcharge DA Voltre (11/12/2026). Retouches à la main en bas du fichier. */
+
+.vt-tablet .rules-container {
+  background: var(--vt-surface);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.vt-tablet .rules-brand-hero {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .rules-sidebar {
+  border-right-color: transparent;
+}
+
+.vt-tablet .rules-sidebar-item {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .rules-sidebar-indicator {
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .rules-sidebar-footer {
+  border-top-color: transparent;
+}
+
+.vt-tablet .rules-close-sidebar-btn {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .rules-close-sidebar-btn:hover {
+  background: var(--vt-surface-hover);
+}
+
+.vt-tablet .rules-content-header {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .rules-content-header-info h2 {
+  color: var(--vt-text);
+}
+
+.vt-tablet .rules-close-btn {
+  border-color: transparent;
+}
+
+.vt-tablet .rules-close-btn:hover {
+  background: var(--vt-surface-hover);
+  border-color: transparent;
+  color: var(--vt-text);
+}
+
+.vt-tablet .rules-search {
+  border-color: transparent;
+}
+
+.vt-tablet .rules-search:focus-within {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.vt-tablet .rules-search input {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .rules-section-intro {
+  border-left-color: transparent;
+}
+
+.vt-tablet .rules-subsection {
+  border-top-color: transparent;
+}
+
+.vt-tablet .rule-icon-forbidden {
+  color: var(--vt-text);
+}
+
+.vt-tablet .rule-icon-allowed {
+  color: var(--vt-text);
+}
+
+.vt-tablet .rule-icon-sanction {
+  color: var(--vt-text);
+}
+
+.vt-tablet .rule-icon-example {
+  color: var(--vt-text);
+}
+
+.vt-tablet .rule-icon-note {
+  color: var(--vt-text);
+}
+
+.vt-tablet .rule-type-forbidden {
+  background: var(--vt-surface);
+  border-left-color: transparent;
+}
+
+.vt-tablet .rule-type-forbidden:hover {
+  background: var(--vt-surface-hover);
+}
+
+.vt-tablet .rule-type-allowed {
+  background: var(--vt-surface);
+  border-left-color: transparent;
+}
+
+.vt-tablet .rule-type-allowed:hover {
+  background: var(--vt-surface-hover);
+}
+
+.vt-tablet .rule-type-warning {
+  border-left-color: transparent;
+}
+
+.vt-tablet .rule-type-sanction {
+  background: var(--vt-surface);
+  border-left-color: transparent;
+}
+
+.vt-tablet .rule-type-sanction:hover {
+  background: var(--vt-surface-hover);
+}
+
+.vt-tablet .rule-type-example {
+  border-left-color: transparent;
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .rule-type-example:hover {
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .rule-type-note {
+  background: var(--vt-surface);
+  border-left-color: transparent;
+}
+
+.vt-tablet .rule-type-note:hover {
+  background: var(--vt-surface-hover);
+}
+
+.vt-tablet .rules-search-count {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .rules-search-group {
+  border-color: transparent;
+}
+
+.vt-tablet .rules-search-group-header {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .rules-highlight {
+  color: var(--vt-text);
+}

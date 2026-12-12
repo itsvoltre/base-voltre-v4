@@ -1,0 +1,46 @@
+/* ============================================================================
+   Barre de progression — DA Voltre (refonte-ui/DA-VOLTRE.md)
+
+   Même pastille, même taille, même place : noir translucide sans ombre,
+   libellé blanc 70 %, pourcentage blanc, jauge pleine à l'accent sur une piste
+   blanche discrète.
+   ============================================================================ */
+
+#root .progress-bar-container { font-family: var(--vt-font); }
+#root .progress-bar-container.visible { animation: pbV3In 0.4s var(--vt-ease) forwards; }
+#root .progress-bar-container.hiding { animation: pbV3Out 0.3s var(--vt-ease) forwards; }
+@keyframes pbV3In {
+  from { opacity: 0; transform: scale(0.96); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes pbV3Out {
+  from { opacity: 1; transform: scale(1); }
+  to   { opacity: 0; transform: scale(0.96); }
+}
+
+#root .progress-bar-panel {
+  background: var(--vt-panel);
+  border-radius: 12px;
+  padding: 10px 14px 12px;
+  gap: 8px;
+  box-shadow: none;
+}
+#root .progress-bar-header { gap: 12px; }
+#root .progress-bar-text {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--vt-text-2);
+}
+#root .progress-bar-percent {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--vt-text);
+  font-variant-numeric: tabular-nums;
+}
+#root .progress-bar-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--vt-track);
+}
+#root .progress-bar-fill { border-radius: 999px; }

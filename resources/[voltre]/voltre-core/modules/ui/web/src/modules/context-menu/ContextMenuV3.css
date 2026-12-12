@@ -1,0 +1,145 @@
+/* ============================================================================
+   MENU CONTEXTUEL v3 — DA du 11/12/2026 (refonte-ui/DA-VOLTRE.md)
+
+   Chargé après ContextMenu.css. Même ouverture au clic, mêmes sous-menus.
+   - Panneau noir translucide, aucune bordure, ombre ni barre d'accent latérale.
+   - Survol : surface blanche ; action dont le sous-menu est ouvert : accent.
+   - Le titre ne porte plus la bannière en fond : c'est un simple titre.
+   ============================================================================ */
+
+#root .context-menu-container,
+#root .context-submenu {
+  min-width: calc(var(--vt-u) * 220);
+  max-width: calc(var(--vt-u) * 320);
+  padding: calc(var(--vt-u) * 6);
+  border: 0;
+  border-radius: var(--vt-r-case);
+  background: var(--vt-panel);
+  box-shadow: none;
+  color: var(--vt-text);
+  font-family: var(--vt-font);
+}
+#root .context-submenu {
+  min-width: calc(var(--vt-u) * 200);
+  max-width: calc(var(--vt-u) * 300);
+  max-height: calc(var(--vt-u) * 500);
+  animation: vtCmIn 0.2s var(--vt-ease);
+}
+
+/* Ouverture : fondu et léger zoom depuis le point cliqué */
+@keyframes vtCmIn { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes vtCmOut { from { opacity: 1; } to { opacity: 0; } }
+#root .context-menu-container.visible { animation: vtCmIn 0.2s var(--vt-ease) forwards; transform-origin: top left; }
+#root .context-menu-container.hiding { animation: vtCmOut 0.15s ease-in forwards; }
+
+/* ---- Titre ---- */
+#root .context-menu-header {
+  padding: calc(var(--vt-u) * 10) calc(var(--vt-u) * 12) calc(var(--vt-u) * 8);
+  border: 0;
+  font-size: var(--vt-fs-value);
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--vt-text);
+}
+#root .context-menu-header::before,
+#root .context-menu-header::after { content: none; }
+#root .context-menu-header.context-menu-header-empty { display: none; }
+
+#root .context-menu-items { max-height: calc(var(--vt-u) * 600); }
+
+/* ---- Actions ---- */
+#root .context-menu-item {
+  gap: calc(var(--vt-u) * 10);
+  min-height: calc(var(--vt-u) * 36);
+  padding: calc(var(--vt-u) * 7) calc(var(--vt-u) * 12);
+  border-radius: calc(var(--vt-u) * 10);
+  font-size: calc(var(--vt-u) * 14);
+  font-weight: 500;
+  color: var(--vt-text-2);
+  transition: background var(--vt-t-hover) ease-in-out, color var(--vt-t-hover) ease-in-out;
+}
+#root .context-menu-item::before { content: none; }
+#root .context-menu-item:hover:not(.disabled),
+#root .context-submenu .context-menu-item:hover:not(.disabled) {
+  background: var(--vt-surface-hover);
+  color: var(--vt-text);
+}
+/* Action dont le sous-menu est ouvert : élément choisi, en accent */
+#root .context-menu-item.active,
+#root .context-menu-item.active:hover:not(.disabled) {
+  background: var(--vt-accent);
+  color: var(--vt-on-accent);
+  font-weight: 700;
+}
+#root .context-menu-item.disabled { opacity: 0.4; }
+
+#root .context-menu-item-icon {
+  width: auto;
+  font-size: calc(var(--vt-u) * 18);
+  color: inherit;
+}
+#root .context-menu-arrow { font-size: calc(var(--vt-u) * 18); color: var(--vt-text-4); }
+#root .context-menu-item:hover .context-menu-arrow { color: var(--vt-text-2); }
+#root .context-menu-item.active .context-menu-arrow { color: var(--vt-on-accent); }
+
+#root .cm-check { font-size: calc(var(--vt-u) * 20); color: var(--vt-text-4); }
+#root .cm-check.checked { color: var(--vt-text); }
+
+/* Info-bulle d'une action */
+#root .context-menu-item-description {
+  margin-left: calc(var(--vt-u) * 10);
+  padding: calc(var(--vt-u) * 8) calc(var(--vt-u) * 12);
+  border: 0;
+  border-radius: calc(var(--vt-u) * 10);
+  background: var(--vt-panel);
+  box-shadow: none;
+  font-size: var(--vt-fs-label);
+  font-weight: 500;
+  color: var(--vt-text-2);
+}
+
+/* ---- Séparateur : un libellé de section, sans ligne ---- */
+#root .context-menu-separator {
+  height: auto;
+  min-height: calc(var(--vt-u) * 8);
+  margin: 0;
+  background: none;
+}
+#root .context-menu-separator-label {
+  position: static;
+  display: block;
+  transform: none;
+  padding: calc(var(--vt-u) * 10) calc(var(--vt-u) * 12) calc(var(--vt-u) * 4);
+  background: none;
+  font-size: var(--vt-fs-small);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--vt-text-3);
+}
+
+#root .context-menu-text-item {
+  padding: calc(var(--vt-u) * 6) calc(var(--vt-u) * 12);
+  font-size: var(--vt-fs-label);
+  font-style: normal;
+  font-weight: 500;
+  color: var(--vt-text-3);
+}
+
+/* Codes couleur FiveM */
+#root .cm-gta-strong { font-weight: 700; color: var(--vt-text); }
+#root .cm-gta-danger { color: var(--vt-danger); }
+#root .cm-gta-dim { color: var(--vt-text-3); }
+#root .context-menu-item.active .cm-gta-strong,
+#root .context-menu-item.active .cm-gta-danger,
+#root .context-menu-item.active .cm-gta-dim { color: inherit; }
+
+/* Barre de défilement discrète */
+#root .context-menu-items::-webkit-scrollbar,
+#root .context-submenu::-webkit-scrollbar { width: calc(var(--vt-u) * 4); }
+#root .context-menu-items::-webkit-scrollbar-track,
+#root .context-submenu::-webkit-scrollbar-track { background: transparent; }
+#root .context-menu-items::-webkit-scrollbar-thumb,
+#root .context-submenu::-webkit-scrollbar-thumb,
+#root .context-menu-items::-webkit-scrollbar-thumb:hover,
+#root .context-submenu::-webkit-scrollbar-thumb:hover { background: var(--vt-surface-sel); }

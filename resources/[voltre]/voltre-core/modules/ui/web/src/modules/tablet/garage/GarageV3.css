@@ -1,0 +1,91 @@
+/* Garage v3 — dans le cadre commun (kit/TabletShell). DA du 11/12/2026.
+   GarageV3.gen.css est produit par refonte-ui/outils/neutralise.py (ne pas le retoucher) ;
+   les retouches à la main sont ici. */
+
+.vt-tablet.garage-v3 {
+  --bg-secondary: var(--vt-surface);
+  --bg-tertiary: var(--vt-surface-hover);
+  --border-strong: var(--vt-surface-sel);
+  --text-primary: var(--vt-text);
+  --text-secondary: var(--vt-text-2);
+  --text-tertiary: var(--vt-text-3);
+}
+
+/* Le contenu remplit la zone du cadre : la grille défile, la fiche reste à droite */
+.garage-v3 .vt-tablet-content { overflow: hidden; }
+.garage-v3 .garage-v3-legacy { height: 100%; font-family: var(--vt-font); color: var(--vt-text); }
+.garage-v3 .garageui-content { height: 100%; padding: 0; gap: 16px; overflow: hidden; }
+
+/* Le titre de la page est dans l'en-tête du cadre */
+.garage-v3 .garageui-content-header-info h2 { display: none; }
+.garage-v3 .garageui-content-header-info p { margin: 0; color: var(--vt-text-3); }
+
+/* Compteurs à droite du titre */
+.garage-v3 .garage-v3-stats { display: flex; gap: calc(var(--vt-u) * 26); }
+.garage-v3 .garage-v3-stats > div { display: flex; flex-direction: column; align-items: flex-end; gap: calc(var(--vt-u) * 4); }
+.garage-v3 .garage-v3-stats span { font-size: var(--vt-fs-label); font-weight: 600; color: var(--vt-text-3); }
+.garage-v3 .garage-v3-stats b { font-size: calc(var(--vt-u) * 24); font-weight: 800; }
+
+/* Recherche et tri : surfaces sans bordure */
+.garage-v3 :is(.garageui-search, .garageui-sort select) { background: var(--vt-surface); border: 0; border-radius: 12px; color: var(--vt-text); }
+.garage-v3 :is(.garageui-search:focus-within, .garageui-sort select:hover) { background: var(--vt-surface-hover); }
+.garage-v3 .garageui-search input { background: transparent !important; }
+.garage-v3 .garageui-sort select option { background: #111; }
+
+/* Cases de véhicules : surface blanche, la choisie plus claire, image gardée sans cadre */
+.garage-v3 .garageui-vehicle-grid { padding-right: 6px; }
+.garage-v3 .garageui-vehicle-card { border: 0; border-radius: 16px; background: var(--vt-surface); box-shadow: none; }
+.garage-v3 .garageui-vehicle-card:hover { background: var(--vt-surface-hover); transform: none; }
+.garage-v3 .garageui-vehicle-card.selected { background: var(--vt-surface-sel); border: 0; box-shadow: none; }
+.garage-v3 .garageui-vehicle-card.spawned { opacity: 1; }
+.garage-v3 :is(.garageui-vehicle-image, .garageui-detail-image) { background: transparent; border: 0; }
+.garage-v3 :is(.garageui-vehicle-model, .garageui-vehicle-plate, .garageui-detail-model) { color: var(--vt-text-3); }
+
+/* Statuts : écrits, en blanc (le rouge reste pour une vraie alerte) */
+.garage-v3 .garageui-badge { text-transform: none; letter-spacing: 0; font-size: 10px; border: 0; }
+.garage-v3 :is(.garageui-badge-in, .garageui-badge-out, .garageui-badge-impound, .garageui-badge-boutique) {
+  background: rgba(0, 0, 0, 0.6);
+  color: var(--vt-text);
+}
+.garage-v3 .garageui-detail-info-value .garageui-badge { background: var(--vt-surface-hover); }
+
+/* Fiche du véhicule : panneau à droite */
+.garage-v3 .garageui-detail-panel { border: 0; border-radius: 22px; background: var(--vt-panel); }
+.garage-v3 :is(.garageui-detail-type-badge, .garageui-detail-boutique) { background: var(--vt-surface-hover); color: var(--vt-text-2); border: 0; text-transform: none; letter-spacing: 0; }
+.garage-v3 .garageui-detail-info-row { border-bottom: 0; }
+.garage-v3 .garageui-detail-info-label { color: var(--vt-text-3); }
+.garage-v3 .garageui-detail-info-value { color: var(--vt-text); }
+.garage-v3 .garageui-detail-empty { color: var(--vt-text-4); }
+.garage-v3 .garageui-rename-input { background: var(--vt-surface); border: 0; color: var(--vt-text); }
+
+/* Boutons : à leur taille ; neutres, l'action principale en accent */
+.garage-v3 .garageui-detail-actions { flex-direction: row; flex-wrap: wrap; }
+.garage-v3 .garageui-btn { border: 0; border-radius: 12px; box-shadow: none; transform: none; }
+.garage-v3 .garageui-btn-full { width: fit-content; }
+.garage-v3 :is(.garageui-btn-outline, .garageui-btn-ghost, .garageui-btn-warning) {
+  background: var(--vt-surface-hover);
+  color: var(--vt-text);
+  border: 0;
+}
+.garage-v3 :is(.garageui-btn-outline, .garageui-btn-ghost, .garageui-btn-warning):hover { background: var(--vt-surface-sel); color: var(--vt-text); }
+.garage-v3 .garageui-btn-accent,
+.garage-v3 .garageui-btn-accent:hover {
+  background: var(--vt-accent);
+  color: var(--vt-on-accent);
+  font-weight: 700;
+  filter: none;
+  box-shadow: none;
+  transform: none;
+}
+
+/* Rangement : une carte simple */
+.garage-v3 .garageui-store-view { align-items: flex-start; justify-content: flex-start; gap: 16px; }
+.garage-v3 .garageui-store-card { align-items: flex-start; padding: 28px; border: 0; border-radius: 22px; background: var(--vt-panel); box-shadow: none; }
+.garage-v3 .garageui-store-card .garageui-btn { width: fit-content; }
+.garage-v3 .garageui-store-icon { background: var(--vt-surface-hover); color: var(--vt-text); border: 0; }
+.garage-v3 .garageui-store-warning { background: var(--vt-surface); color: var(--vt-text); border: 0; }
+.garage-v3 .garageui-store-warning .vt-icon { color: var(--vt-danger); }
+
+/* Message de retour */
+.garageui-notification.vt-tablet-toast.success,
+.garageui-notification.vt-tablet-toast.error { background: rgba(0, 0, 0, 0.85); border: 0; color: var(--vt-text); }

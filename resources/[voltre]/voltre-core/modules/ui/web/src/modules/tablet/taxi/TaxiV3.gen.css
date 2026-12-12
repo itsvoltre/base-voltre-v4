@@ -1,0 +1,134 @@
+/* Généré par refonte-ui/outils/neutralise.py depuis Taxi.css — surcharge DA Voltre (11/12/2026). Retouches à la main en bas du fichier. */
+
+.vt-tablet .txt-overlay {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .txt-container {
+  background: var(--vt-surface);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.vt-tablet .txt-brand-hero {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .txt-brand-logo-fallback {
+  color: var(--vt-text);
+}
+
+.vt-tablet .txt-sidebar {
+  border-right-color: transparent;
+}
+
+.vt-tablet .txt-sidebar-header {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .txt-summary-section {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .txt-summary-value {
+  color: var(--vt-text);
+}
+
+.vt-tablet .txt-sidebar-item {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .txt-sidebar-footer {
+  border-top-color: transparent;
+}
+
+.vt-tablet .txt-close-btn {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .txt-close-btn:hover {
+  background: var(--vt-surface-hover);
+}
+
+.vt-tablet .txt-header-pill {
+  border-color: transparent;
+}
+
+.vt-tablet .txt-header-pill-value {
+  color: var(--vt-text);
+}
+
+.vt-tablet .txt-mission-card {
+  border-color: transparent;
+}
+
+.vt-tablet .txt-mission-card:hover {
+  border-color: transparent;
+}
+
+.vt-tablet .txt-mission-cta {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .txt-mission-cta:hover:not(:disabled) {
+  background: var(--vt-surface-hover);
+}
+
+.vt-tablet .txt-stat-card {
+  border-color: transparent;
+}
+
+.vt-tablet .txt-rank-step {
+  border-color: transparent;
+}
+
+.vt-tablet .txt-rank-step.current {
+  box-shadow: none;
+}
+
+.vt-tablet .txt-req-card {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .txt-req-card:hover {
+  border-color: transparent;
+}
+
+.vt-tablet .txt-req-detail {
+  border-color: transparent;
+}
+
+.vt-tablet .txt-req-detail-meta-row span:last-child {
+  color: var(--vt-text);
+}
+
+.vt-tablet .txt-req-detail-note {
+  border-color: transparent;
+}
+
+.vt-tablet .txt-req-accept {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .txt-map-wrap {
+  background: var(--vt-surface);
+  border-color: transparent;
+}
+
+.vt-tablet .txt-map-zoom-btn {
+  background: var(--vt-surface);
+  border-color: transparent;
+  backdrop-filter: none;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .txt-map-zoom-btn:hover {
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .txt-priority-banner {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}

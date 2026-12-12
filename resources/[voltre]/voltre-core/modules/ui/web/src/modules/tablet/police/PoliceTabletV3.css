@@ -1,0 +1,230 @@
+/* Tablette police v3 — dans le cadre commun (kit/TabletShell). DA du 11/12/2026.
+   PoliceTabletV3.gen.css est produit par refonte-ui/outils/neutralise.py (ne pas le retoucher) ;
+   les retouches à la main sont ici. Les statuts (prioritaire, prison…) s'écrivent, sans couleur ;
+   le rouge ne reste que sur les suppressions. */
+
+/* ---- Contenu : chaque page remplit la zone du cadre, sans marges ni lignes ---- */
+.vt-tablet .police-v3-legacy { height: 100%; }
+.vt-tablet .police-page { height: 100%; animation: none; }
+.vt-tablet .police-page-header { padding: 0 0 18px; border: 0; align-items: center; }
+/* Le titre de la page est dans l'en-tête du cadre (le nom d'un citoyen, en fiche, reste affiché) */
+.vt-tablet .police-page-header > div > h2 { display: none; }
+.vt-tablet .police-page-header > div > p { margin: 0; font-size: 14px; color: var(--vt-text-3); }
+.vt-tablet .police-eyebrow { display: none; }
+.vt-tablet .police-details-top h2 { font-size: 24px; font-weight: 800; }
+.vt-tablet .police-details-top p { margin-top: 4px; font-size: 13px; color: var(--vt-text-3); }
+.vt-tablet .police-results { padding: 0; gap: 10px; }
+.vt-tablet .police-detail-grid { padding: 0; }
+.vt-tablet .police-section { padding: 22px 0 0; }
+.vt-tablet .police-penal-layout { padding: 0; }
+.vt-tablet .police-radio-toolbar { padding: 0 0 16px; border: 0; }
+.vt-tablet .police-radio-grid { padding: 0; }
+
+/* Les icônes du kit sont des span (ligatures) : les règles d'origine visant les span
+   (majuscules, flex: 1, couleurs) ne doivent pas les toucher. */
+.vt-tablet .police-v3-legacy .vt-icon,
+.vt-tablet .police-v3-modals .vt-icon { flex: none; text-transform: none; letter-spacing: 0; font-style: normal; }
+.vt-tablet .police-detail-card-icon .vt-icon { color: var(--vt-text); }
+
+/* ---- Champs, boutons ---- */
+.vt-tablet .police-input,
+.vt-tablet .police-search,
+.vt-tablet .police-modal-form input,
+.vt-tablet .police-field input,
+.vt-tablet .police-field textarea,
+.vt-tablet .police-penal-newcat input {
+  border: 0;
+  border-radius: 12px;
+  background: var(--vt-surface);
+  font-size: 13.5px;
+}
+.vt-tablet .police-input { padding: 10px 14px; }
+.vt-tablet .police-search { padding: 0 14px; color: var(--vt-text-3); }
+.vt-tablet .police-search input { padding: 10px 0; background: transparent; font-size: 13.5px; }
+.vt-tablet .police-color { width: 40px; height: 40px; border: 0; border-radius: 12px; }
+.vt-tablet .police-btn {
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--vt-surface-hover);
+  color: var(--vt-text);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.vt-tablet .police-btn:hover { background: var(--vt-surface-sel); }
+/* Bouton principal d'une page : l'accent, à sa taille */
+.vt-tablet .police-btn-primary,
+.vt-tablet .police-btn-primary:hover { background: var(--vt-accent); color: var(--vt-on-accent); }
+.vt-tablet .police-btn-primary:hover { opacity: 0.88; }
+.vt-tablet .police-btn-secondary { background: var(--vt-surface-hover); color: var(--vt-text); }
+.vt-tablet .police-btn-ghost { background: transparent; color: var(--vt-text-2); }
+.vt-tablet .police-btn-ghost:hover { background: var(--vt-surface); color: var(--vt-text); }
+/* Suppression : une vraie alerte, le rouge reste (sur le texte) */
+.vt-tablet .police-btn-danger { background: var(--vt-surface-hover); color: var(--vt-danger); }
+.vt-tablet .police-btn-danger:hover { background: var(--vt-surface-sel); }
+.vt-tablet .police-btn-small { padding: 7px 12px; font-size: 12px; align-self: flex-start; }
+.vt-tablet .police-icon-btn { width: 30px; height: 30px; border: 0; border-radius: 10px; background: var(--vt-surface); color: var(--vt-text-2); }
+.vt-tablet .police-icon-btn:hover { background: var(--vt-surface-hover); color: var(--vt-text); }
+.vt-tablet .police-icon-danger { color: var(--vt-danger); }
+.vt-tablet .police-link { color: var(--vt-text-2); font-size: 12.5px; font-weight: 600; }
+.vt-tablet .police-link:hover { color: var(--vt-text); }
+
+/* ---- Dispatch : le tableau garde son rendu (pixels, glisser-déposer), seul l'habillage change.
+   La page n'est pas mise à l'échelle : son en-tête l'est, comme le reste de la tablette. ---- */
+.vt-tablet .police-page-dispatch > .police-page-header { zoom: var(--police-zoom, 1); }
+.vt-tablet .police-board {
+  margin: 0;
+  border: 0;
+  border-radius: 16px;
+  background-color: rgba(0, 0, 0, 0.35);
+}
+.vt-tablet .police-empty-board { color: var(--vt-text-4); }
+.vt-tablet .police-empty-board h3 { color: var(--vt-text-2); }
+.vt-tablet .police-card { border: 0; border-radius: 12px; background: rgba(0, 0, 0, 0.85); }
+/* Ma carte : blanc 16 % (objet à moi), sans contour */
+.vt-tablet .police-card.mine { background: rgba(40, 40, 40, 0.95); }
+.vt-tablet .police-card-header { gap: 7px; letter-spacing: 0; background: var(--vt-surface); }
+/* La couleur choisie par l'agent reste un repère : une pastille, pas un fond */
+.vt-tablet .police-card-header::before,
+.vt-tablet .police-group-header::before,
+.vt-tablet .police-group-slot::before {
+  content: '';
+  flex-shrink: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--police-unit-color, var(--vt-text-3));
+}
+.vt-tablet .police-group { border: 0; border-radius: 14px; background: rgba(0, 0, 0, 0.85); }
+.vt-tablet .police-group.hover { background: rgba(40, 40, 40, 0.95); }
+.vt-tablet .police-group-header { border-radius: 14px 14px 0 0; background: var(--vt-surface); letter-spacing: 0; text-transform: none; font-size: 12.5px; }
+.vt-tablet .police-group-count { background: var(--vt-surface-hover); }
+.vt-tablet .police-group-delete { border-radius: 8px; background: var(--vt-surface-hover); }
+.vt-tablet .police-group-delete:hover { background: var(--vt-surface-sel); color: var(--vt-danger); }
+.vt-tablet .police-group-empty { border: 0; border-radius: 10px; background: var(--vt-surface-empty); color: var(--vt-text-4); font-style: normal; }
+.vt-tablet .police-group-slot {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 8px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--vt-surface);
+}
+
+/* ---- Résultats de recherche ---- */
+.vt-tablet .police-result-card { padding: 14px 16px; border: 0; border-radius: 16px; background: var(--vt-surface); }
+.vt-tablet .police-result-card:hover { background: var(--vt-surface-hover); transform: none; }
+.vt-tablet .police-result-avatar { width: 42px; height: 42px; border-radius: 12px; background: var(--vt-surface); color: var(--vt-text); }
+.vt-tablet .police-result-info strong { font-size: 14.5px; font-weight: 700; }
+.vt-tablet .police-result-info span { font-size: 12.5px; color: var(--vt-text-3); }
+.vt-tablet .police-result-info code { border-radius: 6px; background: var(--vt-surface-hover); color: var(--vt-text); font-family: var(--vt-font); font-weight: 700; }
+.vt-tablet .police-result-arrow { color: var(--vt-text-4); }
+.vt-tablet .police-loading { color: var(--vt-text-3); font-size: 13px; }
+.vt-tablet .police-empty-icon { background: var(--vt-surface); color: var(--vt-text-3); }
+.vt-tablet .police-empty h3 { color: var(--vt-text-2); }
+.vt-tablet .police-empty p { color: var(--vt-text-3); font-size: 13px; }
+.vt-tablet .police-preview-label span { font-size: 12px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--vt-text-3); }
+.vt-tablet .police-preview-label em { background: var(--vt-surface-hover); color: var(--vt-text-2); font-size: 11px; letter-spacing: 0; text-transform: none; }
+.vt-tablet .police-preview-label::after { display: none; }
+
+/* ---- Fiche citoyen ---- */
+.vt-tablet .police-detail-card { padding: 18px; border: 0; border-radius: 16px; background: var(--vt-surface); }
+.vt-tablet .police-detail-card:hover { background: var(--vt-surface); transform: none; }
+.vt-tablet .police-detail-card-icon { border-radius: 12px; background: var(--vt-surface); color: var(--vt-text); }
+.vt-tablet .police-detail-card > div:last-child span { font-size: 12px; color: var(--vt-text-3); letter-spacing: 0; text-transform: none; }
+.vt-tablet .police-detail-card strong { font-size: 16px; font-weight: 800; }
+.vt-tablet .police-section-header { border: 0; padding-bottom: 4px; }
+.vt-tablet .police-section-header h3 { font-size: 12px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--vt-text-3); }
+.vt-tablet .police-section-empty { color: var(--vt-text-3); font-style: normal; font-size: 13px; padding: 10px 0; }
+.vt-tablet .police-mini-card { padding: 12px 14px; border: 0; border-radius: 16px; background: var(--vt-surface); }
+.vt-tablet .police-mini-card:hover { background: var(--vt-surface-hover); transform: none; }
+.vt-tablet .police-mini-card strong { font-size: 13.5px; }
+.vt-tablet .police-mini-card span { font-size: 12px; color: var(--vt-text-3); }
+.vt-tablet .police-mini-action { width: 30px; height: 30px; border: 0; border-radius: 10px; background: var(--vt-surface-hover); }
+
+/* ---- Casier : montants et peines écrits, sans couleur ---- */
+.vt-tablet .police-casier-item { padding: 16px; border: 0; border-radius: 16px; background: var(--vt-surface); }
+.vt-tablet .police-casier-head strong { font-size: 14px; }
+.vt-tablet .police-casier-head span { font-size: 12px; color: var(--vt-text-3); }
+.vt-tablet .police-tag { padding: 4px 10px; border-radius: 999px; background: var(--vt-surface-hover); color: var(--vt-text); font-size: 12px; font-weight: 700; }
+.vt-tablet .police-casier-offenses li { padding: 8px 12px; border-radius: 10px; background: var(--vt-surface); font-size: 13px; }
+.vt-tablet .police-casier-offenses li em { font-size: 12px; color: var(--vt-text-3); }
+.vt-tablet .police-casier-notes { border: 0; border-radius: 10px; background: var(--vt-surface-empty); color: var(--vt-text-2); font-size: 12.5px; }
+
+/* ---- Code pénal ---- */
+.vt-tablet .police-penal-cats-head { font-size: 12px; letter-spacing: 0; text-transform: none; color: var(--vt-text-3); }
+.vt-tablet .police-penal-empty-cats { border: 0; border-radius: 12px; background: var(--vt-surface); color: var(--vt-text-3); }
+.vt-tablet .police-penal-newcat { border-radius: 12px; background: var(--vt-surface); }
+/* Catégorie choisie : un sélecteur de la page, donc l'accent (pilule pleine) */
+.vt-tablet .police-penal-cat { padding: 11px 14px; border-radius: 12px; color: var(--vt-text-2); font-size: 13.5px; font-weight: 600; }
+.vt-tablet .police-penal-cat:hover { background: var(--vt-surface); color: var(--vt-text); }
+.vt-tablet .police-penal-cat.active { background: var(--vt-accent); color: var(--vt-on-accent); }
+.vt-tablet .police-penal-cat.active::before { display: none; }
+.vt-tablet .police-penal-cat em { background: var(--vt-surface-hover); color: var(--vt-text-2); font-size: 11px; font-weight: 700; }
+.vt-tablet .police-penal-cat.active em { background: rgba(4, 18, 32, 0.15); color: var(--vt-on-accent); }
+.vt-tablet .police-penal-toolbar { border: 0; padding-bottom: 0; }
+.vt-tablet .police-penal-toolbar h3 { font-size: 18px; font-weight: 800; }
+.vt-tablet .police-penal-toolbar > div:first-child span { font-size: 12.5px; color: var(--vt-text-3); }
+.vt-tablet .police-penal-card { padding: 14px 16px; border-radius: 16px; background: var(--vt-surface); }
+.vt-tablet .police-penal-card:hover { background: var(--vt-surface-hover); transform: none; }
+.vt-tablet .police-penal-card-body strong { font-size: 14px; font-weight: 600; }
+.vt-tablet .police-penal-card-meta { font-size: 12.5px; color: var(--vt-text-3); }
+
+/* ---- Codes radio : « Prioritaire » s'écrit ; seul un trait d'accent le signale ---- */
+.vt-tablet .police-radio-filters { padding: 4px; border-radius: 999px; background: var(--vt-surface); }
+.vt-tablet .police-radio-filters button { padding: 8px 16px; border-radius: 999px; color: var(--vt-text-2); font-size: 13px; font-weight: 600; }
+.vt-tablet .police-radio-filters button:hover { color: var(--vt-text); }
+.vt-tablet .police-radio-filters button.active { background: var(--vt-accent); color: var(--vt-on-accent); }
+.vt-tablet .police-radio-card { padding: 14px 16px; border-radius: 16px; background: var(--vt-surface); }
+.vt-tablet .police-radio-card:hover { background: var(--vt-surface-hover); transform: none; }
+.vt-tablet .police-radio-card.urgent::before { left: 0; top: 22%; bottom: 22%; width: 3px; background: var(--vt-accent); }
+.vt-tablet .police-radio-tag,
+.vt-tablet .police-radio-card.urgent .police-radio-tag {
+  border-radius: 10px;
+  background: var(--vt-surface-hover);
+  color: var(--vt-text);
+  font-family: var(--vt-font);
+  font-weight: 800;
+}
+.vt-tablet .police-radio-card-body strong { font-size: 14px; }
+.vt-tablet .police-radio-badge { color: var(--vt-text-2); font-size: 11.5px; letter-spacing: 0; text-transform: none; }
+
+/* ---- Fenêtres (dossier, infraction, code radio) ----
+   Rendues par portail dans .vt-tablet : le voile couvre tout l'écran, la boîte suit
+   l'échelle de l'écran (--police-zoom). Noir 85 %, sans bordure ni ombre. */
+.vt-tablet .police-v3-modals { display: contents; }
+.vt-tablet .police-modal-overlay { z-index: 50; background: rgba(0, 0, 0, 0.6); font-family: var(--vt-font); }
+.vt-tablet .police-modal,
+.vt-tablet .police-modal-edit { zoom: var(--police-zoom, 1); max-height: 80vh; border: 0; border-radius: 22px; background: rgba(0, 0, 0, 0.85); }
+.vt-tablet .police-modal-header,
+.vt-tablet .police-modal-head,
+.vt-tablet .police-modal-foot,
+.vt-tablet .police-modal-cats,
+.vt-tablet .police-modal-left { border: 0; }
+.vt-tablet .police-modal-header { padding: 20px 22px 8px; }
+.vt-tablet .police-modal-header h3,
+.vt-tablet .police-modal-head h3 { font-size: 20px; font-weight: 800; }
+/* Catégorie choisie dans la fenêtre : l'accent */
+.vt-tablet .police-modal-cat { border: 0; background: var(--vt-surface); color: var(--vt-text-2); font-size: 12px; letter-spacing: 0; text-transform: none; }
+.vt-tablet .police-modal-cat.active { background: var(--vt-accent); color: var(--vt-on-accent); }
+.vt-tablet .police-offense-row { border: 0; border-radius: 12px; background: var(--vt-surface); }
+.vt-tablet .police-offense-row:hover { background: var(--vt-surface-hover); }
+.vt-tablet .police-offense-row span { font-size: 13px; }
+.vt-tablet .police-offense-row em { color: var(--vt-text-3); }
+.vt-tablet .police-field span,
+.vt-tablet .police-modal-form label > span,
+.vt-tablet .police-modal-totals span { font-size: 12px; color: var(--vt-text-3); letter-spacing: 0; text-transform: none; }
+.vt-tablet .police-selected { border-radius: 16px; background: var(--vt-surface); }
+.vt-tablet .police-selected h4 { font-size: 12px; color: var(--vt-text-3); letter-spacing: 0; text-transform: none; }
+.vt-tablet .police-empty-mini { color: var(--vt-text-3); font-style: normal; }
+.vt-tablet .police-selected-row { border-radius: 10px; background: var(--vt-surface); font-size: 12.5px; }
+.vt-tablet .police-selected-row button { border-radius: 8px; background: var(--vt-surface-hover); color: var(--vt-text-2); }
+.vt-tablet .police-selected-row button:hover { color: var(--vt-danger); }
+.vt-tablet .police-modal-totals { border-radius: 16px; background: var(--vt-surface); }
+.vt-tablet .police-modal-totals strong { font-size: 18px; font-weight: 800; }
+.vt-tablet .police-modal-right > .police-btn-primary { align-self: flex-start; }
+.vt-tablet .police-toggle { background: var(--vt-surface-sel); }
+.vt-tablet .police-toggle.on { background: var(--vt-accent); }

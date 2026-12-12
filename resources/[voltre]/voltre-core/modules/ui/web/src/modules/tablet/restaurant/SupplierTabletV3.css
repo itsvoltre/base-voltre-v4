@@ -1,0 +1,84 @@
+/* Tablette fournisseur v3 — dans le cadre commun (kit/TabletShell). DA du 11/12/2026.
+   SupplierTabletV3.gen.css est produit par refonte-ui/outils/neutralise.py (ne pas le retoucher) ;
+   les retouches à la main sont ici. */
+
+.vt-tablet.sp-v3 {
+  --bg-secondary: var(--vt-surface);
+  --bg-tertiary: var(--vt-surface-hover);
+  --text-primary: var(--vt-text);
+  --text-secondary: var(--vt-text-2);
+  --text-tertiary: var(--vt-text-3);
+}
+.sp-v3 .sp-v3-legacy { font-family: var(--vt-font); color: var(--vt-text); }
+.sp-v3 .sp-content { padding: 0; gap: 16px; overflow: visible; }
+
+/* Le titre de la page est dans l'en-tête du cadre */
+.sp-v3 :is(.sp-content-header-info h2, .sp-section-header h2) { display: none; }
+.sp-v3 :is(.sp-content-header-info p, .sp-section-header p) { margin: 0; color: var(--vt-text-3); }
+.sp-v3 .sp-section-header-icon { display: none; }
+.sp-v3 .sp-cart-header { margin-bottom: 12px; }
+
+/* Caisse de la société, à droite du titre */
+.sp-v3 .sp-v3-money { display: flex; flex-direction: column; align-items: flex-end; gap: calc(var(--vt-u) * 4); }
+.sp-v3 .sp-v3-money span { display: flex; align-items: center; gap: calc(var(--vt-u) * 6); font-size: var(--vt-fs-label); font-weight: 600; color: var(--vt-text-3); }
+.sp-v3 .sp-v3-money b { font-size: calc(var(--vt-u) * 24); font-weight: 800; }
+
+/* Recherche */
+.sp-v3 .sp-search { background: var(--vt-surface); border: 0; border-radius: 12px; }
+.sp-v3 .sp-search:focus-within { background: var(--vt-surface-hover); }
+.sp-v3 .sp-search input { background: transparent !important; }
+
+/* Cases d'articles : image gardée sans cadre */
+.sp-v3 .sp-item-card { border: 0; border-radius: 16px; background: var(--vt-surface); box-shadow: none; }
+.sp-v3 .sp-item-card:hover { background: var(--vt-surface-hover); transform: none; box-shadow: none; }
+.sp-v3 :is(.sp-item-image, .sp-cart-item-image) { background: transparent; border: 0; }
+.sp-v3 .sp-item-price { color: var(--vt-text); font-weight: 800; }
+.sp-v3 .sp-item-add-btn { border: 0; border-radius: 10px; background: var(--vt-surface-hover); color: var(--vt-text); }
+.sp-v3 .sp-item-add-btn:hover { background: var(--vt-surface-sel); color: var(--vt-text); }
+/* Article déjà au panier : élément choisi, en accent */
+.sp-v3 .sp-item-add-btn.in-cart,
+.sp-v3 .sp-item-add-btn.in-cart:hover { background: var(--vt-accent); color: var(--vt-on-accent) !important; font-weight: 700; }
+
+/* Panier */
+.sp-v3 .sp-cart-view { height: auto; }
+.sp-v3 .sp-cart-item { border: 0; border-radius: 14px; background: var(--vt-surface); }
+.sp-v3 .sp-cart-item:hover { background: var(--vt-surface-hover); }
+.sp-v3 .sp-cart-item-total { color: var(--vt-text); }
+.sp-v3 .sp-cart-item-quantity button { background: var(--vt-surface-hover); border: 0; color: var(--vt-text); }
+.sp-v3 .sp-cart-item-remove { background: var(--vt-surface-hover); border: 0; color: var(--vt-text-2); }
+.sp-v3 .sp-cart-item-remove:hover { color: var(--vt-danger); background: var(--vt-surface-sel); }
+.sp-v3 .sp-cart-footer { border-top: 0; }
+.sp-v3 .sp-cart-total { background: var(--vt-surface); border-radius: 14px; }
+.sp-v3 :is(.sp-cart-total span:first-child, .sp-cart-payment-title) {
+  color: var(--vt-text-3);
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.sp-v3 .sp-cart-total-amount { color: var(--vt-text); }
+/* Passer la commande : l'action de la page, en accent, à sa taille */
+.sp-v3 .sp-pay-btn {
+  align-self: flex-start;
+  border: 0;
+  border-radius: 12px;
+  background: var(--vt-accent);
+  color: var(--vt-on-accent);
+  font-weight: 700;
+  box-shadow: none;
+}
+.sp-v3 .sp-pay-btn:hover:not(:disabled) { filter: none; transform: none; opacity: 0.88; }
+.sp-v3 .sp-pay-btn:disabled { background: var(--vt-surface); color: var(--vt-text-3); opacity: 1; }
+.sp-v3 .sp-pay-btn:disabled .vt-icon { color: var(--vt-danger); }
+
+/* Suivi des commandes : statut écrit, en blanc */
+.sp-v3 .sp-order-card { border: 0; border-radius: 16px; background: var(--vt-surface); }
+.sp-v3 .sp-order-card:hover { background: var(--vt-surface-hover); }
+.sp-v3 :is(.sp-order-status, .sp-order-item-tag) { border: 0; background: var(--vt-surface-hover); color: var(--vt-text); }
+.sp-v3 :is(.sp-order-timer, .sp-order-ready, .sp-order-total) { color: var(--vt-text); }
+.sp-v3 .sp-order-id { color: var(--vt-text-2); }
+
+/* Message de retour */
+.sp-notification.vt-tablet-toast.success,
+.sp-notification.vt-tablet-toast.error { background: rgba(0, 0, 0, 0.85); border: 0; color: var(--vt-text); }
+.sp-notification.vt-tablet-toast.error .vt-icon { color: var(--vt-danger); }

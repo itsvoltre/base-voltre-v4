@@ -1,0 +1,341 @@
+/* ============================================================================
+   Création de personnage v3 — DA du 11/12/2026 (refonte-ui/DA-VOLTRE.md)
+
+   Chargé après CharacterCreator.css et CharacterCreatorV3.gen.css (généré par
+   refonte-ui/outils/neutralise.py, à ne pas retoucher) : les retouches à la
+   main sont ici.
+   - Scène : le personnage, dessiné par le jeu, reste visible à droite du
+     panneau. Aucun fond plein écran, seulement l'ombre du bord gauche.
+   - Panneau noir translucide, surfaces blanches translucides, aucune bordure,
+     ombre ni dégradé coloré.
+   - Accent : bouton principal, curseurs, étapes et onglets, option choisie.
+   ============================================================================ */
+
+#root .cc-overlay {
+  /* Anciennes variables du thème, ramenées aux tokens */
+  --bg-primary: var(--vt-panel);
+  --bg-secondary: var(--vt-surface);
+  --bg-tertiary: var(--vt-surface-hover);
+  --text-primary: var(--vt-text);
+  --text-secondary: var(--vt-text-3);
+  --text-tertiary: var(--vt-text-4);
+  font-family: var(--vt-font);
+  padding: calc(var(--vt-u) * 24);
+}
+#root .cc-overlay ::-webkit-scrollbar-thumb { background: var(--vt-surface-sel); }
+
+/* Entrée en fondu ; le panneau arrive depuis son bord (gauche) */
+#root .cc-overlay.cc-showing { animation: ccFadeIn var(--vt-t-in) var(--vt-ease) forwards; }
+#root .cc-overlay.cc-showing .cc-container { animation: ccPanelIn var(--vt-t-in) var(--vt-ease) 0.05s forwards; }
+
+/* Ombre du bord de l'écran, côté panneau : le centre et la droite restent nets */
+#root .cc-vignette {
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0.18) 34%, transparent 52%);
+}
+
+/* ============================================================================
+   PANNEAU
+   ============================================================================ */
+#root .cc-container {
+  width: 520px;
+  height: calc(100vh - var(--vt-u) * 48);
+  background: var(--vt-panel);
+  border: 0;
+  border-radius: var(--vt-r-panel);
+  box-shadow: none;
+}
+
+/* ---- Bannière du serveur : l'image reste, le texte sur une ombre noire ---- */
+#root .cc-banner { height: 112px; background: var(--vt-surface); }
+#root .cc-banner-shade { background: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.35) 60%, rgba(0, 0, 0, 0.1) 100%); }
+#root .cc-banner-text { padding: 16px 22px; gap: 2px; }
+#root .cc-banner-eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: var(--vt-text-3); }
+#root .cc-banner-title { font-size: 24px; font-weight: 800; letter-spacing: -0.01em; }
+#root .cc-banner-desc { font-size: 12.5px; color: var(--vt-text-3); }
+#root .cc-brand-sep { display: none; }
+
+/* ---- En-tête de l'étape : retour, titre, caméra, réinitialiser ---- */
+/* Deux lignes : retour et titre, puis les vues de caméra (le titre ne se
+   replie plus sur quatre lignes à côté des boutons) */
+#root .cc-content-header { flex-wrap: wrap; padding: 18px 22px 14px; gap: 14px 12px; }
+#root .cc-content-header-left { flex: 1 1 100%; }
+#root .cc-toolbar { flex: 1 1 100%; justify-content: space-between; }
+#root .cc-content-header-info h2 { font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
+#root .cc-content-header-info p { margin-top: 2px; font-size: 12px; color: var(--vt-text-3); }
+
+#root .cc-back-btn {
+  height: 34px;
+  padding: 0 12px 0 8px;
+  gap: 4px;
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface);
+  color: var(--vt-text-2);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+#root .cc-back-btn .vt-icon { font-size: 18px; }
+#root .cc-back-btn:hover { background: var(--vt-surface-hover); color: var(--vt-text); }
+#root .cc-back-btn:disabled,
+#root .cc-back-btn:disabled:hover { opacity: 0.35; background: var(--vt-surface); color: var(--vt-text-3); }
+
+/* Vues de caméra : onglets en pilules, la vue active en accent */
+#root .cc-toolbar { gap: 6px; }
+#root .cc-cam-buttons {
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--vt-r-pill);
+  background: var(--vt-surface);
+}
+#root .cc-cam-btn {
+  height: 28px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: var(--vt-r-pill);
+  background: transparent;
+  color: var(--vt-text-2);
+  font-size: 12px;
+  font-weight: 600;
+}
+#root .cc-cam-btn:hover { background: var(--vt-surface-hover); color: var(--vt-text); }
+#root .cc-cam-btn.active,
+#root .cc-cam-btn.active:hover {
+  background: var(--vt-accent);
+  color: var(--vt-on-accent);
+  font-weight: 800;
+  box-shadow: none;
+}
+#root .cc-icon-btn {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface);
+  color: var(--vt-text-2);
+}
+#root .cc-icon-btn .vt-icon { font-size: 18px; }
+#root .cc-icon-btn:hover,
+#root .cc-icon-btn.cc-reset:hover { background: var(--vt-surface-hover); color: var(--vt-text); }
+
+/* ---- Barre d'étapes : une jauge en six parts ---- */
+#root .cc-step-track { gap: 5px; padding: 0 22px 14px; }
+#root .cc-step-dot { height: 5px; background: var(--vt-track); }
+#root .cc-step-dot.done { background: var(--vt-accent); opacity: 0.55; }
+#root .cc-step-dot.active { background: var(--vt-accent); box-shadow: none; opacity: 1; }
+#root .cc-step-dot:hover { opacity: 0.8; }
+
+/* ============================================================================
+   CONTENU
+   ============================================================================ */
+#root .cc-content { padding: 4px 22px 16px; gap: 18px; }
+#root .cc-content-inner { gap: 18px; }
+#root .cc-section { gap: 10px; }
+#root .cc-section-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--vt-text-3);
+}
+#root .cc-divider { display: none; }
+
+/* ---- Formulaire d'identité ---- */
+#root .cc-form-group { gap: 6px; }
+#root .cc-form-label { font-size: 12px; font-weight: 600; color: var(--vt-text-3); }
+#root .cc-form-input {
+  height: 42px;
+  box-sizing: border-box;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface);
+  color: var(--vt-text);
+  font-size: 14px;
+  font-weight: 500;
+  color-scheme: dark;
+}
+#root .cc-form-input:focus { background: var(--vt-surface-hover); box-shadow: none; }
+#root .cc-form-input::placeholder { color: var(--vt-text-4); }
+
+/* ---- Sexe : l'option choisie en accent ---- */
+#root .cc-gender-selector { gap: 8px; }
+#root .cc-gender-btn {
+  height: 46px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface);
+  color: var(--vt-text-2);
+  font-size: 14px;
+  font-weight: 600;
+}
+#root .cc-gender-btn .vt-icon { font-size: 20px; }
+#root .cc-gender-btn:hover { background: var(--vt-surface-hover); color: var(--vt-text); }
+#root .cc-gender-btn.active,
+#root .cc-gender-btn.active:hover {
+  background: var(--vt-accent);
+  color: var(--vt-on-accent);
+  font-weight: 800;
+  box-shadow: none;
+}
+
+/* ---- Curseurs : piste neutre, remplissage et poignée en accent ---- */
+#root .cc-slider-group { gap: 8px; }
+#root .cc-slider-label { font-size: 12.5px; font-weight: 600; color: var(--vt-text-2); }
+#root .cc-slider-value { font-size: 12.5px; font-weight: 700; color: var(--vt-text); }
+#root .cc-slider {
+  height: 6px;
+  border-radius: var(--vt-r-pill);
+  /* --cc-from (curseurs à deux sens) : début de la part remplie, 0 sinon */
+  background: linear-gradient(to right,
+    var(--vt-track) 0 var(--cc-from, 0%),
+    var(--vt-accent) var(--cc-from, 0%) var(--cc-fill, 0%),
+    var(--vt-track) var(--cc-fill, 0%) 100%);
+}
+#root .cc-slider::-webkit-slider-thumb {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  background: var(--vt-accent);
+}
+
+/* ---- Sélecteur d'index (couleurs, styles sans aperçu) ---- */
+#root .cc-stepper { gap: 6px; }
+#root .cc-stepper-btn,
+#root .cc-stepper-display {
+  height: 34px;
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface);
+}
+#root .cc-stepper-btn { width: 38px; color: var(--vt-text-2); }
+#root .cc-stepper-btn .vt-icon { font-size: 20px; }
+#root .cc-stepper-btn:hover { background: var(--vt-surface-hover); color: var(--vt-text); }
+#root .cc-stepper-display { box-sizing: border-box; font-size: 13.5px; font-weight: 700; color: var(--vt-text); }
+
+/* ---- Sous-onglets (Cheveux / Barbe / Sourcils…) : l'onglet choisi en accent ---- */
+#root .cc-subtabs {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--vt-r-pill);
+  background: var(--vt-surface);
+}
+#root .cc-subtab {
+  flex: 1;
+  height: 32px;
+  padding: 0 10px;
+  justify-content: center;
+  border-radius: var(--vt-r-pill);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--vt-text-2);
+}
+#root .cc-subtab:hover { background: var(--vt-surface-hover); color: var(--vt-text); }
+#root .cc-subtab.active,
+#root .cc-subtab.active:hover { background: var(--vt-accent); color: var(--vt-on-accent); font-weight: 800; }
+#root .cc-subtab-bar { display: none; }
+
+/* ---- Grilles de vignettes (coiffures, parents…) ---- */
+#root .cc-style-block { gap: 8px; }
+#root .cc-style-grid {
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+#root .cc-style-item {
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface);
+}
+#root .cc-style-item:hover { background: var(--vt-surface-hover); transform: none; }
+/* Vignette choisie : blanc 16 % et sa légende en accent (l'option choisie) */
+#root .cc-style-item.active,
+#root .cc-style-item.active:hover { background: var(--vt-surface-sel); box-shadow: none; color: var(--vt-text); }
+#root .cc-style-img { background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 70%); }
+#root .cc-style-index { padding: 4px; font-size: 10.5px; font-weight: 600; color: var(--vt-text-3); }
+#root .cc-style-item.active .cc-style-index { background: var(--vt-accent); color: var(--vt-on-accent); font-weight: 800; }
+#root .cc-style-check { display: none; }
+#root .cc-style-empty { font-size: 12px; color: var(--vt-text-3); }
+
+/* ---- Tenues ---- */
+#root .cc-outfits-grid {
+  height: calc(100vh - var(--vt-u) * 48 - 400px);
+  min-height: 260px;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+#root .cc-outfit-item {
+  border: 0;
+  border-radius: var(--vt-r-case);
+  background: var(--vt-surface);
+}
+#root .cc-outfit-item:hover { background: var(--vt-surface-hover); transform: none; }
+#root .cc-outfit-item.active,
+#root .cc-outfit-item.active:hover { background: var(--vt-surface-sel); box-shadow: none; color: var(--vt-text); }
+#root .cc-outfit-placeholder { background: none; }
+#root .cc-outfit-label { padding: 10px 8px; font-size: 13.5px; font-weight: 600; color: var(--vt-text-2); }
+#root .cc-outfit-item.active .cc-outfit-label { background: var(--vt-accent); color: var(--vt-on-accent); font-weight: 800; }
+
+/* ---- Traits du visage : une case par curseur ---- */
+#root .cc-face-sliders { gap: 6px; }
+#root .cc-face-sliders .cc-slider-group {
+  padding: 12px 14px;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface);
+}
+#root .cc-face-sliders .cc-slider-group:hover { background: var(--vt-surface-hover); }
+
+/* ---- Bouton principal (Suivant / Valider), à sa taille, à droite ---- */
+#root .cc-add-bar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 14px 22px 20px;
+  border: 0;
+}
+#root .cc-add-btn {
+  width: auto;
+  height: 44px;
+  padding: 0 22px 0 18px;
+  gap: 8px;
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-accent);
+  color: var(--vt-on-accent);
+  font-size: 14px;
+  font-weight: 800;
+}
+#root .cc-add-btn .vt-icon { font-size: 20px; }
+#root .cc-add-btn:hover { background: var(--vt-accent); opacity: 0.88; box-shadow: none; }
+
+/* ============================================================================
+   AIDE À LA ROTATION ET NOTIFICATION (posées sur le jeu)
+   ============================================================================ */
+#root .cc-rotation-hint,
+#root .cc-notification {
+  border: 0;
+  border-radius: var(--vt-r-pill);
+  background: var(--vt-panel);
+  box-shadow: none;
+  font-family: var(--vt-font);
+  font-size: 13px;
+  font-weight: 600;
+}
+#root .cc-rotation-hint {
+  bottom: 36px;
+  height: 40px;
+  box-sizing: border-box;
+  padding: 0 18px 0 14px;
+  color: var(--vt-text-2);
+}
+#root .cc-rotation-hint .vt-icon { font-size: 18px; color: var(--vt-text-3); }
+#root .cc-notification {
+  bottom: 88px;
+  padding: 11px 20px;
+  color: var(--vt-text);
+}

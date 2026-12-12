@@ -1,6 +1,6 @@
 import React from 'react';
 import { BoutiqueItem, DailyShopItem, CrateItem } from '../types';
-import { X, Car, Swords, Eye, ShoppingCart, Package, Zap } from 'lucide-react';
+import { Icon } from '@/kit';
 
 interface BoutiqueDetailProps {
   item: BoutiqueItem | DailyShopItem;
@@ -70,14 +70,14 @@ const BoutiqueDetail: React.FC<BoutiqueDetailProps> = ({ item, userCoins, onClos
   const isBoost = category === 'boost';
 
   const placeholderIcon = isVehicle
-    ? <Car size={64} />
+    ? <Icon name="directions_car" size={64} />
     : isWeapon
-    ? <Swords size={64} />
+    ? <Icon name="swords" size={64} />
     : isPack
-    ? <Package size={64} />
+    ? <Icon name="package_2" size={64} />
     : isBoost
-    ? <Zap size={64} />
-    : <ShoppingCart size={64} />;
+    ? <Icon name="bolt" size={64} />
+    : <Icon name="shopping_cart" size={64} />;
 
   const stats = (item as any).stats as Record<string, number> | undefined;
   const info2 = (item as BoutiqueItem).info2;
@@ -94,7 +94,7 @@ const BoutiqueDetail: React.FC<BoutiqueDetailProps> = ({ item, userCoins, onClos
         <div className="bq-modal-shade" />
 
         <button className="bq-modal-close" onClick={onClose} aria-label="Fermer">
-          <X size={18} />
+          <Icon name="close" size={18} />
         </button>
 
         {/* Visual side — item image floating */}
@@ -113,7 +113,6 @@ const BoutiqueDetail: React.FC<BoutiqueDetailProps> = ({ item, userCoins, onClos
             {rarity && rarityColor && (
               <span
                 className="bq-modal-rarity"
-                style={{ color: rarityColor, borderColor: `${rarityColor}55`, backgroundColor: `${rarityColor}1a` }}
               >
                 {DAILY_RARITY_LABELS[rarity]}
               </span>
@@ -200,7 +199,6 @@ const BoutiqueDetail: React.FC<BoutiqueDetailProps> = ({ item, userCoins, onClos
                       <div key={rarity} className="bq-modal-crate-group">
                         <span
                           className="bq-modal-crate-rarity"
-                          style={{ color: CRATE_RARITY_COLORS[rarity], borderColor: `${CRATE_RARITY_COLORS[rarity]}55` }}
                         >
                           {CRATE_RARITY_NAMES[rarity]}
                         </span>
@@ -246,7 +244,7 @@ const BoutiqueDetail: React.FC<BoutiqueDetailProps> = ({ item, userCoins, onClos
             <div className="bq-modal-actions">
               {isVehicle && item.model && (
                 <button className="bq-modal-btn bq-modal-btn--ghost" onClick={() => onPreview(item.model!, item)}>
-                  <Eye size={15} />
+                  <Icon name="visibility" size={15} />
                   <span>Aperçu</span>
                 </button>
               )}
@@ -256,7 +254,7 @@ const BoutiqueDetail: React.FC<BoutiqueDetailProps> = ({ item, userCoins, onClos
                   onClick={() => onPurchase(item)}
                   disabled={!canAfford}
                 >
-                  <ShoppingCart size={15} />
+                  <Icon name="shopping_cart" size={15} />
                   <span>{canAfford ? 'Acheter' : 'Coins insuffisants'}</span>
                 </button>
               )}

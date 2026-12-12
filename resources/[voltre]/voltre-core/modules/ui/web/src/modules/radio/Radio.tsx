@@ -1,6 +1,9 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { soundManager } from '@core/SoundManager';
+import { Icon } from '@/kit';
 import './Radio.css';
+import './RadioV3.gen.css';
+import './RadioV3.css';
 
 interface RadioProps {
   visible: boolean;
@@ -142,8 +145,11 @@ const Radio: React.FC<RadioProps> = ({ visible, onClose }) => {
 
         {/* ── TOP STRIP: brand + LED ── */}
         <div className="rw-top-strip">
-          <span className="rw-brand">MOTOROLA</span>
-          <div className={`rw-led ${enabled ? (txActive ? 'rw-led-tx' : 'rw-led-rx') : ''}`} />
+          <span className="rw-brand">Radio</span>
+          {/* Le statut s'écrit (plus de voyant coloré) */}
+          <div className={`rw-led ${enabled ? (txActive ? 'rw-led-tx' : 'rw-led-rx') : ''}`}>
+            {enabled ? (txActive ? 'Émission' : frequency ? 'Écoute' : 'Allumée') : 'Éteinte'}
+          </div>
         </div>
 
         {/* ── LCD DISPLAY ── */}
@@ -152,9 +158,9 @@ const Radio: React.FC<RadioProps> = ({ visible, onClose }) => {
             {enabled ? (
               frequency
                 ? <><span className="rw-lcd-label">CH</span><span className="rw-lcd-freq">{String(frequency).padStart(3, '0')}</span><span className="rw-lcd-unit">MHz</span></>
-                : <span className="rw-lcd-scan">-- . -- MHz</span>
+                : <span className="rw-lcd-scan">Aucun canal</span>
             ) : (
-              <span className="rw-lcd-off">· · ·</span>
+              <span className="rw-lcd-off">Éteinte</span>
             )}
           </div>
           {enabled && frequency && <div className="rw-lcd-bars"><span /><span /><span /><span /></div>}
@@ -164,9 +170,9 @@ const Radio: React.FC<RadioProps> = ({ visible, onClose }) => {
         <div className="rw-side-btns">
           <button
             className={`rw-side-btn rw-ptt ${enabled && frequency ? 'rw-ptt-ready' : ''}`}
-            title="Push to Talk"
+            title="Parler"
             onMouseDown={() => { if (enabled && frequency) { flashTx(); soundManager.play('click'); } }}
-          >PTT</button>
+          ><Icon name="mic" /><span>Parler</span></button>
         </div>
 
         {/* ── VOLUME KNOB ── */}
@@ -184,6 +190,7 @@ const Radio: React.FC<RadioProps> = ({ visible, onClose }) => {
             className="rw-vol-slider"
             min={0} max={100}
             value={volume}
+            style={{ '--rw-vol': `${volume}%` } as React.CSSProperties}
             onChange={handleVolume}
             title={`${volume}%`}
           />
@@ -197,8 +204,8 @@ const Radio: React.FC<RadioProps> = ({ visible, onClose }) => {
             onClick={handlePower}
             title={enabled ? 'Éteindre' : 'Allumer'}
           >
-            <span className="rw-btn-icon">⏻</span>
-            <span className="rw-btn-label">{enabled ? 'OFF' : 'ON'}</span>
+            <Icon name="power_settings_new" className="rw-btn-icon" />
+            <span className="rw-btn-label">{enabled ? 'Éteindre' : 'Allumer'}</span>
           </button>
 
           {/* Mic clicks toggle */}
@@ -207,14 +214,14 @@ const Radio: React.FC<RadioProps> = ({ visible, onClose }) => {
             onClick={handleMicClicks}
             title="Bruitages radio"
           >
-            <span className="rw-btn-icon">🔔</span>
-            <span className="rw-btn-label">BIPS</span>
+            <Icon name={micClicks ? 'notifications' : 'notifications_off'} className="rw-btn-icon" />
+            <span className="rw-btn-label">Bips</span>
           </button>
 
           {/* Close */}
           <button className="rw-btn rw-btn-close" onClick={handleClose} title="Fermer">
-            <span className="rw-btn-icon">✕</span>
-            <span className="rw-btn-label">MENU</span>
+            <Icon name="close" className="rw-btn-icon" />
+            <span className="rw-btn-label">Fermer</span>
           </button>
         </div>
 
@@ -224,7 +231,7 @@ const Radio: React.FC<RadioProps> = ({ visible, onClose }) => {
             {frequency ? (
               <div className="rw-freq-active">
                 <span className="rw-freq-active-label">Canal {frequency} MHz</span>
-                <button className="rw-freq-clr" onClick={handleDisconnect} title="Déconnecter">CLR</button>
+                <button className="rw-freq-clr" onClick={handleDisconnect} title="Quitter le canal">Quitter</button>
               </div>
             ) : (
               <div className="rw-freq-input-row">
@@ -232,7 +239,7 @@ const Radio: React.FC<RadioProps> = ({ visible, onClose }) => {
                   ref={freqInputRef}
                   type="number"
                   className="rw-freq-input"
-                  placeholder="_ _ _"
+                  placeholder="Fréquence"
                   value={freqInput}
                   onChange={e => { setFreqInput(e.target.value); setFreqError(''); }}
                   onKeyDown={e => { if (e.key === 'Enter') handleConnect(); }}

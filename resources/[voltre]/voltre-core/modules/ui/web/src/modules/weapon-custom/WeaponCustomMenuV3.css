@@ -1,0 +1,207 @@
+/* ============================================================================
+   Personnalisation d'arme v3 — DA du 11/12/2026 (refonte-ui/DA-VOLTRE.md)
+
+   Chargé après WeaponCustomMenu.css et WeaponCustomMenuV3.gen.css (généré par
+   refonte-ui/outils/neutralise.py, à ne pas retoucher).
+   - Scène : un panneau à droite, l'arme reste visible au centre de l'écran.
+   - Panneau noir translucide, cases blanches translucides, aucune bordure.
+   - Accent : le composant en aperçu (son œil et son bouton d'achat). Les
+     autres boutons d'achat restent neutres ; le rouge pour une erreur.
+   ============================================================================ */
+
+#root .wcm-overlay {
+  --bg-primary: var(--vt-panel);
+  --bg-secondary: var(--vt-surface);
+  --bg-tertiary: var(--vt-surface-hover);
+  --bg-hover: var(--vt-surface);
+  --border-color: transparent;
+  --text-primary: var(--vt-text);
+  --text-secondary: var(--vt-text-3);
+  --text-tertiary: var(--vt-text-4);
+  width: 424px;
+  padding: calc(var(--vt-u) * 24);
+  font-family: var(--vt-font);
+  animation: wcmOverlayIn var(--vt-t-in) var(--vt-ease);
+}
+
+#root .wcm-container {
+  background: var(--vt-panel);
+  border: 0;
+  border-radius: var(--vt-r-panel);
+  box-shadow: none;
+  animation: wcmSlideIn var(--vt-t-in) var(--vt-ease);
+}
+#root .wcm-container::before { display: none; }
+
+/* ---- En-tête ---- */
+#root .wcm-header { padding: 20px 20px 14px; gap: 12px; border: 0; }
+#root .wcm-header-left { gap: 12px; }
+#root .wcm-header-icon,
+#root .wcm-back-btn,
+#root .wcm-close-btn {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface);
+  color: var(--vt-text);
+}
+#root .wcm-header-icon .vt-icon,
+#root .wcm-back-btn .vt-icon,
+#root .wcm-close-btn .vt-icon { font-size: 20px; }
+#root .wcm-back-btn:hover { background: var(--vt-surface-hover); color: var(--vt-text); }
+/* Fermer : bouton neutre, comme partout (le rouge est réservé aux alertes) */
+#root .wcm-close-btn { background: var(--vt-surface-hover); }
+#root .wcm-close-btn:hover { background: var(--vt-surface-sel); color: var(--vt-text); }
+#root .wcm-title { font-size: 19px; font-weight: 800; letter-spacing: -0.01em; }
+#root .wcm-subtitle { font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--vt-text-3); }
+#root .wcm-header-right { gap: 6px; }
+#root .wcm-coins {
+  height: 36px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  gap: 6px;
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface);
+  font-size: 14px;
+  font-weight: 800;
+}
+#root .wcm-coins .vt-icon { font-size: 16px; color: var(--vt-text-3); }
+
+/* ---- Contenu ---- */
+#root .wcm-content { padding: 4px 20px 20px; gap: 8px; }
+#root .wcm-content::-webkit-scrollbar-thumb { background: var(--vt-surface-sel); }
+#root .wcm-section-label {
+  padding: 4px 2px 4px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--vt-text-3);
+}
+
+/* ---- Armes ---- */
+#root .wcm-weapons-grid { gap: 6px; }
+#root .wcm-weapon-card {
+  gap: 14px;
+  padding: 10px 14px 10px 10px;
+  border: 0;
+  border-radius: var(--vt-r-case);
+  background: var(--vt-surface);
+}
+#root .wcm-weapon-card:hover:not(.no-custom) { background: var(--vt-surface-hover); transform: none; }
+#root .wcm-weapon-card.no-custom { opacity: 0.45; }
+#root .wcm-weapon-icon {
+  position: relative;
+  width: 64px;
+  height: 48px;
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--vt-text-3);
+}
+#root .wcm-weapon-img {
+  position: absolute;
+  inset: 4px;
+  width: calc(100% - 8px);
+  height: calc(100% - 8px);
+  object-fit: contain;
+  pointer-events: none;
+}
+#root .wcm-weapon-name { font-size: 14.5px; font-weight: 700; }
+#root .wcm-weapon-count { font-size: 12px; color: var(--vt-text-3); }
+#root .wcm-weapon-count span { color: var(--vt-text); font-weight: 700; }
+#root .wcm-weapon-check { color: var(--vt-text); font-size: 20px; }
+#root .wcm-weapon-arrow { color: var(--vt-text-4); font-size: 20px; }
+
+/* ---- Groupes de composants ---- */
+#root .wcm-groups { gap: 6px; }
+#root .wcm-group {
+  border: 0;
+  border-radius: var(--vt-r-case);
+  background: var(--vt-surface);
+}
+#root .wcm-group-header {
+  height: 46px;
+  padding: 0 14px;
+  font-family: var(--vt-font);
+  font-size: 14px;
+  font-weight: 700;
+}
+#root .wcm-group-header:hover { background: var(--vt-surface); }
+#root .wcm-group-count {
+  padding: 3px 9px;
+  border-radius: var(--vt-r-pill);
+  background: var(--vt-surface);
+  font-size: 11.5px;
+  color: var(--vt-text-2);
+}
+#root .wcm-group-chevron { font-size: 20px; color: var(--vt-text-3); }
+#root .wcm-group-items { padding: 0 6px 6px; gap: 2px; border: 0; }
+
+/* ---- Ligne de composant ---- */
+#root .wcm-comp { min-height: 42px; box-sizing: border-box; padding: 6px 8px 6px 10px; border-radius: var(--vt-r-btn); }
+#root .wcm-comp:hover { background: var(--vt-surface); }
+#root .wcm-comp.previewing { background: var(--vt-surface-sel); }
+#root .wcm-comp.installed { opacity: 0.6; }
+#root .wcm-comp-name { font-size: 13px; font-weight: 600; }
+#root .wcm-comp-actions { gap: 6px; }
+#root .wcm-comp-installed {
+  height: 28px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  gap: 4px;
+  border-radius: var(--vt-r-pill);
+  background: var(--vt-surface);
+  font-size: 12px;
+  color: var(--vt-text-2);
+}
+#root .wcm-comp-installed .vt-icon { font-size: 15px; }
+
+#root .wcm-comp-preview-btn,
+#root .wcm-comp-buy {
+  height: 30px;
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  font-family: var(--vt-font);
+}
+#root .wcm-comp-preview-btn { width: 32px; background: var(--vt-surface); color: var(--vt-text-2); }
+#root .wcm-comp-preview-btn .vt-icon { font-size: 17px; }
+#root .wcm-comp-preview-btn:hover { background: var(--vt-surface-hover); color: var(--vt-text); }
+/* Aperçu en cours : l'œil en accent (l'option choisie) */
+#root .wcm-comp-preview-btn.active,
+#root .wcm-comp-preview-btn.active:hover { background: var(--vt-accent); color: var(--vt-on-accent); }
+
+#root .wcm-comp-buy {
+  padding: 0 12px;
+  gap: 5px;
+  background: var(--vt-surface-hover);
+  color: var(--vt-text);
+  font-size: 13px;
+  font-weight: 800;
+}
+#root .wcm-comp-buy .vt-icon { font-size: 15px; }
+#root .wcm-comp-buy:hover:not(:disabled) { background: var(--vt-surface-sel); filter: none; transform: none; }
+/* Composant en aperçu : son achat devient le bouton principal */
+#root .wcm-comp.previewing .wcm-comp-buy:not(:disabled),
+#root .wcm-comp.previewing .wcm-comp-buy:hover:not(:disabled) { background: var(--vt-accent); color: var(--vt-on-accent); }
+#root .wcm-comp-buy:disabled { opacity: 0.35; }
+
+/* ---- Vide ---- */
+#root .wcm-empty { color: var(--vt-text-4); }
+#root .wcm-empty p { font-size: 13.5px; font-weight: 600; color: var(--vt-text-3); }
+
+/* ---- Message de retour, en bas du panneau ---- */
+#root .wcm-notification {
+  left: 20px;
+  right: 20px;
+  bottom: 20px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  background: rgba(0, 0, 0, 0.85);
+  font-size: 13px;
+  font-weight: 600;
+}
+#root .wcm-notification-success { background: rgba(0, 0, 0, 0.85); color: var(--vt-text); }
+#root .wcm-notification-error { background: rgba(0, 0, 0, 0.85); color: var(--vt-danger); }

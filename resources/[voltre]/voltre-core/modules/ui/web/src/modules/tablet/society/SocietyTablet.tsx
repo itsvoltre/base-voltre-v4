@@ -1,21 +1,14 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { hexToRgb, hexToRgba } from '@utils/color';
 import { generateAccentVars, hexToRgba as accentRgba } from '@/utils/accentColors';
-import {
-  Home, Users, Shield, DollarSign, Settings, Building2,
-  ChevronRight, X, Search, TrendingUp, TrendingDown,
-  UserMinus, ArrowUp, ArrowDown, Banknote,
-  History, Pencil, Save, Plus, Trash2, MapPin, UserPlus,
-  Zap, Power, PowerOff, CheckCircle2, XCircle,
-  Landmark, Percent, Wine, Heart, Info,
-  BadgeDollarSign, ArrowUpDown, FileText, RefreshCw,
-  Crown, Briefcase, Clock, Store
-} from 'lucide-react';
+import { Icon, useScreenScale } from '@/kit';
+import TabletShell from '@/kit/TabletShell';
 import {
   SocietyData, SocietyPage, SocietyEmployee, SocietyGrade,
   SocietyTabletProps, SocietyEnterprise, PropertyData
 } from './types';
 import './SocietyTablet.css';
+import './SocietyTabletV3.css';
 
 const GetParentResourceName = () => 'voltre-core';
 
@@ -54,6 +47,8 @@ const SocietyTablet: React.FC<SocietyTabletProps> = ({ visible, onClose, primary
   const notifTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const accent = primaryColor || '#3b82f6';
+  /* Pages encore écrites en px : mises à l'échelle de l'écran, comme le cadre */
+  const screenScale = useScreenScale();
   const accentRgb = hexToRgb(accent);
   const stAccentVars = useMemo(() => generateAccentVars('--st-accent', accent), [accent]);
 
@@ -148,15 +143,15 @@ const SocietyTablet: React.FC<SocietyTabletProps> = ({ visible, onClose, primary
 
   if (!visible || !data) return null;
 
-  const PAGES: { id: SocietyPage; label: string; icon: React.ReactNode; bossOnly?: boolean; govOnly?: boolean; mecanoOnly?: boolean; realEstateOnly?: boolean; nonGovOnly?: boolean }[] = [
-    { id: 'home', label: 'Accueil', icon: <Home size={18} /> },
-    { id: 'employees', label: 'Employés', icon: <Users size={18} />, bossOnly: true },
-    { id: 'grades', label: 'Grades', icon: <Shield size={18} />, bossOnly: true },
-    { id: 'finances', label: 'Finances', icon: <DollarSign size={18} />, bossOnly: true },
-    { id: 'settings', label: 'Paramètres', icon: <Settings size={18} />, bossOnly: true },
-    { id: 'cityinfo', label: 'Info Ville', icon: <Info size={18} />, bossOnly: true, nonGovOnly: true },
-    { id: 'properties', label: 'Propriétés', icon: <MapPin size={18} />, realEstateOnly: true },
-    { id: 'government', label: 'Gouvernement', icon: <Building2 size={18} />, govOnly: true },
+  const PAGES: { id: SocietyPage; label: string; icon: string; bossOnly?: boolean; govOnly?: boolean; mecanoOnly?: boolean; realEstateOnly?: boolean; nonGovOnly?: boolean }[] = [
+    { id: 'home', label: 'Accueil', icon: 'home' },
+    { id: 'employees', label: 'Employés', icon: 'group', bossOnly: true },
+    { id: 'grades', label: 'Grades', icon: 'shield', bossOnly: true },
+    { id: 'finances', label: 'Finances', icon: 'payments', bossOnly: true },
+    { id: 'settings', label: 'Paramètres', icon: 'settings', bossOnly: true },
+    { id: 'cityinfo', label: 'Info Ville', icon: 'info', bossOnly: true, nonGovOnly: true },
+    { id: 'properties', label: 'Propriétés', icon: 'location_on', realEstateOnly: true },
+    { id: 'government', label: 'Gouvernement', icon: 'apartment', govOnly: true },
   ];
 
   const visiblePages = PAGES.filter(p => {
@@ -416,85 +411,90 @@ const SocietyTablet: React.FC<SocietyTabletProps> = ({ visible, onClose, primary
     return true;
   });
 
-  const renderHome = () => (
-    <div className="st-page st-home">
-      <div className="st-page-header">
-        <h2>Accueil</h2>
-        <span className="st-page-subtitle">Vue d'ensemble de votre entreprise</span>
+  const renderHome = () => {
+    const onDuty = data.employees.filter(e => e.online).length;
+    const recent = data.history.slice(0, 6);
+    return (
+      <div className="st-page st-home st-v3-home">
+        <div className="st-v3-home-main">
+          <div className="vt-stats">
+            <div className="vt-stat">
+              <div className="vt-stat-label"><Icon name="account_balance_wallet" /> Coffre</div>
+              <div className="vt-stat-value">{formatMoney(data.accounts.cash)}</div>
+            </div>
+            <div className="vt-stat">
+              <div className="vt-stat-label"><Icon name="paid" /> Argent sale</div>
+              <div className="vt-stat-value">{formatMoney(data.accounts.dirtycash)}</div>
+            </div>
+            <div className="vt-stat">
+              <div className="vt-stat-label"><Icon name="group" /> Employés</div>
+              <div className="vt-stat-value">{data.employeeCount}</div>
+            </div>
+            <div className="vt-stat">
+              <div className="vt-stat-label"><Icon name="schedule" /> En service</div>
+              <div className="vt-stat-value">{onDuty}<small>/ {data.employeeCount}</small></div>
+            </div>
+          </div>
+
+          {data.isBoss && data.employees.length > 0 && (
+            <>
+              <div className="vt-section-title">Employés</div>
+              <div className="st-v3-staff">
+                {data.employees.slice(0, 6).map(emp => {
+                  const salary = data.grades.find(g => g.grade === emp.job_grade)?.salary;
+                  return (
+                    <button
+                      type="button"
+                      key={emp.identifier}
+                      className="st-v3-staff-row"
+                      onClick={() => { navigateTo('employees'); setTimeout(() => setSelectedEmployee(emp), 170); }}
+                    >
+                      <span className="st-v3-initials">{(emp.firstname[0] || '') + (emp.lastname[0] || '')}</span>
+                      <span className="st-v3-staff-name"><b>{emp.firstname} {emp.lastname}</b><small>{emp.gradeLabel}</small></span>
+                      <span className={`st-v3-duty ${emp.online ? 'on' : ''}`}>{emp.online ? 'En service' : 'Hors service'}</span>
+                      {salary !== undefined && <span className="st-v3-salary">{formatMoney(salary)}</span>}
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          )}
+
+          {data.isBoss && (
+            <>
+              <div className="vt-section-title">Actions rapides</div>
+              <div className="vt-actions">
+                <button type="button" className="vt-btn vt-btn-primary" onClick={() => navigateTo('employees')}><Icon name="group" /><span>Gérer les employés</span></button>
+                <button type="button" className="vt-btn" onClick={() => navigateTo('finances')}><Icon name="payments" /><span>Finances</span></button>
+                <button type="button" className="vt-btn" onClick={() => navigateTo('grades')}><Icon name="shield" /><span>Grades</span></button>
+                <button type="button" className="vt-btn" onClick={() => navigateTo('settings')}><Icon name="settings" /><span>Paramètres</span></button>
+              </div>
+            </>
+          )}
+        </div>
+
+        <aside className="st-v3-home-aside">
+          <div className="vt-card">
+            <div className="vt-section-title st-v3-first">Votre poste</div>
+            <div className="vt-list-row"><span>Grade</span><b>{data.playerGradeLabel}</b></div>
+            <div className="vt-list-row"><span>Entreprise</span><b>{data.state ? 'Ouverte' : 'Fermée'}</b></div>
+            <div className="vt-list-row"><span>Grades</span><b>{data.grades.length}</b></div>
+          </div>
+          {recent.length > 0 && (
+            <div className="vt-card">
+              <div className="vt-section-title st-v3-first">Dernières opérations</div>
+              {recent.map(entry => (
+                <div key={entry.id} className="vt-list-row">
+                  <span className="st-v3-ellipsis">{entry.label}{entry.info ? ` · ${entry.info}` : ''}</span>
+                  <b>{entry.count >= 0 ? '+' : '−'}{formatMoney(Math.abs(entry.count))}</b>
+                </div>
+              ))}
+            </div>
+          )}
+        </aside>
       </div>
-      <div className="st-home-cards">
-        <div className="st-card st-card-main">
-          <div className="st-card-icon" style={{ background: hexToRgba(accent, 0.2) }}>
-            <Briefcase size={24} style={{ color: accent }} />
-          </div>
-          <div className="st-card-content">
-            <span className="st-card-label">Entreprise</span>
-            <span className="st-card-value">{data.societyLabel}</span>
-            <span className="st-card-sub">{data.societyName}</span>
-          </div>
-          <div className={`st-status-badge ${data.state ? 'st-online' : 'st-offline'}`}>
-            {data.state ? <><Power size={12} /> Ouverte</> : <><PowerOff size={12} /> Fermée</>}
-          </div>
-        </div>
-        <div className="st-card">
-          <div className="st-card-icon" style={{ background: accentRgba('#22c55e', 20) }}>
-            <Banknote size={24} style={{ color: '#22c55e' }} />
-          </div>
-          <div className="st-card-content">
-            <span className="st-card-label">Argent</span>
-            <span className="st-card-value">{formatMoney(data.accounts.cash)}</span>
-          </div>
-        </div>
-        <div className="st-card">
-          <div className="st-card-icon" style={{ background: accentRgba('#ef4444', 20) }}>
-            <BadgeDollarSign size={24} style={{ color: '#ef4444' }} />
-          </div>
-          <div className="st-card-content">
-            <span className="st-card-label">Argent sale</span>
-            <span className="st-card-value">{formatMoney(data.accounts.dirtycash)}</span>
-          </div>
-        </div>
-        <div className="st-card">
-          <div className="st-card-icon" style={{ background: accentRgba('#a855f7', 20) }}>
-            <Users size={24} style={{ color: '#a855f7' }} />
-          </div>
-          <div className="st-card-content">
-            <span className="st-card-label">Employés</span>
-            <span className="st-card-value">{data.employeeCount}</span>
-          </div>
-        </div>
-        <div className="st-card">
-          <div className="st-card-icon" style={{ background: accentRgba('#f59e0b', 20) }}>
-            <Crown size={24} style={{ color: '#f59e0b' }} />
-          </div>
-          <div className="st-card-content">
-            <span className="st-card-label">Votre grade</span>
-            <span className="st-card-value">{data.playerGradeLabel}</span>
-          </div>
-        </div>
-        <div className="st-card">
-          <div className="st-card-icon" style={{ background: accentRgba('#06b6d4', 20) }}>
-            <Shield size={24} style={{ color: '#06b6d4' }} />
-          </div>
-          <div className="st-card-content">
-            <span className="st-card-label">Nombre de grades</span>
-            <span className="st-card-value">{data.grades.length}</span>
-          </div>
-        </div>
-      </div>
-      {data.isBoss && (
-        <div className="st-home-quick-actions">
-          <h3>Actions rapides</h3>
-          <div className="st-quick-grid">
-            <button className="st-quick-btn" onClick={() => navigateTo('employees')}><Users size={16} /> Gérer les employés</button>
-            <button className="st-quick-btn" onClick={() => navigateTo('finances')}><DollarSign size={16} /> Gérer les finances</button>
-            <button className="st-quick-btn" onClick={() => navigateTo('grades')}><Shield size={16} /> Gérer les grades</button>
-            <button className="st-quick-btn" onClick={() => navigateTo('settings')}><Settings size={16} /> Paramètres</button>
-          </div>
-        </div>
-      )}
-    </div>
-  );
+    );
+  };
 
   const renderEmployees = () => (
     <div className="st-page st-employees">
@@ -504,19 +504,19 @@ const SocietyTablet: React.FC<SocietyTabletProps> = ({ visible, onClose, primary
       </div>
       {!data.isJob2 && (
         <button className="st-action-btn st-recruit-btn" onClick={handleRecruitEmployee} style={{ marginBottom: 12 }}>
-          <UserPlus size={16} /> Recruter le joueur le plus proche
+          <Icon name="person_add" size={16} /> Recruter le joueur le plus proche
         </button>
       )}
       <div className="st-search-bar">
-        <Search size={16} />
+        <Icon name="search" size={16} />
         <input type="text" placeholder="Rechercher un employé..." value={employeeSearch} onChange={e => setEmployeeSearch(e.target.value)} />
-        {employeeSearch && <X size={14} className="st-search-clear" onClick={() => setEmployeeSearch('')} />}
+        {employeeSearch && <Icon name="close" size={14} className="st-search-clear" onClick={() => setEmployeeSearch('')} />}
       </div>
       {selectedEmployee ? (
         <div className="st-employee-detail">
           <button className="st-back-btn" onClick={() => setSelectedEmployee(null)}>← Retour à la liste</button>
           <div className="st-detail-header">
-            <div className="st-detail-avatar" style={{ background: hexToRgba(accent, 0.3) }}>
+            <div className="st-detail-avatar">
               {selectedEmployee.firstname[0]}{selectedEmployee.lastname[0]}
             </div>
             <div className="st-detail-info">
@@ -528,9 +528,9 @@ const SocietyTablet: React.FC<SocietyTabletProps> = ({ visible, onClose, primary
             </div>
           </div>
           <div className="st-detail-actions">
-            <button className="st-action-btn st-promote" onClick={() => handlePromoteEmployee(selectedEmployee)}><ArrowUp size={16} /> Promouvoir</button>
-            <button className="st-action-btn st-demote" onClick={() => handleDemoteEmployee(selectedEmployee)}><ArrowDown size={16} /> Rétrograder</button>
-            <button className="st-action-btn st-fire" onClick={() => handleFireEmployee(selectedEmployee)}><UserMinus size={16} /> Licencier</button>
+            <button className="st-action-btn st-promote" onClick={() => handlePromoteEmployee(selectedEmployee)}><Icon name="arrow_upward" size={16} /> Promouvoir</button>
+            <button className="st-action-btn st-demote" onClick={() => handleDemoteEmployee(selectedEmployee)}><Icon name="arrow_downward" size={16} /> Rétrograder</button>
+            <button className="st-action-btn st-fire" onClick={() => handleFireEmployee(selectedEmployee)}><Icon name="person_remove" size={16} /> Licencier</button>
           </div>
         </div>
       ) : (
@@ -539,7 +539,7 @@ const SocietyTablet: React.FC<SocietyTabletProps> = ({ visible, onClose, primary
             <div className="st-empty">Aucun employé trouvé</div>
           ) : filteredEmployees.map(emp => (
             <div key={emp.idunique} className="st-employee-row" onClick={() => setSelectedEmployee(emp)}>
-              <div className="st-emp-avatar" style={{ background: hexToRgba(accent, 0.2) }}>
+              <div className="st-emp-avatar">
                 {emp.firstname[0]}{emp.lastname[0]}
               </div>
               <div className="st-emp-info">
@@ -548,7 +548,7 @@ const SocietyTablet: React.FC<SocietyTabletProps> = ({ visible, onClose, primary
               </div>
               <div className="st-emp-right">
                 <span className={`st-online-dot ${emp.online ? 'st-dot-online' : ''}`} />
-                <ChevronRight size={14} />
+                <Icon name="chevron_right" size={14} />
               </div>
             </div>
           ))}
@@ -566,7 +566,7 @@ const SocietyTablet: React.FC<SocietyTabletProps> = ({ visible, onClose, primary
       {creatingGrade ? (
         <div className="st-grade-create">
           <button className="st-back-btn" onClick={() => setCreatingGrade(false)}>← Annuler</button>
-          <h3 className="st-section-title"><Plus size={16} /> Créer un nouveau grade</h3>
+          <h3 className="st-section-title"><Icon name="add" size={16} /> Créer un nouveau grade</h3>
           <div className="st-form-grid">
             <div className="st-form-group">
               <label>Nom interne</label>
@@ -586,15 +586,15 @@ const SocietyTablet: React.FC<SocietyTabletProps> = ({ visible, onClose, primary
             </div>
           </div>
           <button className="st-action-btn st-promote" onClick={handleCreateGrade} style={{ marginTop: 12 }}>
-            <Plus size={16} /> Créer le grade
+            <Icon name="add" size={16} /> Créer le grade
           </button>
         </div>
       ) : selectedGrade ? (
         <div className="st-grade-detail">
           <button className="st-back-btn" onClick={() => { setSelectedGrade(null); setEditingSalaryType(null); setEditingGradeMeta(false); setConfirmDeleteGrade(null); }}>← Retour à la liste</button>
           <div className="st-detail-header">
-            <div className="st-detail-avatar" style={{ background: hexToRgba(accent, 0.3) }}>
-              <Shield size={20} style={{ color: accent }} />
+            <div className="st-detail-avatar">
+              <Icon name="shield" size={20} />
             </div>
             <div className="st-detail-info">
               <h3>{selectedGrade.label}</h3>
@@ -615,24 +615,24 @@ const SocietyTablet: React.FC<SocietyTabletProps> = ({ visible, onClose, primary
                 </div>
               </div>
               <div className="st-detail-actions" style={{ marginTop: 8 }}>
-                <button className="st-action-btn st-promote" onClick={handleEditGradeMeta}><Save size={14} /> Sauvegarder</button>
-                <button className="st-action-btn st-demote" onClick={() => setEditingGradeMeta(false)}><X size={14} /> Annuler</button>
+                <button className="st-action-btn st-promote" onClick={handleEditGradeMeta}><Icon name="save" size={14} /> Sauvegarder</button>
+                <button className="st-action-btn st-demote" onClick={() => setEditingGradeMeta(false)}><Icon name="close" size={14} /> Annuler</button>
               </div>
             </div>
           ) : (
             <div className="st-detail-actions">
               <button className="st-action-btn st-promote" onClick={() => { setEditingGradeMeta(true); setEditGradeName(selectedGrade.name); setEditGradeLabel(selectedGrade.label); }}>
-                <Pencil size={14} /> Modifier nom/label
+                <Icon name="edit" size={14} /> Modifier nom/label
               </button>
               {selectedGrade.name !== 'boss' && (
                 confirmDeleteGrade === selectedGrade.grade ? (
                   <div className="st-confirm-delete">
                     <span>Confirmer la suppression ?</span>
-                    <button className="st-action-btn st-fire" onClick={() => handleDeleteGrade(selectedGrade.grade)}><Trash2 size={14} /> Confirmer</button>
-                    <button className="st-action-btn st-demote" onClick={() => setConfirmDeleteGrade(null)}><X size={14} /> Annuler</button>
+                    <button className="st-action-btn st-fire" onClick={() => handleDeleteGrade(selectedGrade.grade)}><Icon name="delete" size={14} /> Confirmer</button>
+                    <button className="st-action-btn st-demote" onClick={() => setConfirmDeleteGrade(null)}><Icon name="close" size={14} /> Annuler</button>
                   </div>
                 ) : (
-                  <button className="st-action-btn st-fire" onClick={() => setConfirmDeleteGrade(selectedGrade.grade)}><Trash2 size={14} /> Supprimer le grade</button>
+                  <button className="st-action-btn st-fire" onClick={() => setConfirmDeleteGrade(selectedGrade.grade)}><Icon name="delete" size={14} /> Supprimer le grade</button>
                 )
               )}
             </div>
@@ -646,11 +646,11 @@ const SocietyTablet: React.FC<SocietyTabletProps> = ({ visible, onClose, primary
               {editingSalaryType === 'mensuel' ? (
                 <div className="st-salary-edit">
                   <input type="number" placeholder={`Min: ${data.salaryData?.Mensuel?.min ?? 0} / Max: ${data.salaryData?.Mensuel?.max ?? 0}`} value={salaryInput} onChange={e => setSalaryInput(e.target.value)} />
-                  <button className="st-save-btn" onClick={handleEditSalary}><Save size={14} /></button>
-                  <button className="st-cancel-btn" onClick={() => setEditingSalaryType(null)}><X size={14} /></button>
+                  <button className="st-save-btn" onClick={handleEditSalary}><Icon name="save" size={14} /></button>
+                  <button className="st-cancel-btn" onClick={() => setEditingSalaryType(null)}><Icon name="close" size={14} /></button>
                 </div>
               ) : (
-                <button className="st-edit-salary-btn" onClick={() => { setEditingSalaryType('mensuel'); setSalaryInput(''); }}><Pencil size={14} /> Modifier</button>
+                <button className="st-edit-salary-btn" onClick={() => { setEditingSalaryType('mensuel'); setSalaryInput(''); }}><Icon name="edit" size={14} /> Modifier</button>
               )}
             </div>
             <div className="st-salary-card">
@@ -661,11 +661,11 @@ const SocietyTablet: React.FC<SocietyTabletProps> = ({ visible, onClose, primary
               {editingSalaryType === '30min' ? (
                 <div className="st-salary-edit">
                   <input type="number" placeholder={`Min: ${data.salaryData?.['Pour 30 Min']?.min ?? 0} / Max: ${data.salaryData?.['Pour 30 Min']?.max ?? 0}`} value={salaryInput} onChange={e => setSalaryInput(e.target.value)} />
-                  <button className="st-save-btn" onClick={handleEditSalary}><Save size={14} /></button>
-                  <button className="st-cancel-btn" onClick={() => setEditingSalaryType(null)}><X size={14} /></button>
+                  <button className="st-save-btn" onClick={handleEditSalary}><Icon name="save" size={14} /></button>
+                  <button className="st-cancel-btn" onClick={() => setEditingSalaryType(null)}><Icon name="close" size={14} /></button>
                 </div>
               ) : (
-                <button className="st-edit-salary-btn" onClick={() => { setEditingSalaryType('30min'); setSalaryInput(''); }}><Pencil size={14} /> Modifier</button>
+                <button className="st-edit-salary-btn" onClick={() => { setEditingSalaryType('30min'); setSalaryInput(''); }}><Icon name="edit" size={14} /> Modifier</button>
               )}
             </div>
           </div>
@@ -674,17 +674,17 @@ const SocietyTablet: React.FC<SocietyTabletProps> = ({ visible, onClose, primary
         <div className="st-grade-list">
           {data.grades.length < (data.maxGrades || 8) && (
             <button className="st-add-grade-btn" onClick={() => setCreatingGrade(true)}>
-              <Plus size={16} /> Ajouter un grade
+              <Icon name="add" size={16} /> Ajouter un grade
             </button>
           )}
           {data.grades.map(grade => (
             <div key={grade.grade} className="st-grade-row" onClick={() => setSelectedGrade(grade)}>
-              <div className="st-grade-badge" style={{ background: accentRgba(accent, 20), color: accent }}>{grade.grade}</div>
+              <div className="st-grade-badge">{grade.grade}</div>
               <div className="st-grade-info">
                 <span className="st-grade-name">{grade.label}</span>
                 <span className="st-grade-sub">{grade.name} · Mensuel: {formatMoney(grade.mensuelpay || 0)} · /30min: {formatMoney(grade.salary || 0)}</span>
               </div>
-              <ChevronRight size={14} className="st-chevron" />
+              <Icon name="chevron_right" size={14} className="st-chevron" />
             </div>
           ))}
         </div>
@@ -700,23 +700,23 @@ const SocietyTablet: React.FC<SocietyTabletProps> = ({ visible, onClose, primary
       </div>
       <div className="st-finance-summary">
         <div className="st-fin-card">
-          <Banknote size={20} style={{ color: '#22c55e' }} />
+          <Icon name="payments" size={20} />
           <div>
             <span className="st-fin-label">Argent</span>
-            <span className="st-fin-value" style={{ color: '#22c55e' }}>{formatMoney(data.accounts.cash)}</span>
+            <span className="st-fin-value">{formatMoney(data.accounts.cash)}</span>
           </div>
         </div>
         <div className="st-fin-card">
-          <BadgeDollarSign size={20} style={{ color: '#ef4444' }} />
+          <Icon name="paid" size={20} />
           <div>
             <span className="st-fin-label">Argent sale</span>
-            <span className="st-fin-value" style={{ color: '#ef4444' }}>{formatMoney(data.accounts.dirtycash)}</span>
+            <span className="st-fin-value">{formatMoney(data.accounts.dirtycash)}</span>
           </div>
         </div>
       </div>
       <div className="st-tab-row">
-        <button className={`st-tab ${financeTab === 'manage' ? 'st-tab-active' : ''}`} onClick={() => setFinanceTab('manage')}><ArrowUpDown size={14} /> Opérations</button>
-        <button className={`st-tab ${financeTab === 'history' ? 'st-tab-active' : ''}`} onClick={() => setFinanceTab('history')}><History size={14} /> Historique</button>
+        <button className={`st-tab ${financeTab === 'manage' ? 'st-tab-active' : ''}`} onClick={() => setFinanceTab('manage')}><Icon name="swap_vert" size={14} /> Opérations</button>
+        <button className={`st-tab ${financeTab === 'history' ? 'st-tab-active' : ''}`} onClick={() => setFinanceTab('history')}><Icon name="history" size={14} /> Historique</button>
       </div>
       {financeTab === 'manage' ? (
         <div className="st-finance-manage">
@@ -728,15 +728,15 @@ const SocietyTablet: React.FC<SocietyTabletProps> = ({ visible, onClose, primary
             <input type="number" placeholder="Montant..." value={moneyAmount} onChange={e => setMoneyAmount(e.target.value)} />
           </div>
           <div className="st-money-actions">
-            <button className="st-action-btn st-deposit" onClick={handleDeposit}><TrendingUp size={16} /> Déposer</button>
-            <button className="st-action-btn st-withdraw" onClick={handleWithdraw}><TrendingDown size={16} /> Retirer</button>
+            <button className="st-action-btn st-deposit" onClick={handleDeposit}><Icon name="trending_up" size={16} /> Déposer</button>
+            <button className="st-action-btn st-withdraw" onClick={handleWithdraw}><Icon name="trending_down" size={16} /> Retirer</button>
           </div>
         </div>
       ) : (
         <div className="st-finance-history">
           <div className="st-history-filters">
             <div className="st-search-bar st-search-sm">
-              <Search size={14} />
+              <Icon name="search" size={14} />
               <input type="text" placeholder="Rechercher..." value={historySearch} onChange={e => setHistorySearch(e.target.value)} />
             </div>
             <div className="st-filter-row">
@@ -753,12 +753,12 @@ const SocietyTablet: React.FC<SocietyTabletProps> = ({ visible, onClose, primary
             ) : filteredHistory.map((entry, i) => (
               <div key={i} className="st-history-row">
                 <div className={`st-hist-icon ${entry.count >= 0 ? 'st-hist-in' : 'st-hist-out'}`}>
-                  {entry.count >= 0 ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
+                  {entry.count >= 0 ? <Icon name="trending_up" size={14} /> : <Icon name="trending_down" size={14} />}
                 </div>
                 <div className="st-hist-info">
                   <span className="st-hist-label">{entry.label}</span>
                   <span className="st-hist-sub">{entry.info.replace(/~n~/g, ' · ').replace(/~[a-z]~/g, '')}</span>
-                  {entry.time && <span className="st-hist-time"><Clock size={10} /> {entry.time}</span>}
+                  {entry.time && <span className="st-hist-time"><Icon name="schedule" size={10} /> {entry.time}</span>}
                 </div>
                 <span className={`st-hist-amount ${entry.count >= 0 ? 'st-positive' : 'st-negative'}`}>
                   {entry.count >= 0 ? '+' : ''}{formatMoney(entry.count)}
@@ -779,24 +779,24 @@ const SocietyTablet: React.FC<SocietyTabletProps> = ({ visible, onClose, primary
       </div>
       <div className="st-settings-sections">
         <div className="st-section">
-          <h3><Pencil size={16} /> Général</h3>
+          <h3><Icon name="edit" size={16} /> Général</h3>
           <button className="st-setting-btn" onClick={handleRename}>
-            <FileText size={16} /><span>Changer le nom de l'entreprise</span><ChevronRight size={14} />
+            <Icon name="description" size={16} /><span>Changer le nom de l'entreprise</span><Icon name="chevron_right" size={14} />
           </button>
         </div>
         {data.canLaunder && (
           <div className="st-section">
-            <h3><RefreshCw size={16} /> Blanchiment d'argent</h3>
+            <h3><Icon name="refresh" size={16} /> Blanchiment d'argent</h3>
             <p className="st-section-desc">Rendement : {data.blanchimentConfig.pourcentage}% · Délai : {data.blanchimentConfig.delai} min</p>
             <div className="st-launder-row">
               <input type="number" placeholder="Montant à blanchir..." value={launderAmount} onChange={e => setLaunderAmount(e.target.value)} />
-              <button className="st-action-btn st-launder" onClick={handleLaunder}><RefreshCw size={14} /> Blanchir</button>
+              <button className="st-action-btn st-launder" onClick={handleLaunder}><Icon name="refresh" size={14} /> Blanchir</button>
             </div>
           </div>
         )}
         {data.canBuyDrinks && data.drinks.length > 0 && (
           <div className="st-section">
-            <h3><Wine size={16} /> Boissons pour le frigo</h3>
+            <h3><Icon name="wine_bar" size={16} /> Boissons pour le frigo</h3>
             <div className="st-shop-list">
               {data.drinks.map(drink => (
                 <div key={drink.value} className="st-shop-item">
@@ -815,7 +815,7 @@ const SocietyTablet: React.FC<SocietyTabletProps> = ({ visible, onClose, primary
         )}
         {data.canBuyHeals && data.heals.length > 0 && (
           <div className="st-section">
-            <h3><Heart size={16} /> Soins pour la pharmacie</h3>
+            <h3><Icon name="favorite" size={16} /> Soins pour la pharmacie</h3>
             <div className="st-shop-list">
               {data.heals.map(heal => (
                 <div key={heal.value} className="st-shop-item">
@@ -834,7 +834,7 @@ const SocietyTablet: React.FC<SocietyTabletProps> = ({ visible, onClose, primary
         )}
         {Object.keys(data.politique).length > 0 && (
           <div className="st-section">
-            <h3><Landmark size={16} /> Politiques appliquées</h3>
+            <h3><Icon name="account_balance" size={16} /> Politiques appliquées</h3>
             <div className="st-politique-list">
               {Object.entries(data.politique).map(([key, value]) => (
                 <div key={key} className="st-politique-item">
@@ -852,19 +852,19 @@ const SocietyTablet: React.FC<SocietyTabletProps> = ({ visible, onClose, primary
         )}
         {data.isMecano && (
           <div className="st-section">
-            <h3><History size={16} /> Historique Customs</h3>
-            <button className="st-action-btn st-promote" onClick={handleLoadCustomHistory} style={{ marginBottom: 8 }}><RefreshCw size={14} /> Charger l'historique</button>
+            <h3><Icon name="history" size={16} /> Historique Customs</h3>
+            <button className="st-action-btn st-promote" onClick={handleLoadCustomHistory} style={{ marginBottom: 8 }}><Icon name="refresh" size={14} /> Charger l'historique</button>
             {data.customHistory.length > 0 && (
               <>
                 <div className="st-search-bar st-search-sm" style={{ marginBottom: 8 }}>
-                  <Search size={14} />
+                  <Icon name="search" size={14} />
                   <input type="text" placeholder="Rechercher..." value={customHistorySearch} onChange={e => setCustomHistorySearch(e.target.value)} />
                 </div>
                 <div className="st-history-list" style={{ maxHeight: 300 }}>
                   {filteredCustomHistory.map((entry, i) => (
                     <div key={i} className="st-history-row">
                       <div className={`st-hist-icon ${entry.count >= 0 ? 'st-hist-in' : 'st-hist-out'}`}>
-                        {entry.count >= 0 ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
+                        {entry.count >= 0 ? <Icon name="trending_up" size={14} /> : <Icon name="trending_down" size={14} />}
                       </div>
                       <div className="st-hist-info">
                         <span className="st-hist-label">{entry.label}</span>
@@ -891,9 +891,9 @@ const SocietyTablet: React.FC<SocietyTabletProps> = ({ visible, onClose, primary
         <span className="st-page-subtitle">Gestion de la ville</span>
       </div>
       <div className="st-tab-row">
-        <button className={`st-tab ${govTab === 'enterprises' ? 'st-tab-active' : ''}`} onClick={() => { setGovTab('enterprises'); setSelectedEnterprise(null); }}><Building2 size={14} /> Entreprises</button>
-        <button className={`st-tab ${govTab === 'economy' ? 'st-tab-active' : ''}`} onClick={() => setGovTab('economy')}><DollarSign size={14} /> Économie</button>
-        <button className={`st-tab ${govTab === 'city' ? 'st-tab-active' : ''}`} onClick={() => setGovTab('city')}><Zap size={14} /> Ville</button>
+        <button className={`st-tab ${govTab === 'enterprises' ? 'st-tab-active' : ''}`} onClick={() => { setGovTab('enterprises'); setSelectedEnterprise(null); }}><Icon name="apartment" size={14} /> Entreprises</button>
+        <button className={`st-tab ${govTab === 'economy' ? 'st-tab-active' : ''}`} onClick={() => setGovTab('economy')}><Icon name="payments" size={14} /> Économie</button>
+        <button className={`st-tab ${govTab === 'city' ? 'st-tab-active' : ''}`} onClick={() => setGovTab('city')}><Icon name="bolt" size={14} /> Ville</button>
       </div>
       {govTab === 'enterprises' && !selectedEnterprise && (
         <div className="st-enterprise-list">
@@ -904,7 +904,7 @@ const SocietyTablet: React.FC<SocietyTabletProps> = ({ visible, onClose, primary
                 <span className="st-ent-name">{ent.label}</span>
                 <span className="st-ent-sub">{ent.name} · {ent.employeeCount} employé(s)</span>
               </div>
-              <ChevronRight size={14} className="st-chevron" />
+              <Icon name="chevron_right" size={14} className="st-chevron" />
             </div>
           ))}
         </div>
@@ -913,8 +913,8 @@ const SocietyTablet: React.FC<SocietyTabletProps> = ({ visible, onClose, primary
         <div className="st-enterprise-detail">
           <button className="st-back-btn" onClick={() => setSelectedEnterprise(null)}>← Retour aux entreprises</button>
           <div className="st-detail-header">
-            <div className="st-detail-avatar" style={{ background: hexToRgba(accent, 0.3) }}>
-              <Building2 size={20} style={{ color: accent }} />
+            <div className="st-detail-avatar">
+              <Icon name="apartment" size={20} />
             </div>
             <div className="st-detail-info">
               <h3>{selectedEnterprise.label}</h3>
@@ -925,11 +925,11 @@ const SocietyTablet: React.FC<SocietyTabletProps> = ({ visible, onClose, primary
             </div>
           </div>
           <div className="st-detail-actions">
-            <button className="st-action-btn st-promote" onClick={() => handleChangeEnterpriseName(selectedEnterprise)}><Pencil size={16} /> Changer le nom</button>
+            <button className="st-action-btn st-promote" onClick={() => handleChangeEnterpriseName(selectedEnterprise)}><Icon name="edit" size={16} /> Changer le nom</button>
           </div>
           {selectedEnterprise.politique && Object.keys(selectedEnterprise.politique).length > 0 && (
             <div className="st-section" style={{ marginTop: 16 }}>
-              <h3><Landmark size={16} /> Politiques</h3>
+              <h3><Icon name="account_balance" size={16} /> Politiques</h3>
               <div className="st-politique-list">
                 {Object.entries(selectedEnterprise.politique).map(([key, value]) => (
                   <div key={key} className="st-politique-item">
@@ -947,7 +947,7 @@ const SocietyTablet: React.FC<SocietyTabletProps> = ({ visible, onClose, primary
       {govTab === 'economy' && (
         <div className="st-economy">
           <div className="st-section">
-            <h3><Banknote size={16} /> Salaires</h3>
+            <h3><Icon name="payments" size={16} /> Salaires</h3>
             <div className="st-eco-grid">
               <div className="st-eco-item"><span>SMIC Mensuel</span><span className="st-eco-value">{formatMoney(data.salaryData?.Mensuel?.min ?? 0)}</span><button className="st-eco-btn" onClick={() => handleChangeSalary('Mensuel', 'min')}>Modifier</button></div>
               <div className="st-eco-item"><span>SMIC / 30 Min</span><span className="st-eco-value">{formatMoney(data.salaryData?.['Pour 30 Min']?.min ?? 0)}</span><button className="st-eco-btn" onClick={() => handleChangeSalary('Pour 30 Min', 'min')}>Modifier</button></div>
@@ -955,7 +955,7 @@ const SocietyTablet: React.FC<SocietyTabletProps> = ({ visible, onClose, primary
             </div>
           </div>
           <div className="st-section">
-            <h3><Percent size={16} /> Taxes</h3>
+            <h3><Icon name="percent" size={16} /> Taxes</h3>
             <div className="st-eco-grid">
               <div className="st-eco-item"><span>Retraits</span><span className="st-eco-value">{data.taxesData?.retrait ?? 0}%</span><button className="st-eco-btn" onClick={() => handleChangeTax('retrait')}>Modifier</button></div>
               <div className="st-eco-item"><span>Gains</span><span className="st-eco-value">{data.taxesData?.gains ?? 0}%</span><button className="st-eco-btn" onClick={() => handleChangeTax('gains')}>Modifier</button></div>
@@ -968,8 +968,8 @@ const SocietyTablet: React.FC<SocietyTabletProps> = ({ visible, onClose, primary
       {govTab === 'city' && (
         <div className="st-city">
           <div className="st-section">
-            <h3><Zap size={16} /> Services de la ville</h3>
-            <button className="st-setting-btn" onClick={handleToggleElectricity}><Zap size={16} /><span>Électricité de la ville</span><Power size={14} /></button>
+            <h3><Icon name="bolt" size={16} /> Services de la ville</h3>
+            <button className="st-setting-btn" onClick={handleToggleElectricity}><Icon name="bolt" size={16} /><span>Électricité de la ville</span><Icon name="power_settings_new" size={14} /></button>
           </div>
         </div>
       )}
@@ -993,77 +993,77 @@ const SocietyTablet: React.FC<SocietyTabletProps> = ({ visible, onClose, primary
 
       <div className="st-cityinfo-sections">
         <div className="st-section">
-          <h3><Banknote size={16} /> Salaires</h3>
+          <h3><Icon name="payments" size={16} /> Salaires</h3>
           <p className="st-section-desc">Grille salariale en vigueur sur le territoire</p>
           <div className="st-info-grid">
             <div className="st-info-item">
-              <div className="st-info-icon" style={{ background: 'rgba(34,197,94,0.12)' }}>
-                <DollarSign size={16} style={{ color: '#22c55e' }} />
+              <div className="st-info-icon">
+                <Icon name="payments" size={16} />
               </div>
               <div className="st-info-text">
                 <span className="st-info-label">SMIC Mensuel</span>
-                <span className="st-info-value" style={{ color: '#22c55e' }}>{formatMoney(data.salaryData?.Mensuel?.min ?? 0)}</span>
+                <span className="st-info-value">{formatMoney(data.salaryData?.Mensuel?.min ?? 0)}</span>
               </div>
             </div>
             <div className="st-info-item">
-              <div className="st-info-icon" style={{ background: 'rgba(59,130,246,0.12)' }}>
-                <Clock size={16} style={{ color: '#3b82f6' }} />
+              <div className="st-info-icon">
+                <Icon name="schedule" size={16} />
               </div>
               <div className="st-info-text">
                 <span className="st-info-label">SMIC / 30 Min</span>
-                <span className="st-info-value" style={{ color: '#3b82f6' }}>{formatMoney(data.salaryData?.['Pour 30 Min']?.min ?? 0)}</span>
+                <span className="st-info-value">{formatMoney(data.salaryData?.['Pour 30 Min']?.min ?? 0)}</span>
               </div>
             </div>
             <div className="st-info-item">
-              <div className="st-info-icon" style={{ background: 'rgba(245,158,11,0.12)' }}>
-                <TrendingUp size={16} style={{ color: '#f59e0b' }} />
+              <div className="st-info-icon">
+                <Icon name="trending_up" size={16} />
               </div>
               <div className="st-info-text">
                 <span className="st-info-label">Max Primes</span>
-                <span className="st-info-value" style={{ color: '#f59e0b' }}>{formatMoney(data.salaryData?.Primes?.max ?? 0)}</span>
+                <span className="st-info-value">{formatMoney(data.salaryData?.Primes?.max ?? 0)}</span>
               </div>
             </div>
           </div>
         </div>
 
         <div className="st-section">
-          <h3><Percent size={16} /> Taxes en vigueur</h3>
+          <h3><Icon name="percent" size={16} /> Taxes en vigueur</h3>
           <p className="st-section-desc">Pourcentages appliqués sur les différentes transactions</p>
           <div className="st-info-grid">
             <div className="st-info-item">
-              <div className="st-info-icon" style={{ background: 'rgba(239,68,68,0.12)' }}>
-                <TrendingDown size={16} style={{ color: '#ef4444' }} />
+              <div className="st-info-icon">
+                <Icon name="trending_down" size={16} />
               </div>
               <div className="st-info-text">
                 <span className="st-info-label">Taxes sur les retraits</span>
-                <span className="st-info-value" style={{ color: '#ef4444' }}>{data.taxesData?.retrait ?? 0}%</span>
+                <span className="st-info-value">{data.taxesData?.retrait ?? 0}%</span>
               </div>
             </div>
             <div className="st-info-item">
-              <div className="st-info-icon" style={{ background: 'rgba(34,197,94,0.12)' }}>
-                <TrendingUp size={16} style={{ color: '#22c55e' }} />
+              <div className="st-info-icon">
+                <Icon name="trending_up" size={16} />
               </div>
               <div className="st-info-text">
                 <span className="st-info-label">Taxes sur les gains</span>
-                <span className="st-info-value" style={{ color: '#22c55e' }}>{data.taxesData?.gains ?? 0}%</span>
+                <span className="st-info-value">{data.taxesData?.gains ?? 0}%</span>
               </div>
             </div>
             <div className="st-info-item">
-              <div className="st-info-icon" style={{ background: 'rgba(168,85,247,0.12)' }}>
-                <Banknote size={16} style={{ color: '#a855f7' }} />
+              <div className="st-info-icon">
+                <Icon name="payments" size={16} />
               </div>
               <div className="st-info-text">
                 <span className="st-info-label">Taxes sur les salaires</span>
-                <span className="st-info-value" style={{ color: '#a855f7' }}>{data.taxesData?.salaire ?? 0}%</span>
+                <span className="st-info-value">{data.taxesData?.salaire ?? 0}%</span>
               </div>
             </div>
             <div className="st-info-item">
-              <div className="st-info-icon" style={{ background: 'rgba(6,182,212,0.12)' }}>
-                <Percent size={16} style={{ color: '#06b6d4' }} />
+              <div className="st-info-icon">
+                <Icon name="percent" size={16} />
               </div>
               <div className="st-info-text">
                 <span className="st-info-label">TVA</span>
-                <span className="st-info-value" style={{ color: '#06b6d4' }}>{data.taxesData?.tva ?? 0}%</span>
+                <span className="st-info-value">{data.taxesData?.tva ?? 0}%</span>
               </div>
             </div>
           </div>
@@ -1080,14 +1080,14 @@ const SocietyTablet: React.FC<SocietyTabletProps> = ({ visible, onClose, primary
       </div>
       {data.properties.length === 0 && !selectedProperty ? (
         <div className="st-empty">
-          <button className="st-action-btn st-promote" onClick={handleLoadProperties}><RefreshCw size={14} /> Charger les propriétés</button>
+          <button className="st-action-btn st-promote" onClick={handleLoadProperties}><Icon name="refresh" size={14} /> Charger les propriétés</button>
         </div>
       ) : selectedProperty ? (
         <div className="st-property-detail">
           <button className="st-back-btn" onClick={() => setSelectedProperty(null)}>← Retour à la liste</button>
           <div className="st-detail-header">
-            <div className="st-detail-avatar" style={{ background: hexToRgba(accent, 0.3) }}>
-              <MapPin size={20} style={{ color: accent }} />
+            <div className="st-detail-avatar">
+              <Icon name="location_on" size={20} />
             </div>
             <div className="st-detail-info">
               <h3>{selectedProperty.label}</h3>
@@ -1103,20 +1103,20 @@ const SocietyTablet: React.FC<SocietyTabletProps> = ({ visible, onClose, primary
             <div className="st-info-item"><span className="st-info-label">Immeuble</span><span className="st-info-value">{selectedProperty.immeuble === '0' ? 'Aucun' : selectedProperty.immeuble}</span></div>
           </div>
           <div className="st-detail-actions">
-            <button className="st-action-btn st-fire" onClick={() => handleDeleteProperty(selectedProperty)}><Trash2 size={14} /> Supprimer</button>
+            <button className="st-action-btn st-fire" onClick={() => handleDeleteProperty(selectedProperty)}><Icon name="delete" size={14} /> Supprimer</button>
             {selectedProperty.isBuy ? (
-              <button className="st-action-btn st-demote" onClick={() => handleEvictProperty(selectedProperty)}><UserMinus size={14} /> Virer le propriétaire</button>
+              <button className="st-action-btn st-demote" onClick={() => handleEvictProperty(selectedProperty)}><Icon name="person_remove" size={14} /> Virer le propriétaire</button>
             ) : (
               <>
-                <button className="st-action-btn st-promote" onClick={() => handleAssignProperty(selectedProperty, false)}><UserPlus size={14} /> Attribuer au joueur proche</button>
-                <button className="st-action-btn st-promote" onClick={() => handleAssignProperty(selectedProperty, true)}><UserPlus size={14} /> Attribuer à vous</button>
+                <button className="st-action-btn st-promote" onClick={() => handleAssignProperty(selectedProperty, false)}><Icon name="person_add" size={14} /> Attribuer au joueur proche</button>
+                <button className="st-action-btn st-promote" onClick={() => handleAssignProperty(selectedProperty, true)}><Icon name="person_add" size={14} /> Attribuer à vous</button>
               </>
             )}
           </div>
         </div>
       ) : (
         <div className="st-property-list">
-          <button className="st-action-btn st-promote" onClick={handleLoadProperties} style={{ marginBottom: 12 }}><RefreshCw size={14} /> Rafraîchir</button>
+          <button className="st-action-btn st-promote" onClick={handleLoadProperties} style={{ marginBottom: 12 }}><Icon name="refresh" size={14} /> Rafraîchir</button>
           {data.properties.map(prop => (
             <div key={prop.id} className="st-property-row" onClick={() => setSelectedProperty(prop)}>
               <div className={`st-ent-status ${prop.isBuy ? 'st-ent-on' : 'st-ent-off'}`} />
@@ -1124,7 +1124,7 @@ const SocietyTablet: React.FC<SocietyTabletProps> = ({ visible, onClose, primary
                 <span className="st-ent-name">{prop.label} ({prop.id})</span>
                 <span className="st-ent-sub">{prop.isBuy ? 'Vendu' : 'Disponible'} · {formatMoney(prop.price)}</span>
               </div>
-              <ChevronRight size={14} className="st-chevron" />
+              <Icon name="chevron_right" size={14} className="st-chevron" />
             </div>
           ))}
         </div>
@@ -1146,56 +1146,34 @@ const SocietyTablet: React.FC<SocietyTabletProps> = ({ visible, onClose, primary
     }
   };
 
+  const pageLabel = visiblePages.find(p => p.id === currentPage)?.label || 'Accueil';
+
   return (
-    <div className={`st-overlay ${hiding ? 'st-hiding' : ''}`} style={{ ...stAccentVars, '--st-accent-rgb': accentRgb } as React.CSSProperties}>
-      <div className="st-container">
-        <div className="st-sidebar">
-          <div 
-            className="st-sidebar-brand-hero"
-            style={{ background: `linear-gradient(160deg, ${data.brandBg || accent} 0%, ${(data.brandBg || accent)}dd 60%, rgba(0,0,0,0.4) 100%)` }}
-          >
-            <div className="st-sidebar-brand-hero-shine" />
-            <div className="st-sidebar-brand-hero-inner">
-              {data.brandLogo ? (
-                <img
-                  className="st-sidebar-brand-logo"
-                  src={data.brandLogo}
-                  alt={data.societyLabel}
-                  onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
-                />
-              ) : (
-                <div className="st-sidebar-brand-logo-fallback"><Store size={24} style={{ color: '#fff' }} /></div>
-              )}
-              <div className="st-sidebar-brand-hero-text">
-                <h2>{data.societyLabel}</h2>
-                <p>{data.brandTagline || data.playerGradeLabel}</p>
-              </div>
-            </div>
-          </div>
-          <nav className="st-sidebar-nav">
-            {visiblePages.map(page => (
-              <button key={page.id} className={`st-nav-btn ${currentPage === page.id ? 'st-nav-active' : ''}`} onClick={() => navigateTo(page.id)}>
-                {page.icon}
-                <span>{page.label}</span>
-                {currentPage === page.id && <div className="st-nav-indicator" style={{ background: accent }} />}
-              </button>
-            ))}
-          </nav>
-          <div className="st-sidebar-footer">
-            <button className="st-close-btn" onClick={handleClose}><X size={16} /> Fermer</button>
-          </div>
-        </div>
-        <div className={`st-content ${pageTransition ? 'st-page-trans' : ''}`}>
-          {renderPage()}
-        </div>
-      </div>
+    <>
+      <TabletShell
+        className="st-v3"
+        apps={visiblePages.map(p => ({ id: p.id, label: p.label, icon: p.icon }))}
+        active={currentPage}
+        onSelect={(id) => navigateTo(id as SocietyPage)}
+        logo={data.brandLogo}
+        eyebrow={currentPage === 'home'
+          ? <>Entreprise · {data.playerGradeLabel}</>
+          : <>{data.societyLabel} · {data.playerGradeLabel}</>}
+        title={currentPage === 'home' ? data.societyLabel : pageLabel}
+        hiding={hiding}
+        accent={accent}
+      >
+        {currentPage === 'home'
+          ? renderPage()
+          : <div className="st-v3-legacy" style={{ zoom: screenScale } as React.CSSProperties}>{renderPage()}</div>}
+      </TabletShell>
       {notification && (
-        <div className={`st-notif ${notification.type === 'success' ? 'st-notif-success' : 'st-notif-error'}`}>
-          {notification.type === 'success' ? <CheckCircle2 size={16} /> : <XCircle size={16} />}
+        <div className={`st-notif st-v3-notif ${notification.type === 'success' ? 'st-notif-success' : 'st-notif-error'}`}>
+          <Icon name={notification.type === 'success' ? 'check_circle' : 'error'} size={18} />
           {notification.message}
         </div>
       )}
-    </div>
+    </>
   );
 };
 

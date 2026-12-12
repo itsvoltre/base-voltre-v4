@@ -1,0 +1,439 @@
+/* Généré par refonte-ui/outils/neutralise.py depuis IllegalTablet.css — surcharge DA Voltre (11/12/2026). Retouches à la main en bas du fichier. */
+
+.vt-tablet .tablet-container {
+  background: var(--vt-surface);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.vt-tablet .tablet-sidebar {
+  border-right-color: transparent;
+}
+
+.vt-tablet .tablet-sidebar-header {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .tablet-sidebar-xp {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .tablet-sidebar-item {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .tablet-sidebar-footer {
+  border-top-color: transparent;
+}
+
+.vt-tablet .tablet-close-btn {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .tablet-close-btn:hover {
+  background: var(--vt-surface-hover);
+  border-color: transparent;
+  color: var(--vt-text);
+}
+
+.vt-tablet .tablet-home-header {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-home-level-badge {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-home-xp-section {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-home-max-level {
+  color: var(--vt-text);
+}
+
+.vt-tablet .tablet-home-stat {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-home-unlocks {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-home-unlock-item.unlocked {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-home-next-unlock {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-home-group-stats {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-home-group-stat-fill {
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .tablet-home-dirty-money {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-home-dirty-money-item {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-home-description {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-members-quick-actions {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-quick-action-btn {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .tablet-quick-action-btn.recruit:hover {
+  background: var(--vt-surface-hover);
+}
+
+.vt-tablet .tablet-quick-action-btn.promote:hover {
+  background: var(--vt-surface-hover);
+}
+
+.vt-tablet .tablet-quick-action-btn.demote:hover {
+  background: var(--vt-surface-hover);
+}
+
+.vt-tablet .tablet-member-item {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-member-item.clickable:hover {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-member-avatar-small {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-member-dot.online {
+  background: var(--vt-surface);
+  box-shadow: none;
+}
+
+.vt-tablet .tablet-back-btn {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .tablet-member-detail-header {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-member-avatar {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-member-status.online {
+  color: var(--vt-text);
+}
+
+.vt-tablet .tablet-grade-btn {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .tablet-grade-btn.active {
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .tablet-kick-btn {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .tablet-rank-item {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-rank-item.clickable:hover {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-rank-detail-header {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-rank-boss-note {
+  background: var(--vt-surface);
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-perm-item {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-perm-toggle.on {
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .tablet-delete-grade-btn {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .tablet-add-grade-btn {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .tablet-add-grade-form {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-add-grade-form input {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .tablet-add-grade-form input:focus {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-add-grade-confirm {
+  font-family: var(--vt-font);
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .tablet-add-grade-cancel {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .tablet-mission-card {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-mission-card:hover {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-mission-card.completed {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-mission-xp {
+  color: var(--vt-text);
+}
+
+.vt-tablet .tablet-mission-accept-btn {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .tablet-mission-claim-btn {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .tablet-mission-claim-btn:hover {
+  background: var(--vt-surface-hover);
+}
+
+.vt-tablet .tablet-ranking-item {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-ranking-item.own {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-ranking-item.own .tablet-ranking-level-number {
+  color: var(--vt-text);
+}
+
+.vt-tablet .tablet-territory-card {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-territory-card.owned {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-territory-owned-badge {
+  color: var(--vt-text);
+  background: var(--vt-surface);
+}
+
+.vt-tablet .tablet-territory-progress-fill {
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .tablet-territory-progress-fill.owned {
+  background: var(--vt-accent);
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .tablet-territory-progress-text.owned-text {
+  color: var(--vt-text);
+}
+
+.vt-tablet .tablet-notification.success {
+  background: var(--vt-surface);
+  border-color: transparent;
+  color: var(--vt-text);
+}
+
+.vt-tablet .tablet-notification.error {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-home-color-section {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-home-color-preview {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-home-color-swatch {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-home-color-swatch:hover {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-home-color-swatch.active {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.vt-tablet .tablet-home-color-custom {
+  border-top-color: transparent;
+}
+
+.vt-tablet .tablet-home-color-custom input[type="color"]::-webkit-color-swatch {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-action-item {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .tablet-action-item:hover {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-action-item:hover .tablet-action-icon {
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .tablet-home-tier-section {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-home-tier-badge {
+  border-left-color: transparent;
+}
+
+.vt-tablet .tablet-create-group-sidebar {
+  border-right-color: transparent;
+}
+
+.vt-tablet .tablet-create-group-tier-preview {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-create-group-tier-badge {
+  border-left-color: transparent;
+}
+
+.vt-tablet .tablet-create-group-tiers-overview {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-create-group-tier-item {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-create-group-tier-item.current {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-create-group-form {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-create-group-field input {
+  border-color: transparent;
+  color: var(--vt-text);
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .tablet-create-group-field input:focus {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-create-group-field.has-error input {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-create-group-field.has-success input {
+  border-color: transparent;
+  background: var(--vt-surface);
+}
+
+.vt-tablet .tablet-create-group-success {
+  color: var(--vt-text);
+}
+
+.vt-tablet .tablet-create-group-price {
+  background: var(--vt-surface);
+  border-color: transparent;
+  color: var(--vt-text);
+}
+
+.vt-tablet .tablet-create-group-submit {
+  background: var(--vt-surface);
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .tablet-create-group-submit:hover:not(:disabled) {
+  box-shadow: none;
+}
+
+.vt-tablet .tablet-blackmarket-warning {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-blackmarket-section h3 {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .tablet-bm-card {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-bm-card:hover {
+  border-color: transparent;
+}
+
+.vt-tablet .tablet-bm-card-label {
+  color: var(--vt-text);
+}
+
+.vt-tablet .tablet-bm-qty-btn {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .tablet-bm-buy-btn {
+  font-family: var(--vt-font);
+}

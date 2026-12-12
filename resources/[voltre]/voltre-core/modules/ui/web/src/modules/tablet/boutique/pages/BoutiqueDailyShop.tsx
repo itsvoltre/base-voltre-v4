@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { DailyShopItem, RarityLevel } from '../types';
-import { Clock, Car, Swords, ShoppingBag } from 'lucide-react';
+import { Icon } from '@/kit';
 import { packBento, RARITY_NATURAL_CELLS, SIZE_TO_CELLS } from '../utils/bentoPacker';
 
 interface BoutiqueDailyShopProps {
@@ -58,7 +58,7 @@ const BoutiqueDailyShop: React.FC<BoutiqueDailyShopProps> = ({ items, onItemClic
           <p className="bq-page-sub">{items.length} items uniques renouvelés chaque jour</p>
         </div>
         <div className="bq-page-timer">
-          <Clock size={15} />
+          <Icon name="schedule" size={15} />
           <span>{timeLeft}</span>
         </div>
       </div>
@@ -92,11 +92,11 @@ const BoutiqueDailyShop: React.FC<BoutiqueDailyShopProps> = ({ items, onItemClic
                 <img src={item.image} alt={item.label} className="bq-pcard-img" />
               ) : (
                 <div className="bq-pcard-placeholder">
-                  {item.type === 'vehicle' ? <Car size={48} /> : <Swords size={48} />}
+                  {item.type === 'vehicle' ? <Icon name="directions_car" size={48} /> : <Icon name="swords" size={48} />}
                 </div>
               )}
 
-              {/* <div className="bq-pcard-rarity" style={{ color: rarityColor, borderColor: `${rarityColor}55` }}>
+              {/* <div className="bq-pcard-rarity">
                 {RARITY_LABELS[item.rarity]}
               </div> */}
 
@@ -125,7 +125,7 @@ const BoutiqueDailyShop: React.FC<BoutiqueDailyShopProps> = ({ items, onItemClic
 
       {items.length === 0 && (
         <div className="boutique-empty">
-          <ShoppingBag size={48} className="boutique-empty-icon" />
+          <Icon name="shopping_bag" size={48} className="boutique-empty-icon" />
           <p>La boutique du jour est en cours de chargement...</p>
         </div>
       )}

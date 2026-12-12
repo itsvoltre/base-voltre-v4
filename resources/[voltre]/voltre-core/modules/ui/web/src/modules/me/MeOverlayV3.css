@@ -1,0 +1,38 @@
+/* /me v3 — DA du 11/12/2026 (refonte-ui/DA-VOLTRE.md).
+   MeOverlayV3.gen.css est produit par refonte-ui/outils/neutralise.py (ne pas le retoucher) ;
+   les retouches à la main sont ici. Le texte reste sur une bande noire translucide,
+   en blanc, à côté de la tête du joueur ; plus de reflet ni d'ombre. Même écriture
+   lettre par lettre. Tailles en --vt-u (1/1920 de l'écran). */
+
+#root .me-overlay { font-family: var(--vt-font); }
+
+#root .me-bubble,
+#root .me-bubble-admin {
+  transform: translate(calc(var(--vt-u) * 20), -48%);
+  max-width: calc(var(--vt-u) * 340);
+  min-width: calc(var(--vt-u) * 96);
+  padding: calc(var(--vt-u) * 8) calc(var(--vt-u) * 14) calc(var(--vt-u) * 9);
+  border: 0;
+  border-radius: var(--vt-r-btn) var(--vt-r-btn) var(--vt-r-btn) calc(var(--vt-u) * 3);
+  background: rgba(0, 0, 0, 0.66);
+  box-shadow: none;
+  color: var(--vt-text);
+  font-family: var(--vt-font);
+  font-size: calc(var(--vt-u) * 16);
+  font-weight: 600;
+  line-height: 1.25;
+  animation: meV3In 0.3s var(--vt-ease);
+}
+/* Action du staff : même bande, texte en gras */
+#root .me-bubble-admin { font-weight: 800; }
+#root .me-bubble::before { display: none; }
+#root .me-bubble-exiting { animation: meV3Out 0.26s var(--vt-ease) 0.18s both; }
+
+@keyframes meV3In {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes meV3Out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}

@@ -1,0 +1,192 @@
+/* Généré par refonte-ui/outils/neutralise.py depuis CraftTablet.css — surcharge DA Voltre (11/12/2026). Retouches à la main en bas du fichier. */
+
+.vt-tablet .ct-overlay {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .ct-container {
+  background: var(--vt-surface);
+  border-color: transparent;
+  box-shadow: none;
+  font-family: var(--vt-font);
+  color: var(--vt-text);
+}
+
+.vt-tablet .ct-header {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .ct-header-icon {
+  background: var(--vt-surface);
+  border-color: transparent;
+  color: var(--vt-text);
+}
+
+.vt-tablet .ct-toolbar {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .ct-search {
+  border-color: transparent;
+}
+
+.vt-tablet .ct-search input {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .ct-cat-btn {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .ct-cat-active {
+  border-color: transparent;
+}
+
+.vt-tablet .ct-recipe-list {
+  border-right-color: transparent;
+}
+
+.vt-tablet .ct-recipe-row {
+  border-color: transparent;
+}
+
+.vt-tablet .ct-recipe-selected {
+  border-color: transparent;
+}
+
+.vt-tablet .ct-status-ok {
+  color: var(--vt-text);
+}
+
+.vt-tablet .ct-ingredients {
+  border-color: transparent;
+}
+
+.vt-tablet .ct-ing-ok {
+  background: var(--vt-surface);
+}
+
+.vt-tablet .ct-ing-miss {
+  background: var(--vt-surface);
+}
+
+.vt-tablet .ct-ing-ok .ct-ing-count {
+  color: var(--vt-text);
+}
+
+.vt-tablet .ct-ing-miss .ct-ing-count {
+  color: var(--vt-text);
+}
+
+.vt-tablet .ct-craft-btn {
+  font-family: var(--vt-font);
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .ct-crafting-bar {
+  border-color: transparent;
+  color: var(--vt-text);
+}
+
+.vt-tablet .ct-progress-fill {
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .ct-header-branded {
+  background: var(--vt-surface);
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .ct-brand-logo {
+  border-color: transparent;
+}
+
+.vt-tablet .ct-tab-btn {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .ct-tab-active {
+  background: var(--vt-accent);
+  border-color: transparent;
+  color: var(--vt-text);
+}
+
+.vt-tablet .ct-tab-badge {
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .ct-order-card {
+  border-color: transparent;
+}
+
+.vt-tablet .ct-order-pending {
+  border-color: transparent;
+  background: var(--vt-surface);
+}
+
+.vt-tablet .ct-order-preparing {
+  border-color: transparent;
+  background: var(--vt-surface);
+}
+
+.vt-tablet .ct-order-ready {
+  border-color: transparent;
+  background: var(--vt-surface);
+}
+
+.vt-tablet .ct-order-status-ready {
+  color: var(--vt-text);
+  background: var(--vt-surface);
+}
+
+.vt-tablet .ct-order-delivered {
+  border-color: transparent;
+  background: var(--vt-surface);
+}
+
+.vt-tablet .ct-order-total {
+  color: var(--vt-text);
+}
+
+.vt-tablet .ct-order-items {
+  border-top-color: transparent;
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .ct-order-btn {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .ct-order-btn-primary {
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .ct-order-btn-danger {
+  border-color: transparent;
+}
+
+.vt-tablet .ct-order-status-tag {
+  color: var(--vt-text);
+  background: var(--vt-surface);
+}
+
+.vt-tablet .ct-order-status-done {
+  color: var(--vt-text);
+  background: var(--vt-surface);
+}
+
+.vt-tablet .ct-notif {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .ct-notif-success {
+  background: var(--vt-surface);
+  border-color: transparent;
+  color: var(--vt-text);
+}
+
+.vt-tablet .ct-notif-error {
+  border-color: transparent;
+}

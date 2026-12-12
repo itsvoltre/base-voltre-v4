@@ -1,0 +1,193 @@
+/* Agence immobilière v3 — dans le cadre commun (kit/TabletShell). DA du 11/12/2026.
+   La tablette réutilise ShopUI.css (dossier shop) : toutes les surcharges sont donc
+   limitées à .vt-tablet.realtor-v3 pour ne pas toucher la tablette des magasins.
+   RealtorShopV3.gen.css (depuis ../shop/ShopUI.css) et RealtorV3.gen.css (depuis
+   Realtor.css) sont produits par refonte-ui/outils/neutralise.py --scope ".vt-tablet.realtor-v3" :
+   ne pas les retoucher, les retouches à la main sont ici. */
+
+/* ---- Trésorerie (à droite du titre) ---- */
+.vt-tablet.realtor-v3 .realtor-v3-wallet span { font-weight: 800; }
+
+/* ---- Contenu : l'ancien .shopui-content sans son cadre ---- */
+.vt-tablet.realtor-v3 .shopui-content {
+  padding: 0;
+  overflow: visible;
+  gap: 16px;
+  min-height: 100%;
+}
+/* Le titre de la page est dans l'en-tête du cadre */
+.vt-tablet.realtor-v3 .shopui-content-header-info h2 { display: none; }
+.vt-tablet.realtor-v3 .shopui-content-header-info p { margin: 0; font-size: 14px; color: var(--vt-text-3); }
+.vt-tablet.realtor-v3 .shopui-search {
+  min-width: 260px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--vt-surface);
+  color: var(--vt-text-3);
+}
+.vt-tablet.realtor-v3 .shopui-search input { background: transparent; font-size: 14px; }
+.vt-tablet.realtor-v3 .shopui-empty { color: var(--vt-text-3); }
+
+/* ---- Carte : le rendu ne change pas, seul son habillage ---- */
+.vt-tablet.realtor-v3 .realtor-map-wrap { flex: none; height: 600px; border: 0; border-radius: 16px; background: #050608; }
+/* Épingles : bulle noire lisible sur la carte, prix en blanc, l'impulsion reste dans l'accent */
+.vt-tablet.realtor-v3 .realtor-map-pin { background: rgba(0, 0, 0, 0.85); border: 0; color: var(--vt-text); }
+.vt-tablet.realtor-v3 .realtor-map-pin::after { background: rgba(0, 0, 0, 0.85); border: 0; }
+.vt-tablet.realtor-v3 .realtor-map-pin:hover { background: #000; }
+.vt-tablet.realtor-v3 .realtor-map-pin .rmp-price { font-size: 11px; }
+.vt-tablet.realtor-v3 .realtor-map-controls { padding: 4px; border: 0; border-radius: 12px; background: var(--vt-panel); }
+.vt-tablet.realtor-v3 .realtor-map-controls button { width: 32px; height: 32px; border-radius: 8px; color: var(--vt-text-2); }
+.vt-tablet.realtor-v3 .realtor-map-controls button:hover { background: var(--vt-surface-hover); color: var(--vt-text); }
+.vt-tablet.realtor-v3 .realtor-map-hint { border: 0; border-radius: 8px; background: var(--vt-panel); color: var(--vt-text-2); font-size: 11.5px; letter-spacing: 0; }
+.vt-tablet.realtor-v3 .realtor-map-tooltip { border: 0; border-radius: 12px; }
+.vt-tablet.realtor-v3 .realtor-map-tooltip span { color: var(--vt-text-3); }
+.vt-tablet.realtor-v3 .realtor-map-tooltip span:last-child { color: var(--vt-text); font-weight: 700; }
+.vt-tablet.realtor-v3 .realtor-map-empty { background: var(--vt-panel); color: var(--vt-text-3); }
+
+/* ---- Mes biens ---- */
+.vt-tablet.realtor-v3 .realtor-owned-grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+.vt-tablet.realtor-v3 .realtor-card { border: 0; border-radius: 16px; background: var(--vt-surface); }
+.vt-tablet.realtor-v3 .realtor-card:hover { background: var(--vt-surface-hover); transform: none; }
+.vt-tablet.realtor-v3 .realtor-card-photo { background: var(--vt-surface-empty); }
+.vt-tablet.realtor-v3 .realtor-card-photo-fallback { color: var(--vt-text-4); }
+/* Statut écrit, sans couleur : pastille noire lisible sur la photo */
+.vt-tablet.realtor-v3 .realtor-card-status,
+.vt-tablet.realtor-v3 .realtor-card-status.free,
+.vt-tablet.realtor-v3 .realtor-card-status.rented {
+  top: 10px;
+  left: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.7);
+  color: var(--vt-text);
+  font-size: 11px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.vt-tablet.realtor-v3 .realtor-card-body { padding: 14px 16px 16px; }
+.vt-tablet.realtor-v3 .realtor-card-title { font-size: 15px; font-weight: 700; }
+.vt-tablet.realtor-v3 .realtor-card-sub { font-size: 12.5px; color: var(--vt-text-3); }
+.vt-tablet.realtor-v3 .realtor-card-foot .rcf-price { font-size: 16px; font-weight: 800; color: var(--vt-text); }
+.vt-tablet.realtor-v3 .realtor-card-foot .rcf-gps { border: 0; border-radius: 10px; background: var(--vt-surface); color: var(--vt-text-2); }
+.vt-tablet.realtor-v3 .realtor-card-foot .rcf-gps:hover { background: var(--vt-surface-sel); color: var(--vt-text); }
+
+/* ---- Historique ---- */
+.vt-tablet.realtor-v3 .realtor-history { padding: 6px 8px; border-radius: 16px; background: var(--vt-surface); }
+.vt-tablet.realtor-v3 .realtor-history table { font-size: 13px; }
+.vt-tablet.realtor-v3 .realtor-history th {
+  border: 0;
+  background: transparent;
+  color: var(--vt-text-3);
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.vt-tablet.realtor-v3 .realtor-history td { border: 0; }
+.vt-tablet.realtor-v3 .realtor-history tbody tr:nth-child(odd) td { background: var(--vt-surface-empty); }
+.vt-tablet.realtor-v3 .realtor-history tbody tr td:first-child { border-radius: 10px 0 0 10px; color: var(--vt-text-3); }
+.vt-tablet.realtor-v3 .realtor-history tbody tr td:last-child { border-radius: 0 10px 10px 0; font-weight: 800 !important; }
+.vt-tablet.realtor-v3 .hbadge,
+.vt-tablet.realtor-v3 .hbadge.rent,
+.vt-tablet.realtor-v3 .hbadge.sell {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--vt-surface-hover);
+  color: var(--vt-text-2);
+  font-size: 11px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* ---- Chantiers ---- */
+.vt-tablet.realtor-v3 .realtor-construct-tab { padding: 0; height: auto; overflow: visible; }
+.vt-tablet.realtor-v3 .rct-header { padding: 18px 20px; border: 0; border-radius: 16px; background: var(--vt-surface); }
+.vt-tablet.realtor-v3 .rct-header-info h3 { font-size: 16px; }
+.vt-tablet.realtor-v3 .rct-header-info p { font-size: 12.5px; color: var(--vt-text-3); }
+/* Bouton principal de la page : l'accent, à sa taille */
+.vt-tablet.realtor-v3 .rct-launch-btn { padding: 11px 18px; border-radius: 12px; background: var(--vt-accent); color: var(--vt-on-accent); font-weight: 700; }
+.vt-tablet.realtor-v3 .rct-launch-btn:hover { transform: none; }
+.vt-tablet.realtor-v3 .rct-empty { color: var(--vt-text-4); }
+.vt-tablet.realtor-v3 .rct-empty span { color: var(--vt-text-2); }
+.vt-tablet.realtor-v3 .rct-empty p { color: var(--vt-text-3); font-size: 13px; }
+.vt-tablet.realtor-v3 .rct-item { padding: 16px 18px; border: 0; border-radius: 16px; background: var(--vt-surface); }
+.vt-tablet.realtor-v3 .rct-item-icon { border-radius: 12px; background: var(--vt-surface); color: var(--vt-text); }
+.vt-tablet.realtor-v3 .rct-item-label { font-size: 14px; }
+.vt-tablet.realtor-v3 .rct-item-owner, .vt-tablet.realtor-v3 .rct-progress-label { font-size: 12px; color: var(--vt-text-3); }
+.vt-tablet.realtor-v3 .rct-progress-bar { height: 6px; border-radius: 999px; background: var(--vt-track); }
+.vt-tablet.realtor-v3 .rct-progress-fill { border-radius: 999px; background: var(--vt-accent); }
+
+/* ---- Fenêtres (fiche d'un bien, coffre, construction) ----
+   Rendues par portail dans .vt-tablet (voir Realtor.tsx) : le voile couvre tout l'écran,
+   la boîte suit l'échelle de l'écran. Noir 85 %, sans bordure ni ombre. */
+.vt-tablet.realtor-v3 .realtor-v3-modals { display: contents; }
+.vt-tablet.realtor-v3 .realtor-modal-overlay { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.6); }
+.vt-tablet.realtor-v3 .realtor-modal { zoom: var(--realtor-zoom, 1); max-height: 86vh; border: 0; border-radius: 22px; }
+/* Fiche d'un bien : photos à gauche, détails à droite (tient sans défiler) */
+.vt-tablet.realtor-v3 .realtor-modal:has(> .realtor-carousel) {
+  display: grid;
+  grid-template-columns: 520px 1fr;
+  width: 1040px;
+  max-width: 92vw;
+}
+.vt-tablet.realtor-v3 .realtor-modal > .realtor-carousel { aspect-ratio: auto; min-height: 400px; height: 100%; }
+.vt-tablet.realtor-v3 .realtor-modal-body { padding: 26px 28px 26px; }
+.vt-tablet.realtor-v3 .realtor-wallet-modal { width: 480px; }
+.vt-tablet.realtor-v3 .realtor-modal-close { width: 34px; height: 34px; border: 0; border-radius: 12px; background: rgba(0, 0, 0, 0.6); }
+.vt-tablet.realtor-v3 .realtor-modal-close:hover { background: #000; }
+.vt-tablet.realtor-v3 .realtor-carousel { background: var(--vt-surface-empty); }
+.vt-tablet.realtor-v3 .realtor-carousel-fallback { color: var(--vt-text-4); letter-spacing: 0; text-transform: none; }
+.vt-tablet.realtor-v3 .realtor-carousel-arrow { border: 0; background: rgba(0, 0, 0, 0.6); }
+.vt-tablet.realtor-v3 .realtor-carousel-dots span { background: var(--vt-text-4); }
+.vt-tablet.realtor-v3 .realtor-carousel-dots span.active { background: var(--vt-text); }
+.vt-tablet.realtor-v3 .rmb-head .rmb-tag {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--vt-surface-hover);
+  color: var(--vt-text-2);
+  font-size: 11.5px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.vt-tablet.realtor-v3 .rmb-head h3 { font-size: 24px; font-weight: 800; }
+.vt-tablet.realtor-v3 .realtor-stat { padding: 14px; border: 0; border-radius: 16px; background: var(--vt-surface); }
+.vt-tablet.realtor-v3 .realtor-stat .rs-l,
+.vt-tablet.realtor-v3 .rmb-form-row label,
+.vt-tablet.realtor-v3 .realtor-wallet-head .rwh-text span {
+  font-size: 12px;
+  color: var(--vt-text-3);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.vt-tablet.realtor-v3 .realtor-stat .rs-v { font-size: 17px; font-weight: 700; }
+.vt-tablet.realtor-v3 .rmb-form-row input { border: 0; border-radius: 12px; }
+.vt-tablet.realtor-v3 .rmb-form-hint { color: var(--vt-text-3); }
+/* Choix en pilules dans une page (Vente / Location, Déposer / Retirer) : l'accent */
+.vt-tablet.realtor-v3 .rmb-segmented { border-radius: 999px; background: var(--vt-surface); }
+.vt-tablet.realtor-v3 .rmb-segmented button { border-radius: 999px; color: var(--vt-text-2); font-size: 13px; }
+.vt-tablet.realtor-v3 .rmb-segmented button:hover:not(:disabled) { background: var(--vt-surface-hover); color: var(--vt-text); }
+.vt-tablet.realtor-v3 .rmb-segmented button.active { background: var(--vt-accent); color: var(--vt-on-accent); }
+.vt-tablet.realtor-v3 .rmb-actions .rmb-secondary { border: 0; border-radius: 12px; background: var(--vt-surface-hover); color: var(--vt-text); font-weight: 600; }
+.vt-tablet.realtor-v3 .rmb-actions .rmb-secondary:hover { background: var(--vt-surface-sel); color: var(--vt-text); }
+/* Bouton principal d'une fenêtre : l'accent, à sa taille */
+.vt-tablet.realtor-v3 .rmb-actions .rmb-primary { border-radius: 12px; background: var(--vt-accent); color: var(--vt-on-accent); font-weight: 700; }
+.vt-tablet.realtor-v3 .rmb-actions .rmb-primary:hover:not(:disabled) { filter: none; opacity: 0.88; }
+.vt-tablet.realtor-v3 .rmb-info-pill { border: 0; border-radius: 12px; }
+.vt-tablet.realtor-v3 .realtor-wallet-head { background: none; }
+.vt-tablet.realtor-v3 .realtor-wallet-head .rwh-icon { background: var(--vt-surface-hover); color: var(--vt-text); }
+.vt-tablet.realtor-v3 .realtor-wallet-head .rwh-text strong { font-size: 26px; font-weight: 800; color: var(--vt-text); }
+.vt-tablet.realtor-v3 .rwallet-quick button { border: 0; border-radius: 999px; background: var(--vt-surface); color: var(--vt-text-2); font-size: 12px; }
+.vt-tablet.realtor-v3 .rwallet-quick button:hover { background: var(--vt-surface-hover); color: var(--vt-text); }
+.vt-tablet.realtor-v3 .realtor-construct-head .rch-icon { background: var(--vt-surface-hover); color: var(--vt-text); }
+.vt-tablet.realtor-v3 .realtor-construct-head h3 { font-size: 18px; }
+.vt-tablet.realtor-v3 .realtor-construct-head p { font-size: 13px; color: var(--vt-text-3); }
+.vt-tablet.realtor-v3 .rct-type-btn { border: 0; border-radius: 16px; background: var(--vt-surface); }
+.vt-tablet.realtor-v3 .rct-type-btn.active { background: var(--vt-surface-sel); }
+.vt-tablet.realtor-v3 .rct-type-btn span { font-size: 13px; }
+.vt-tablet.realtor-v3 .rct-type-btn strong { font-size: 14px; }
+
+/* ---- Message de retour (hors du cadre) : neutre, le rouge seulement sur l'icône d'erreur ---- */
+.realtor-v3-toast.shopui-notification.success,
+.realtor-v3-toast.shopui-notification.error { border: 0; background: rgba(0, 0, 0, 0.85); animation: none; }
+.realtor-v3-toast.shopui-notification.success .vt-icon { color: var(--vt-text); }
+.realtor-v3-toast.shopui-notification.error .vt-icon { color: var(--vt-danger); }

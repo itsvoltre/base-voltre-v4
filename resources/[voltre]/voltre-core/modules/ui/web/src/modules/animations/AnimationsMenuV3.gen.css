@@ -1,0 +1,48 @@
+/* Généré par refonte-ui/outils/neutralise.py depuis AnimationsMenu.css — surcharge DA Voltre (11/12/2026). Retouches à la main en bas du fichier. */
+
+#root .anims-overlay {
+  font-family: var(--vt-font);
+}
+
+#root .anims-container {
+  background: var(--vt-surface);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#root .anims-sidebar {
+  border-right-color: transparent;
+}
+
+#root .anims-sidebar-header {
+  border-bottom-color: transparent;
+}
+
+#root .anims-search-input {
+  font-family: var(--vt-font);
+}
+
+#root .anims-category-btn {
+  font-family: var(--vt-font);
+}
+
+#root .anims-sidebar-footer {
+  border-top-color: transparent;
+}
+
+#root .anims-stop-btn {
+  background: var(--vt-surface);
+  font-family: var(--vt-font);
+}
+
+#root .anims-topbar {
+  border-bottom-color: transparent;
+}
+
+#root .anims-item {
+  border-color: transparent;
+}
+
+#root .anims-item-cmd {
+  font-family: var(--vt-font);
+}

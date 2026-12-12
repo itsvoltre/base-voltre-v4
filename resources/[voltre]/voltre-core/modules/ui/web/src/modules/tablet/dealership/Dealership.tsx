@@ -1,7 +1,10 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { DealershipData, DealershipVehicle, StockVehicle, DealerEmployee, DealerTab, GestionSubTab, ShowroomVehicle } from './types';
-import { Car, Bike, Ship, Search, X, ShoppingCart, Package, History, Settings, DollarSign, Eye, UserPlus, Wallet, Landmark, Tag, Palette, Users, ChevronRight, Banknote, TrendingUp, Building2, CheckCircle, Monitor, Trash2 } from 'lucide-react';
+import { Icon, KeyCap, useScreenScale } from '@/kit';
+import TabletShell from '@/kit/TabletShell';
 import './Dealership.css';
+import './DealershipV3.gen.css';
+import './DealershipV3.css';
 import { cacheImg } from '@shared/cacheVersion';
 
 const GetParentResourceName = () => 'voltre-core';
@@ -13,15 +16,15 @@ interface DealershipProps {
 }
 
 const TYPE_ICONS: Record<string, React.ReactNode> = {
-  car: <Car size={16} />,
-  bike: <Bike size={16} />,
-  boat: <Ship size={16} />,
+  car: <Icon name="directions_car" size={16} />,
+  bike: <Icon name="two_wheeler" size={16} />,
+  boat: <Icon name="directions_boat" size={16} />,
 };
 
 const TYPE_ICONS_LG: Record<string, React.ReactNode> = {
-  car: <Car size={36} />,
-  bike: <Bike size={36} />,
-  boat: <Ship size={36} />,
+  car: <Icon name="directions_car" size={36} />,
+  bike: <Icon name="two_wheeler" size={36} />,
+  boat: <Icon name="directions_boat" size={36} />,
 };
 
 const TYPE_LABELS: Record<string, string> = {
@@ -29,14 +32,6 @@ const TYPE_LABELS: Record<string, string> = {
   bike: 'Moto',
   boat: 'Nautique',
 };
-
-function hexToRgb(hex: string): string {
-  const h = hex.replace('#', '');
-  const r = parseInt(h.substring(0, 2), 16);
-  const g = parseInt(h.substring(2, 4), 16);
-  const b = parseInt(h.substring(4, 6), 16);
-  return `${r}, ${g}, ${b}`;
-}
 
 function formatMoney(amount: number): string {
   return amount.toLocaleString('fr-FR');
@@ -70,6 +65,7 @@ const Dealership: React.FC<DealershipProps> = ({ visible, onClose, primaryColor 
   const [showroomSlot, setShowroomSlot] = useState<string | null>(null); // selected slot key
   const feedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [failedImages, setFailedImages] = useState<Set<string>>(new Set());
+  const screenScale = useScreenScale();
 
   const showFeedback = useCallback((msg: string) => {
     if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
@@ -309,21 +305,15 @@ const Dealership: React.FC<DealershipProps> = ({ visible, onClose, primaryColor 
         <div className="dealer-preview-overlay">
           <div className="dealer-preview-controls">
             <div className="dealer-preview-key-row">
-              <div className="dealer-preview-key">
-                <span className="dealer-preview-arrow">←</span>
-              </div>
+              <KeyCap>←</KeyCap>
               <span className="dealer-preview-key-label">Gauche</span>
             </div>
             <div className="dealer-preview-key-row">
-              <div className="dealer-preview-key">
-                <span className="dealer-preview-arrow">→</span>
-              </div>
+              <KeyCap>→</KeyCap>
               <span className="dealer-preview-key-label">Droite</span>
             </div>
             <div className="dealer-preview-key-row dealer-preview-key-row-exit">
-              <div className="dealer-preview-key dealer-preview-key-exit">
-                <span>SUPPR</span>
-              </div>
+              <KeyCap>Suppr</KeyCap>
               <span className="dealer-preview-key-label">Quitter</span>
             </div>
           </div>
@@ -334,27 +324,13 @@ const Dealership: React.FC<DealershipProps> = ({ visible, onClose, primaryColor 
   }
 
   const accentColor = primaryColor || '#3b82f6';
-  const accentRgb = hexToRgb(accentColor);
   const isPublic = data.mode === 'public';
   const canSell = data.mode === 'employee' || data.mode === 'boss';
   const canBoss = data.mode === 'boss';
   const restockPct = data.restockPercent || 0.6;
   const saleMargin = 1.25;
 
-  const tabs: { key: DealerTab; label: string; icon: React.ReactNode; show: boolean }[] = [
-    { key: 'catalogue', label: 'Catalogue', icon: <ShoppingCart size={15} />, show: true },
-    { key: 'gestion', label: 'Gestion', icon: <Settings size={15} />, show: canSell },
-  ];
-
   const hasShowroom = canBoss && data.showroomSlots && data.showroomSlots.length > 0;
-
-  const gestionSubTabs: { key: GestionSubTab; label: string; icon: React.ReactNode; show: boolean }[] = [
-    { key: 'stock',     label: `Stock (${data.stock.length})`, icon: <Package size={14} />,  show: true },
-    { key: 'history',  label: 'Historique',                   icon: <History size={14} />,   show: true },
-    { key: 'showroom', label: data.showroomTitle || 'Showroom', icon: <Monitor size={14} />, show: hasShowroom },
-    { key: 'employees',label: 'Employés',                     icon: <Users size={14} />,     show: canBoss },
-    { key: 'society',  label: 'Société',                      icon: <Landmark size={14} />,  show: canBoss },
-  ];
 
   const renderVehicleImage = (model: string) => {
     const displayName = model.toLowerCase();
@@ -395,63 +371,62 @@ const Dealership: React.FC<DealershipProps> = ({ visible, onClose, primaryColor 
     return { ca, companyRevenue, rawSalary, netSalary, salaryTax, govCATax };
   };
 
+  // Sections de la barre : le catalogue, puis les pages de gestion (sous-onglets d'origine)
+  const section: string = activeTab === 'catalogue' ? 'catalogue' : gestionSub;
+  const sections: { id: string; court: string; titre: string; icon: string }[] = [
+    { id: 'catalogue', court: 'Catalogue', titre: data.shopLabel, icon: 'storefront' },
+    ...(canSell ? [
+      { id: 'stock', court: 'Stock', titre: `Stock (${data.stock.length})`, icon: 'package_2' },
+      { id: 'history', court: 'Historique', titre: 'Historique des ventes', icon: 'history' },
+    ] : []),
+    ...(hasShowroom ? [{ id: 'showroom', court: 'Vitrine', titre: data.showroomTitle || 'Showroom', icon: 'desktop_windows' }] : []),
+    ...(canBoss ? [
+      { id: 'employees', court: 'Employés', titre: 'Employés', icon: 'group' },
+      { id: 'society', court: 'Société', titre: 'Société', icon: 'account_balance' },
+    ] : []),
+  ];
+  const selectSection = (id: string) => {
+    setSelectedVehicle(null); setSelectedStock(null); setSelectedEmployee(null); setPaySuccess(null);
+    if (id === 'catalogue') { setActiveTab('catalogue'); return; }
+    setActiveTab('gestion');
+    setGestionSub(id as GestionSubTab);
+  };
+  const sectionTitle = sections.find(x => x.id === section)?.titre || data.shopLabel;
+
   return (
-    <div className={`dealer-overlay ${isClosing ? 'dealer-closing' : ''}`}>
-      <div className="dealer-backdrop" onClick={handleClose} />
-      <div className="dealer-container">
+    <>
+      <TabletShell
+        className="dealer-v3"
+        apps={sections.map(x => ({ id: x.id, label: x.court, icon: x.icon }))}
+        active={section}
+        onSelect={selectSection}
+        eyebrow={<>{section === 'catalogue' ? TYPE_LABELS[data.shopType] : data.shopLabel} · {data.mode === 'public' ? 'Client' : data.playerJob}</>}
+        title={sectionTitle}
+        headerRight={canSell ? (
+          <div className="dealer-v3-money">
+            <span>Compte société</span>
+            <b>{formatMoney(data.societyMoney)} $</b>
+          </div>
+        ) : undefined}
+        hiding={isClosing}
+        accent={accentColor}
+      >
+      <div className={`dealer-v3-legacy dealer-v3-sec-${section}`} style={{ zoom: screenScale } as React.CSSProperties}>
         <div className="dealer-main">
           {/* Left panel */}
           <div className="dealer-left">
-            <div className="dealer-header">
-              <div className="dealer-header-left">
-                <div className="dealer-header-icon" style={{ background: `rgba(${accentRgb}, 0.18)`, color: accentColor }}>
-                  {TYPE_ICONS[data.shopType] || <Car size={20} />}
-                </div>
-                <div>
-                  <h2 className="dealer-title">{data.shopLabel}</h2>
-                  <span className="dealer-subtitle">{TYPE_LABELS[data.shopType]}</span>
-                </div>
-              </div>
-              <button className="dealer-close-btn" onClick={handleClose}>
-                <X size={18} />
-              </button>
-            </div>
-
-            <div className="dealer-tabs">
-              {tabs.filter(t => t.show).map(t => (
-                <button
-                  key={t.key}
-                  className={`dealer-tab ${activeTab === t.key ? 'active' : ''}`}
-                  style={activeTab === t.key ? { background: `rgba(${accentRgb}, 0.15)`, color: accentColor } : undefined}
-                  onClick={() => { setActiveTab(t.key); setSelectedVehicle(null); setSelectedStock(null); setSelectedEmployee(null); }}
-                >
-                  {t.icon}
-                  <span>{t.label}</span>
-                </button>
-              ))}
-            </div>
-
-            {canSell && (
-              <div className="dealer-society-bar">
-                <Wallet size={13} />
-                <span>Société: <span className="dealer-society-amount">{formatMoney(data.societyMoney)}$</span></span>
-              </div>
-            )}
-
             {/* ========== CATALOGUE TAB ========== */}
             {activeTab === 'catalogue' && (
               <>
                 <div className="dealer-categories">
                   <button
-                    className="dealer-cat-pill"
-                    style={!selectedCategory ? { background: `rgba(${accentRgb}, 0.18)`, color: accentColor } : undefined}
+                    className={`dealer-cat-pill ${!selectedCategory ? 'active' : ''}`}
                     onClick={() => setSelectedCategory(null)}
                   >Tout</button>
                   {data.categories.map(cat => (
                     <button
                       key={cat}
-                      className="dealer-cat-pill"
-                      style={selectedCategory === cat ? { background: `rgba(${accentRgb}, 0.18)`, color: accentColor } : undefined}
+                      className={`dealer-cat-pill ${selectedCategory === cat ? 'active' : ''}`}
                       onClick={() => setSelectedCategory(cat)}
                     >{cat}</button>
                   ))}
@@ -459,7 +434,7 @@ const Dealership: React.FC<DealershipProps> = ({ visible, onClose, primaryColor 
 
                 <div className="dealer-filters">
                   <div className="dealer-search">
-                    <Search size={14} />
+                    <Icon name="search" size={14} />
                     <input
                       type="text"
                       placeholder="Rechercher un véhicule..."
@@ -468,7 +443,7 @@ const Dealership: React.FC<DealershipProps> = ({ visible, onClose, primaryColor 
                     />
                     {search && (
                       <button className="dealer-search-clear" onClick={() => setSearch('')}>
-                        <X size={12} />
+                        <Icon name="close" size={12} />
                       </button>
                     )}
                   </div>
@@ -486,7 +461,6 @@ const Dealership: React.FC<DealershipProps> = ({ visible, onClose, primaryColor 
                       <div
                         key={`${v.model}-${v.category}-${idx}`}
                         className={`dealer-card ${selectedVehicle?.model === v.model ? 'selected' : ''}`}
-                        style={selectedVehicle?.model === v.model ? { borderColor: `rgba(${accentRgb}, 0.4)` } : undefined}
                         onClick={() => { setSelectedVehicle(v); setSelectedStock(null); setSelectedEmployee(null); }}
                       >
                         <div className="dealer-card-image">
@@ -494,14 +468,14 @@ const Dealership: React.FC<DealershipProps> = ({ visible, onClose, primaryColor 
                           <div className="dealer-card-badges">
                             {canSell && stockCounts[v.model] > 0 && (
                               <span className="dealer-badge dealer-badge-stock">
-                                <Package size={10} /> {stockCounts[v.model]} en stock
+                                <Icon name="package_2" size={10} /> {stockCounts[v.model]} en stock
                               </span>
                             )}
                           </div>
                         </div>
                         <div className="dealer-card-body">
                           <div className="dealer-card-name">{v.label}</div>
-                          <div className="dealer-card-price" style={{ color: '#3b82f6' }}>{formatMoney(v.salePrice ?? Math.floor(v.price * saleMargin))}$</div>
+                          <div className="dealer-card-price">{formatMoney(v.salePrice ?? Math.floor(v.price * saleMargin))}$</div>
                           <div className="dealer-card-category">{v.category}</div>
                         </div>
                       </div>
@@ -514,26 +488,11 @@ const Dealership: React.FC<DealershipProps> = ({ visible, onClose, primaryColor 
             {/* ========== GESTION TAB ========== */}
             {activeTab === 'gestion' && canSell && (
               <>
-                {/* Sub-navigation */}
-                <div className="dealer-gestion-subnav">
-                  {gestionSubTabs.filter(t => t.show).map(st => (
-                    <button
-                      key={st.key}
-                      className={`dealer-gestion-subbtn ${gestionSub === st.key ? 'active' : ''}`}
-                      style={gestionSub === st.key ? { background: `rgba(${accentRgb}, 0.15)`, color: accentColor, borderColor: `rgba(${accentRgb}, 0.3)` } : undefined}
-                      onClick={() => { setGestionSub(st.key); setSelectedStock(null); setSelectedEmployee(null); setPaySuccess(null); }}
-                    >
-                      {st.icon}
-                      <span>{st.label}</span>
-                    </button>
-                  ))}
-                </div>
-
                 {/* ---- STOCK sub-tab ---- */}
                 {gestionSub === 'stock' && (
                   <div className="dealer-stock-section">
                     <div className="dealer-search" style={{ margin: '8px 14px 4px' }}>
-                      <Search size={14} />
+                      <Icon name="search" size={14} />
                       <input
                         type="text"
                         placeholder="Rechercher dans le stock..."
@@ -542,14 +501,14 @@ const Dealership: React.FC<DealershipProps> = ({ visible, onClose, primaryColor 
                       />
                       {stockSearch && (
                         <button className="dealer-search-clear" onClick={() => setStockSearch('')}>
-                          <X size={12} />
+                          <Icon name="close" size={12} />
                         </button>
                       )}
                     </div>
                     <div className="dealer-stock-list">
                       {(filteredStock ?? []).length === 0 ? (
                         <div className="dealer-empty">
-                          <Package size={32} />
+                          <Icon name="package_2" size={32} />
                           <span>{stockSearch ? 'Aucun résultat' : 'Aucun véhicule en stock'}</span>
                         </div>
                       ) : (
@@ -557,12 +516,11 @@ const Dealership: React.FC<DealershipProps> = ({ visible, onClose, primaryColor 
                           <div
                             key={`${s.plate}-${i}`}
                             className={`dealer-stock-item ${!s.available ? 'unavailable' : ''} ${selectedStock?.index === s.index ? 'selected' : ''}`}
-                            style={selectedStock?.index === s.index ? { borderColor: `rgba(${accentRgb}, 0.4)` } : undefined}
                             onClick={() => { setSelectedStock(s); setSelectedVehicle(null); setSelectedEmployee(null); }}
                           >
                             <div className="dealer-stock-info">
                               <div className="dealer-stock-name">
-                                {!s.available && <span style={{ color: '#f87171' }}>[SORTI] </span>}
+                                {!s.available && <span>[SORTI] </span>}
                                 {s.label}
                               </div>
                               <div className="dealer-stock-meta">
@@ -570,7 +528,7 @@ const Dealership: React.FC<DealershipProps> = ({ visible, onClose, primaryColor 
                                 <span>{s.colorLabel}</span>
                               </div>
                             </div>
-                            <div className="dealer-stock-price" style={{ color: accentColor }}>
+                            <div className="dealer-stock-price">
                               {formatMoney(s.price)}$
                             </div>
                           </div>
@@ -585,13 +543,13 @@ const Dealership: React.FC<DealershipProps> = ({ visible, onClose, primaryColor 
                   <div className="dealer-employee-list">
                     {paySuccess && (
                       <div className="dealer-pay-success">
-                        <CheckCircle size={16} />
+                        <Icon name="check_circle" size={16} />
                         <span>Paye versée à <strong>{paySuccess.name}</strong> — {formatMoney(paySuccess.net)}$ net</span>
                       </div>
                     )}
                     {(!data.employees || data.employees.length === 0) ? (
                       <div className="dealer-empty">
-                        <Users size={32} />
+                        <Icon name="group" size={32} />
                         <span>Aucun employé</span>
                       </div>
                     ) : selectedEmployee ? (
@@ -599,7 +557,7 @@ const Dealership: React.FC<DealershipProps> = ({ visible, onClose, primaryColor 
                         <button className="dealer-back-btn" onClick={() => { setSelectedEmployee(null); setPaySuccess(null); }}>← Retour aux employés</button>
 
                         <div className="dealer-emp-detail-header">
-                          <div className="dealer-emp-avatar" style={{ background: `rgba(${accentRgb}, 0.2)`, color: accentColor }}>
+                          <div className="dealer-emp-avatar">
                             {selectedEmployee.firstname[0]}{selectedEmployee.lastname[0]}
                           </div>
                           <div className="dealer-emp-detail-info">
@@ -617,30 +575,30 @@ const Dealership: React.FC<DealershipProps> = ({ visible, onClose, primaryColor 
                           return (
                             <div className="dealer-emp-stats">
                               <div className="dealer-emp-stat-card">
-                                <div className="dealer-emp-stat-icon" style={{ background: `rgba(${accentRgb}, 0.15)`, color: accentColor }}>
-                                  <TrendingUp size={16} />
+                                <div className="dealer-emp-stat-icon">
+                                  <Icon name="trending_up" size={16} />
                                 </div>
                                 <div className="dealer-emp-stat-content">
                                   <span className="dealer-emp-stat-label">Chiffre d'affaires</span>
-                                  <span className="dealer-emp-stat-value" style={{ color: accentColor }}>{formatMoney(stats.ca)}$</span>
+                                  <span className="dealer-emp-stat-value">{formatMoney(stats.ca)}$</span>
                                 </div>
                               </div>
                               <div className="dealer-emp-stat-card">
-                                <div className="dealer-emp-stat-icon" style={{ background: 'rgba(46, 204, 113, 0.15)', color: '#4ade80' }}>
-                                  <Building2 size={16} />
+                                <div className="dealer-emp-stat-icon">
+                                  <Icon name="apartment" size={16} />
                                 </div>
                                 <div className="dealer-emp-stat-content">
                                   <span className="dealer-emp-stat-label">Part entreprise (10% CA)</span>
-                                  <span className="dealer-emp-stat-value" style={{ color: '#4ade80' }}>{formatMoney(stats.companyRevenue)}$</span>
+                                  <span className="dealer-emp-stat-value">{formatMoney(stats.companyRevenue)}$</span>
                                 </div>
                               </div>
                               <div className="dealer-emp-stat-card">
-                                <div className="dealer-emp-stat-icon" style={{ background: 'rgba(251, 191, 36, 0.15)', color: '#fbbf24' }}>
-                                  <Banknote size={16} />
+                                <div className="dealer-emp-stat-icon">
+                                  <Icon name="payments" size={16} />
                                 </div>
                                 <div className="dealer-emp-stat-content">
                                   <span className="dealer-emp-stat-label">Salaire net (5% -{data.taxRates?.salaire ?? 10}% imp.)</span>
-                                  <span className="dealer-emp-stat-value" style={{ color: '#fbbf24' }}>{formatMoney(stats.netSalary)}$</span>
+                                  <span className="dealer-emp-stat-value">{formatMoney(stats.netSalary)}$</span>
                                 </div>
                               </div>
                             </div>
@@ -653,15 +611,15 @@ const Dealership: React.FC<DealershipProps> = ({ visible, onClose, primaryColor 
                           return stats.netSalary > 0 && !paySuccess ? (
                             <button
                               className="dealer-btn dealer-btn-accent dealer-btn-full"
-                              style={{ backgroundColor: accentColor, marginBottom: 14 }}
+                              style={{ marginBottom: 14 }}
                               onClick={() => handlePayEmployee(selectedEmployee.identifier)}
                             >
-                              <Banknote size={15} />
+                              <Icon name="payments" size={15} />
                               Donner sa paye — {formatMoney(stats.netSalary)}$ net
                             </button>
                           ) : paySuccess ? (
                             <div className="dealer-pay-success" style={{ marginBottom: 14 }}>
-                              <CheckCircle size={15} />
+                              <Icon name="check_circle" size={15} />
                               <span>Paye versée — {formatMoney(paySuccess.net)}$ net</span>
                             </div>
                           ) : null;
@@ -688,7 +646,7 @@ const Dealership: React.FC<DealershipProps> = ({ visible, onClose, primaryColor 
                                     {sale.type === 'sale' ? `Acheteur: ${sale.buyer} · ` : ''}{sale.date}
                                   </div>
                                 </div>
-                                <div className="dealer-emp-sale-price" style={{ color: sale.type === 'sale' ? '#4ade80' : '#f87171' }}>
+                                <div className="dealer-emp-sale-price">
                                   {sale.type === 'sale' ? '+' : ''}{formatMoney(sale.price)}$
                                 </div>
                               </div>
@@ -703,7 +661,7 @@ const Dealership: React.FC<DealershipProps> = ({ visible, onClose, primaryColor 
                           className="dealer-emp-row"
                           onClick={() => { setSelectedEmployee(emp); setPaySuccess(null); }}
                         >
-                          <div className="dealer-emp-avatar-sm" style={{ background: `rgba(${accentRgb}, 0.15)`, color: accentColor }}>
+                          <div className="dealer-emp-avatar-sm">
                             {emp.firstname[0]}{emp.lastname[0]}
                           </div>
                           <div className="dealer-emp-info">
@@ -713,10 +671,10 @@ const Dealership: React.FC<DealershipProps> = ({ visible, onClose, primaryColor 
                               <span className={`dealer-emp-dot ${emp.online ? 'dot-online' : ''}`} />
                             </div>
                           </div>
-                          <div className="dealer-emp-ca" style={{ color: accentColor }}>
+                          <div className="dealer-emp-ca">
                             {formatMoney(emp.totalCA)}$
                           </div>
-                          <ChevronRight size={14} style={{ color: 'var(--text-tertiary)' }} />
+                          <Icon name="chevron_right" size={14} style={{ color: 'var(--text-tertiary)' }} />
                         </div>
                       ))
                     )}
@@ -728,7 +686,7 @@ const Dealership: React.FC<DealershipProps> = ({ visible, onClose, primaryColor 
                   <div className="dealer-history-list">
                     {data.salesHistory.length === 0 ? (
                       <div className="dealer-empty">
-                        <History size={32} />
+                        <Icon name="history" size={32} />
                         <span>Aucune vente enregistrée</span>
                       </div>
                     ) : (
@@ -740,7 +698,7 @@ const Dealership: React.FC<DealershipProps> = ({ visible, onClose, primaryColor 
                               Vendeur: {h.seller} · Acheteur: {h.buyer} · {h.date}
                             </div>
                           </div>
-                          <div className="dealer-history-price" style={{ color: '#4ade80' }}>
+                          <div className="dealer-history-price">
                             {formatMoney(h.price)}$
                           </div>
                         </div>
@@ -753,7 +711,7 @@ const Dealership: React.FC<DealershipProps> = ({ visible, onClose, primaryColor 
                 {gestionSub === 'showroom' && canBoss && (
                   <div className="dealer-showroom-section">
                     <div className="dealer-showroom-header">
-                      <Monitor size={15} />
+                      <Icon name="desktop_windows" size={15} />
                       <span>{data.showroomTitle || 'Showroom'}</span>
                     </div>
 
@@ -763,7 +721,7 @@ const Dealership: React.FC<DealershipProps> = ({ visible, onClose, primaryColor 
 
                       return (
                         <div key={slot.key} className={`dealer-showroom-slot ${isSelected ? 'slot-selected' : ''}`}
-                          style={isSelected ? { borderColor: `rgba(${accentRgb}, 0.5)`, background: `rgba(${accentRgb}, 0.06)` } : undefined}>
+                          >
                           <div className="dealer-showroom-slot-header">
                             <span className="dealer-showroom-slot-label">{slot.label}</span>
                             {assigned ? (
@@ -775,7 +733,7 @@ const Dealership: React.FC<DealershipProps> = ({ visible, onClose, primaryColor 
                                   });
                                   setShowroomSlot(null);
                                 }}>
-                                <Trash2 size={12} />
+                                <Icon name="delete" size={12} />
                               </button>
                             ) : null}
                           </div>
@@ -786,7 +744,7 @@ const Dealership: React.FC<DealershipProps> = ({ visible, onClose, primaryColor 
                                 <span className="dealer-showroom-model">{assigned.model}</span>
                                 <span className="dealer-showroom-plate">{assigned.plate}</span>
                               </div>
-                              <span className="dealer-showroom-price" style={{ color: accentColor }}>
+                              <span className="dealer-showroom-price">
                                 {formatMoney(Math.floor(assigned.price * saleMargin))}$
                               </span>
                             </div>
@@ -821,7 +779,7 @@ const Dealership: React.FC<DealershipProps> = ({ visible, onClose, primaryColor 
                                       <span className="dealer-showroom-pick-label">{s.label}</span>
                                       <span className="dealer-showroom-pick-plate">{s.plate} · {s.colorLabel}</span>
                                     </div>
-                                    <span className="dealer-showroom-pick-price" style={{ color: accentColor }}>
+                                    <span className="dealer-showroom-pick-price">
                                       {formatMoney(Math.floor(s.price * saleMargin))}$
                                     </span>
                                   </div>
@@ -858,7 +816,7 @@ const Dealership: React.FC<DealershipProps> = ({ visible, onClose, primaryColor 
                                       <span className="dealer-showroom-pick-label">{s.label}</span>
                                       <span className="dealer-showroom-pick-plate">{s.plate} · {s.colorLabel}</span>
                                     </div>
-                                    <span className="dealer-showroom-pick-price" style={{ color: accentColor }}>
+                                    <span className="dealer-showroom-pick-price">
                                       {formatMoney(Math.floor(s.price * saleMargin))}$
                                     </span>
                                   </div>
@@ -887,7 +845,7 @@ const Dealership: React.FC<DealershipProps> = ({ visible, onClose, primaryColor 
                         style={{ marginTop: 10 }}
                         onClick={handleSocietyMenu}
                       >
-                        <Landmark size={14} />
+                        <Icon name="account_balance" size={14} />
                         Ouvrir la gestion
                       </button>
                     </div>
@@ -896,12 +854,6 @@ const Dealership: React.FC<DealershipProps> = ({ visible, onClose, primaryColor 
               </>
             )}
 
-            <div className="dealer-footer">
-              <span>{data.mode === 'public' ? 'Client' : data.playerJob}</span>
-              <span className="dealer-footer-type">
-                {TYPE_ICONS[data.shopType]} {TYPE_LABELS[data.shopType]}
-              </span>
-            </div>
           </div>
 
           {/* Right panel — detail */}
@@ -924,31 +876,31 @@ const Dealership: React.FC<DealershipProps> = ({ visible, onClose, primaryColor 
 
                 <div className="dealer-detail-infos">
                   <div className="dealer-detail-info-row">
-                    <DollarSign size={13} />
+                    <Icon name="payments" size={13} />
                     <span className="dealer-detail-info-label">Prix de vente client</span>
-                    <span className="dealer-detail-info-value" style={{ color: '#3b82f6' }}>
+                    <span className="dealer-detail-info-value">
                       {formatMoney(selectedVehicle.salePrice ?? Math.floor(selectedVehicle.price * saleMargin))}$
                     </span>
                   </div>
                   {canSell && (
                     <div className="dealer-detail-info-row">
-                      <Package size={13} />
+                      <Icon name="package_2" size={13} />
                       <span className="dealer-detail-info-label">Coût restock</span>
-                      <span className="dealer-detail-info-value" style={{ color: '#fbbf24' }}>
+                      <span className="dealer-detail-info-value">
                         {formatMoney(Math.floor(selectedVehicle.price * restockPct))}$
                       </span>
                     </div>
                   )}
                   <div className="dealer-detail-info-row">
-                    <Tag size={13} />
+                    <Icon name="sell" size={13} />
                     <span className="dealer-detail-info-label">Catégorie</span>
                     <span className="dealer-detail-info-value">{selectedVehicle.category}</span>
                   </div>
                   {canSell && stockCounts[selectedVehicle.model] > 0 && (
                     <div className="dealer-detail-info-row">
-                      <Package size={13} />
+                      <Icon name="package_2" size={13} />
                       <span className="dealer-detail-info-label">En stock</span>
-                      <span className="dealer-detail-info-value" style={{ color: '#4ade80' }}>
+                      <span className="dealer-detail-info-value">
                         {stockCounts[selectedVehicle.model]}
                       </span>
                     </div>
@@ -958,7 +910,7 @@ const Dealership: React.FC<DealershipProps> = ({ visible, onClose, primaryColor 
                 {/* Color picker */}
                 <div style={{ marginBottom: 12 }}>
                   <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <Palette size={12} /> Couleur: {data.colors[selectedColor]?.label}
+                    <Icon name="palette" size={12} /> Couleur: {data.colors[selectedColor]?.label}
                   </div>
                   <div className="dealer-colors">
                     {data.colors.map((c, i) => (
@@ -980,7 +932,7 @@ const Dealership: React.FC<DealershipProps> = ({ visible, onClose, primaryColor 
                       className="dealer-btn dealer-btn-outline dealer-btn-full"
                       onClick={() => handlePreview(selectedVehicle.model, currentColorId)}
                     >
-                      <Eye size={15} />
+                      <Icon name="visibility" size={15} />
                       Aperçu
                     </button>
                   )}
@@ -988,10 +940,9 @@ const Dealership: React.FC<DealershipProps> = ({ visible, onClose, primaryColor 
                   {canSell && (
                     <button
                       className="dealer-btn dealer-btn-accent dealer-btn-full"
-                      style={{ backgroundColor: accentColor }}
                       onClick={() => handleBuyForStock(selectedVehicle.model, selectedVehicle.price, currentColorId)}
                     >
-                      <Package size={15} />
+                      <Icon name="package_2" size={15} />
                       Acheter pour le stock — {formatMoney(Math.floor(selectedVehicle.price * restockPct))}$
                     </button>
                   )}
@@ -1008,19 +959,19 @@ const Dealership: React.FC<DealershipProps> = ({ visible, onClose, primaryColor 
 
                 <div className="dealer-detail-infos">
                   <div className="dealer-detail-info-row">
-                    <Tag size={13} />
+                    <Icon name="sell" size={13} />
                     <span className="dealer-detail-info-label">Plaque</span>
                     <span className="dealer-detail-info-value">{selectedStock.plate}</span>
                   </div>
                   <div className="dealer-detail-info-row">
-                    <Palette size={13} />
+                    <Icon name="palette" size={13} />
                     <span className="dealer-detail-info-label">Couleur</span>
                     <span className="dealer-detail-info-value">{selectedStock.colorLabel}</span>
                   </div>
                   <div className="dealer-detail-info-row">
-                    <DollarSign size={13} />
+                    <Icon name="payments" size={13} />
                     <span className="dealer-detail-info-label">Prix vente</span>
-                    <span className="dealer-detail-info-value" style={{ color: accentColor }}>
+                    <span className="dealer-detail-info-value">
                       {formatMoney(selectedStock.price)}$
                     </span>
                   </div>
@@ -1033,16 +984,15 @@ const Dealership: React.FC<DealershipProps> = ({ visible, onClose, primaryColor 
                         className="dealer-btn dealer-btn-outline dealer-btn-full"
                         onClick={() => handleStockPreview(selectedStock.index)}
                       >
-                        <Eye size={15} />
+                        <Icon name="visibility" size={15} />
                         Aperçu
                       </button>
 
                       <button
                         className="dealer-btn dealer-btn-accent dealer-btn-full"
-                        style={{ backgroundColor: accentColor }}
                         onClick={() => handleSellToPlayer(selectedStock.index)}
                       >
-                        <UserPlus size={15} />
+                        <Icon name="person_add" size={15} />
                         Vendre au client le plus proche
                       </button>
                     </>
@@ -1063,11 +1013,12 @@ const Dealership: React.FC<DealershipProps> = ({ visible, onClose, primaryColor 
           </div>
         </div>
 
-        {actionFeedback && (
-          <div className="dealer-toast">{actionFeedback}</div>
-        )}
       </div>
-    </div>
+      </TabletShell>
+      {actionFeedback && (
+        <div className="dealer-toast vt-tablet-toast">{actionFeedback}</div>
+      )}
+    </>
   );
 };
 

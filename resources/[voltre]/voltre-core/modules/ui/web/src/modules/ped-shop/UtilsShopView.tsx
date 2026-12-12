@@ -11,12 +11,12 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { generateAccentVars, hexToRgba } from '@/utils/accentColors';
-import {
-  X, Search, ShoppingCart, CreditCard, Trash2, Check, Scissors,
-} from 'lucide-react';
+import { Icon } from '@/kit';
 import { cacheImg, useCacheVersion } from '@shared/cacheVersion';
 import { soundManager } from '@core/SoundManager';
 import './UtilsShopView.css';
+import './UtilsShopViewV3.gen.css';
+import './UtilsShopViewV3.css';
 
 const GetParentResourceName = () => 'voltre-core';
 const nuiCall = async (event: string, data: Record<string, any> = {}) => {
@@ -160,7 +160,9 @@ const UtilsShopView: React.FC<Props> = ({ visible, onClose, primaryColor }) => {
   const containerStyle = useMemo(() => ({
     ...(accentVars as React.CSSProperties),
     ...brandVars,
-  }), [accentVars, brandVars]);
+    // DA : l'accent est celui du serveur, pas la couleur de la marque
+    '--vt-accent': accent, // couleur de la marque d'abord (décision Voltre, 11/12/2026)
+  } as React.CSSProperties), [accentVars, brandVars, primaryColor, accent]);
 
   // ---- Items computed -----------------------------------------------------
   // tattoo : filtré par zone active + search.
@@ -246,7 +248,7 @@ const UtilsShopView: React.FC<Props> = ({ visible, onClose, primaryColor }) => {
           <div className="utilshop-brand">
             {brand?.logo
               ? <img src={cacheImg(brand.logo)} alt={brand.name} className="utilshop-brand-logo" />
-              : <div className="utilshop-brand-fallback"><Scissors size={18} /></div>}
+              : <div className="utilshop-brand-fallback"><Icon name="content_cut" size={18} /></div>}
             <div className="utilshop-brand-text">
               <div className="utilshop-brand-name">{brand?.name || TITLES[data.mode]}</div>
               {brand?.tagline && <div className="utilshop-brand-tagline">{brand.tagline}</div>}
@@ -254,7 +256,7 @@ const UtilsShopView: React.FC<Props> = ({ visible, onClose, primaryColor }) => {
           </div>
           <div className="utilshop-mode-pill">{TITLES[data.mode]}</div>
           <button className="utilshop-close" onClick={handleClose} aria-label="Fermer">
-            <X size={18} />
+            <Icon name="close" size={18} />
           </button>
         </header>
 
@@ -271,7 +273,7 @@ const UtilsShopView: React.FC<Props> = ({ visible, onClose, primaryColor }) => {
                   onClick={() => setActiveCategory(cat.id)}
                 >
                   <span>{cat.label}</span>
-                  {isSelected && <Check size={12} className="utilshop-cat-check" />}
+                  {isSelected && <Icon name="check" size={12} className="utilshop-cat-check" />}
                 </button>
               );
             })}
@@ -281,7 +283,7 @@ const UtilsShopView: React.FC<Props> = ({ visible, onClose, primaryColor }) => {
           <main className="utilshop-main">
             <div className="utilshop-toolbar">
               <div className="utilshop-search">
-                <Search size={14} />
+                <Icon name="search" size={14} />
                 <input
                   value={search}
                   onChange={e => setSearch(e.target.value)}
@@ -328,7 +330,7 @@ const UtilsShopView: React.FC<Props> = ({ visible, onClose, primaryColor }) => {
           {/* Cart aside */}
           <aside className="utilshop-cart">
             <div className="utilshop-cart-header">
-              <ShoppingCart size={16} />
+              <Icon name="shopping_cart" size={16} />
               <span>{data.mode === 'tattoo' ? `Panier (${cartCount})` : 'Récapitulatif'}</span>
             </div>
 
@@ -346,7 +348,7 @@ const UtilsShopView: React.FC<Props> = ({ visible, onClose, primaryColor }) => {
                         onClick={() => handleTattooToggle(t)}
                         aria-label="Retirer"
                       >
-                        <Trash2 size={12} />
+                        <Icon name="delete" size={12} />
                       </button>
                     </div>
                   ))
@@ -378,7 +380,7 @@ const UtilsShopView: React.FC<Props> = ({ visible, onClose, primaryColor }) => {
               onClick={handlePay}
               disabled={data.mode === 'tattoo' && cart.length === 0}
             >
-              <CreditCard size={16} />
+              <Icon name="credit_card" size={16} />
               Payer {total}$
             </button>
           </aside>
@@ -417,7 +419,7 @@ const ItemCard: React.FC<ItemCardProps> = ({ src, label, price, selected, onClic
         {price !== undefined && <span className="utilshop-item-price">{price}$</span>}
       </div>
       {selected && (
-        <div className="utilshop-item-check"><Check size={14} /></div>
+        <div className="utilshop-item-check"><Icon name="check" size={14} /></div>
       )}
     </button>
   );

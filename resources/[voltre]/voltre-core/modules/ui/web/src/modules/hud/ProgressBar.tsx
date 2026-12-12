@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import './ProgressBar.css';
+import './ProgressBarV3.css';
 import { hudPositionManager } from '../../utils/hudPositionManager';
 import { applyAnchorPosition } from '../../utils/anchorPositioning';
 import { HUD_MODULES } from '../hud-editor/HUDModulesConfig';

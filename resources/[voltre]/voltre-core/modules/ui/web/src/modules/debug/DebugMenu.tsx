@@ -1,8 +1,5 @@
 import React, { useState } from 'react';
-import {
-  Bug, Landmark, ShoppingCart, Package, Car, Palette, User, Briefcase,
-  Tablet, BookOpen, GraduationCap, Swords, X, ChevronRight, Sparkles,
-} from 'lucide-react';
+import { Icon } from '@/kit';
 import './DebugMenu.css';
 
 interface DebugMenuProps {
@@ -227,42 +224,42 @@ const DebugMenu: React.FC<DebugMenuProps> = ({ visible, onClose }) => {
     {
       id: 'bank',
       label: 'Banque',
-      icon: <Landmark size={18} />,
+      icon: <Icon name="account_balance" size={18} />,
       color: '#3b82f6',
       action: () => openModule('bank'),
     },
     {
       id: 'garage',
       label: 'Garage',
-      icon: <Car size={18} />,
+      icon: <Icon name="directions_car" size={18} />,
       color: '#8b5cf6',
       action: () => openModule('garage'),
     },
     {
       id: 'shop',
       label: 'Magasin',
-      icon: <ShoppingCart size={18} />,
+      icon: <Icon name="shopping_cart" size={18} />,
       color: '#ec4899',
       action: () => openModule('shop'),
     },
     {
       id: 'inventory',
       label: 'Inventaire',
-      icon: <Package size={18} />,
+      icon: <Icon name="package_2" size={18} />,
       color: '#f59e0b',
       action: () => openModule('newInventory'),
     },
     {
       id: 'creator',
       label: 'Créateur',
-      icon: <User size={18} />,
+      icon: <Icon name="person" size={18} />,
       color: '#10b981',
       action: () => openModule('newCreator'),
     },
     {
       id: 'driveschool',
       label: 'Auto-école',
-      icon: <GraduationCap size={18} />,
+      icon: <Icon name="school" size={18} />,
       color: '#06b6d4',
       action: () => openModule('driveSchool'),
     },
@@ -272,21 +269,21 @@ const DebugMenu: React.FC<DebugMenuProps> = ({ visible, onClose }) => {
     {
       id: 'boutique',
       label: 'Boutique',
-      icon: <Sparkles size={18} />,
+      icon: <Icon name="star_shine" size={18} />,
       color: '#f59e0b',
       action: () => openModule('boutique'),
     },
     {
       id: 'illegal',
       label: 'Tablette Illégale',
-      icon: <Swords size={18} />,
+      icon: <Icon name="swords" size={18} />,
       color: '#ef4444',
       action: () => openModule('illegalTablet'),
     },
     {
       id: 'rules',
       label: 'Règlement',
-      icon: <BookOpen size={18} />,
+      icon: <Icon name="menu_book" size={18} />,
       color: '#6366f1',
       action: () => openModule('reglement'),
     },
@@ -302,11 +299,11 @@ const DebugMenu: React.FC<DebugMenuProps> = ({ visible, onClose }) => {
       <div className="debug-menu">
         <div className="debug-menu-header">
           <div className="debug-menu-title">
-            <Bug size={20} />
+            <Icon name="bug_report" size={20} />
             <span>Debug Menu</span>
           </div>
           <button className="debug-menu-close" onClick={onClose}>
-            <X size={18} />
+            <Icon name="close" size={18} />
           </button>
         </div>
 
@@ -346,7 +343,7 @@ const DebugMenu: React.FC<DebugMenuProps> = ({ visible, onClose }) => {
                 {mod.icon}
               </div>
               <div className="debug-module-label">{mod.label}</div>
-              <ChevronRight size={14} className="debug-module-arrow" style={{ color: mod.color }} />
+              <Icon name="chevron_right" size={14} className="debug-module-arrow" style={{ color: mod.color }} />
             </button>
           ))}
         </div>

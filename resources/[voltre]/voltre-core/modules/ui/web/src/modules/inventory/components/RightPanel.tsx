@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useCallback } from 'react';
-import { Search, Package, Backpack, X } from 'lucide-react';
+import { Icon } from '@/kit';
 import { InventoryItem, FilterType, INVENTORY_FILTERS } from '../types';
 import { nuiCallback } from './utils';
 import ItemGrid from './ItemGrid';
@@ -80,7 +80,7 @@ const RightPanel: React.FC<RightPanelProps> = ({
           <div className={`ni-panel-title-icon ${serverIcon ? 'ni-panel-title-logo' : ''}`}>
             {serverIcon
               ? <img src={serverIcon} alt={serverName || ''} draggable={false} onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />
-              : (bagMode ? <Backpack size={18} /> : <Package size={18} />)
+              : <Icon name={bagMode ? 'backpack' : 'deployed_code'} />
             }
           </div>
           <h2>{title || (bagMode ? 'Sac' : 'Coffre')}</h2>
@@ -89,7 +89,7 @@ const RightPanel: React.FC<RightPanelProps> = ({
           <WeightGauge weight={weight} maxWeight={maxWeight} />
           {bagMode && onCloseBag && (
             <button className="ni-bag-close-btn" onClick={onCloseBag} title="Fermer le sac">
-              <X size={16} />
+              <Icon name="close" />
             </button>
           )}
         </div>
@@ -97,10 +97,10 @@ const RightPanel: React.FC<RightPanelProps> = ({
 
       <div className="ni-search-row">
         <div className="ni-search-input">
-          <Search size={16} />
+          <Icon name="search" />
           <input
             type="text"
-            placeholder="Rechercher un item..."
+            placeholder="Rechercher dans le coffre"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             onFocus={handleSearchFocus}
@@ -115,7 +115,7 @@ const RightPanel: React.FC<RightPanelProps> = ({
               onClick={() => setActiveFilter(f.key)}
               title={f.tip}
             >
-              <f.icon className="ni-filter-icon" size={17} strokeWidth={2} aria-label={f.tip} />
+              <Icon name={f.icon} className="ni-filter-icon" />
             </button>
           ))}
         </div>

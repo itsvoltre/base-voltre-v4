@@ -1,13 +1,12 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { cacheImg } from '@/shared/cacheVersion';
 import { generateAccentVars } from '@/utils/accentColors';
-import {
-  X, ChefHat, Search, Clock, Package, ChevronRight,
-  Play, CheckCircle2, AlertCircle, Loader2,
-  Bell, User, DollarSign, Truck, Ban, Hand
-} from 'lucide-react';
+import { Icon, useScreenScale } from '@/kit';
+import TabletShell from '@/kit/TabletShell';
 import { CraftTabletProps, CraftTabletData, CraftRecipe, RestaurantOrder } from './types';
 import './CraftTablet.css';
+import './CraftTabletV3.gen.css';
+import './CraftTabletV3.css';
 
 const GetParentResourceName = () => 'voltre-core';
 
@@ -33,9 +32,10 @@ const CraftTablet: React.FC<CraftTabletProps> = ({ visible, onClose, primaryColo
   const [craftProgress, setCraftProgress] = useState(0);
   const [notification, setNotification] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
-  // Brand: prefer restaurant brand color over global primary
+  // DA Voltre : l'accent du serveur prime sur la couleur de la marque du restaurant
   const brandColor = data?.brand?.color;
-  const accent = brandColor || primaryColor || '#f97316';
+  const accent = brandColor || primaryColor || '#6CB8FF';
+  const screenScale = useScreenScale();
   const accentVars = useMemo(() => generateAccentVars('--ct-accent', accent), [accent]);
   const orders: RestaurantOrder[] = data?.orders || [];
   const pendingCount = orders.filter(o => o.status === 'pending').length;
@@ -159,49 +159,29 @@ const CraftTablet: React.FC<CraftTabletProps> = ({ visible, onClose, primaryColo
   const brandLogo = brand?.logo ? brand.logo : null;
 
   return (
-    <div className={`ct-overlay ${overlayClass}`} style={accentVars as React.CSSProperties}>
-      <div className="ct-container">
-        {/* Brand Header */}
-        <div className="ct-header ct-header-branded">
-          <div className="ct-header-left">
-            {brandLogo ? (
-              <div className="ct-brand-logo">
-                <img src={brandLogo} alt={data.restaurantLabel}
-                  onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />
-              </div>
-            ) : (
-              <div className="ct-header-icon"><ChefHat size={20} /></div>
-            )}
-            <div>
-              <h2 className="ct-title">{data.restaurantLabel}</h2>
-              <span className="ct-subtitle">
-                {brand?.description ? brand.description : 'Gestion cuisine & commandes'}
-              </span>
-            </div>
-          </div>
-          <div className="ct-header-tabs">
-            <button
-              className={`ct-tab-btn ${activeTab === 'kitchen' ? 'ct-tab-active' : ''}`}
-              onClick={() => setActiveTab('kitchen')}
-            >
-              <ChefHat size={14} /> Cuisine
-            </button>
-            <button
-              className={`ct-tab-btn ${activeTab === 'orders' ? 'ct-tab-active' : ''}`}
-              onClick={() => setActiveTab('orders')}
-            >
-              <Bell size={14} /> Commandes
-              {pendingCount > 0 && <span className="ct-tab-badge">{pendingCount}</span>}
-            </button>
-          </div>
-          <button className="ct-close-btn" onClick={handleClose}><X size={18} /></button>
-        </div>
-
+    <>
+      <TabletShell
+        className={`ct-v3 ${overlayClass}`}
+        apps={[
+          { id: 'kitchen', label: 'Cuisine', icon: 'restaurant' },
+          { id: 'orders', label: 'Commandes', icon: 'notifications' },
+        ]}
+        active={activeTab}
+        onSelect={(id) => setActiveTab(id as 'kitchen' | 'orders')}
+        logo={brandLogo || undefined}
+        eyebrow={activeTab === 'kitchen'
+          ? <>{brand?.description ? brand.description : 'Gestion cuisine & commandes'}</>
+          : <>{data.restaurantLabel} · {pendingCount} en attente</>}
+        title={activeTab === 'kitchen' ? data.restaurantLabel : 'Commandes'}
+        hiding={hiding}
+        accent={accent}
+      >
+      <div className="ct-v3-legacy" style={{ zoom: screenScale, ...accentVars } as React.CSSProperties}>
         {activeTab === 'orders' ? (
           <div className="ct-orders-panel">
             {orders.length === 0 ? (
               <div className="ct-empty ct-orders-empty">
-                <Bell size={28} />
+                <Icon name="notifications" size={28} />
                 <span>Aucune commande en attente</span>
               </div>
             ) : (
@@ -210,11 +190,11 @@ const CraftTablet: React.FC<CraftTabletProps> = ({ visible, onClose, primaryColo
                   <div key={order.id} className={`ct-order-card ct-order-${order.status}`}>
                     <div className="ct-order-header">
                       <div className="ct-order-customer">
-                        <User size={14} />
+                        <Icon name="person" size={14} />
                         <span>{order.customerName}</span>
                       </div>
                       <div className="ct-order-total">
-                        <DollarSign size={12} />
+                        <Icon name="payments" size={12} />
                         <span>{order.total}</span>
                       </div>
                     </div>
@@ -234,34 +214,34 @@ const CraftTablet: React.FC<CraftTabletProps> = ({ visible, onClose, primaryColo
                       {order.status === 'pending' && (
                         <>
                           <button className="ct-order-btn ct-order-btn-primary" onClick={() => handleClaimOrder(order.id)}>
-                            <Hand size={13} /> Prendre en charge
+                            <Icon name="pan_tool" size={13} /> Prendre en charge
                           </button>
                           <button className="ct-order-btn ct-order-btn-danger" onClick={() => handleCancelOrder(order.id)}>
-                            <Ban size={13} /> Annuler
+                            <Icon name="block" size={13} /> Annuler
                           </button>
                         </>
                       )}
                       {order.status === 'preparing' && (
                         <>
-                          <span className="ct-order-status-tag"><Loader2 size={12} className="ct-spin" /> En préparation</span>
+                          <span className="ct-order-status-tag"><Icon name="progress_activity" size={12} className="ct-spin" /> En préparation</span>
                           <button className="ct-order-btn ct-order-btn-primary" onClick={() => handleMarkReady(order.id)}>
-                            <Bell size={13} /> Marquer prête
+                            <Icon name="notifications" size={13} /> Marquer prête
                           </button>
                         </>
                       )}
                       {order.status === 'ready' && (
                         <>
                           <span className="ct-order-status-tag ct-order-status-ready">
-                            <Bell size={12} /> Prête — au comptoir
+                            <Icon name="notifications" size={12} /> Prête — au comptoir
                           </span>
                           <button className="ct-order-btn ct-order-btn-primary" onClick={() => handleHandOver(order.id)}>
-                            <Truck size={13} /> Remettre au client
+                            <Icon name="local_shipping" size={13} /> Remettre au client
                           </button>
                         </>
                       )}
                       {order.status === 'delivered' && (
                         <span className="ct-order-status-tag ct-order-status-done">
-                          <CheckCircle2 size={12} /> Livrée
+                          <Icon name="check_circle" size={12} /> Livrée
                         </span>
                       )}
                     </div>
@@ -275,7 +255,7 @@ const CraftTablet: React.FC<CraftTabletProps> = ({ visible, onClose, primaryColo
         {/* Search + Categories */}
         <div className="ct-toolbar">
           <div className="ct-search">
-            <Search size={14} />
+            <Icon name="search" size={14} />
             <input
               type="text"
               placeholder="Rechercher une recette..."
@@ -319,13 +299,13 @@ const CraftTablet: React.FC<CraftTabletProps> = ({ visible, onClose, primaryColo
                   <div className="ct-recipe-info">
                     <span className="ct-recipe-name">{recipe.label}</span>
                     <span className="ct-recipe-meta">
-                      <Clock size={10} /> {recipe.time}s · x{recipe.count}
+                      <Icon name="schedule" size={10} /> {recipe.time}s · x{recipe.count}
                     </span>
                   </div>
                   <div className={`ct-recipe-status ${canCraft(recipe) ? 'ct-status-ok' : 'ct-status-miss'}`}>
-                    {canCraft(recipe) ? <CheckCircle2 size={14} /> : <AlertCircle size={14} />}
+                    {canCraft(recipe) ? <Icon name="check_circle" size={14} /> : <Icon name="error" size={14} />}
                   </div>
-                  <ChevronRight size={14} className="ct-chevron" />
+                  <Icon name="chevron_right" size={14} className="ct-chevron" />
                 </div>
               ))
             )}
@@ -342,7 +322,7 @@ const CraftTablet: React.FC<CraftTabletProps> = ({ visible, onClose, primaryColo
                   <div>
                     <h3>{selectedRecipe.label}</h3>
                     <span className="ct-detail-meta">
-                      <Clock size={12} /> {selectedRecipe.time}s · Produit x{selectedRecipe.count}
+                      <Icon name="schedule" size={12} /> {selectedRecipe.time}s · Produit x{selectedRecipe.count}
                     </span>
                     {selectedRecipe.description && (
                       <p className="ct-detail-desc">{selectedRecipe.description}</p>
@@ -351,7 +331,7 @@ const CraftTablet: React.FC<CraftTabletProps> = ({ visible, onClose, primaryColo
                 </div>
 
                 <div className="ct-ingredients">
-                  <h4><Package size={14} /> Ingrédients requis</h4>
+                  <h4><Icon name="package_2" size={14} /> Ingrédients requis</h4>
                   {selectedRecipe.requirements.map((req, i) => {
                     const has = req.playerHas ?? 0;
                     const enough = has >= req.amount;
@@ -369,7 +349,7 @@ const CraftTablet: React.FC<CraftTabletProps> = ({ visible, onClose, primaryColo
 
                 {crafting ? (
                   <div className="ct-crafting-bar">
-                    <Loader2 size={16} className="ct-spin" />
+                    <Icon name="progress_activity" size={16} className="ct-spin" />
                     <div className="ct-progress-track">
                       <div className="ct-progress-fill" style={{ width: `${craftProgress}%` }} />
                     </div>
@@ -381,14 +361,14 @@ const CraftTablet: React.FC<CraftTabletProps> = ({ visible, onClose, primaryColo
                     onClick={() => canCraft(selectedRecipe) && handleCraft(selectedRecipe)}
                     disabled={!canCraft(selectedRecipe)}
                   >
-                    <Play size={16} />
+                    <Icon name="play_arrow" size={16} />
                     {canCraft(selectedRecipe) ? 'Lancer le craft' : 'Ingrédients manquants'}
                   </button>
                 )}
               </>
             ) : (
               <div className="ct-detail-empty">
-                <ChefHat size={40} />
+                <Icon name="restaurant" size={40} />
                 <span>Sélectionnez une recette</span>
               </div>
             )}
@@ -397,14 +377,15 @@ const CraftTablet: React.FC<CraftTabletProps> = ({ visible, onClose, primaryColo
         </>
         )}
       </div>
+      </TabletShell>
 
       {notification && (
-        <div className={`ct-notif ct-notif-${notification.type}`}>
-          {notification.type === 'success' ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
+        <div className={`ct-notif vt-tablet-toast ct-notif-${notification.type}`}>
+          {notification.type === 'success' ? <Icon name="check_circle" size={16} /> : <Icon name="error" size={16} />}
           {notification.message}
         </div>
       )}
-    </div>
+    </>
   );
 };
 

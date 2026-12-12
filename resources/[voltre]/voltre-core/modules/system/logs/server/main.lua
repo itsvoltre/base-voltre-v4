@@ -69,6 +69,8 @@ local function sendToDiscord(title, message, logType, metadata)
     
     local serverName = ESX.Config("serverName") or "Voltre"
     local serverIcon = ESX.Config("serverCHAR") or ""
+    -- Discord n'accepte qu'une adresse web : un logo servi par le jeu (nui://) est ignoré ici
+    if not serverIcon:match("^https?://") then serverIcon = nil end
     
     local embed = {
         ["author"] = {

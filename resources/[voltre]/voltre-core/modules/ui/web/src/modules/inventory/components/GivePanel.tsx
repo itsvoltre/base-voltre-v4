@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef } from 'react';
-import { Users } from 'lucide-react';
 import { nuiCallback } from './utils';
 
+import { Icon } from '@/kit';
 export interface NearbyPlayer {
   /** Id serveur du joueur visé — c'est lui qui part au Lua pour le don.
    *  Négatif pour un ped de test posé par /testinventoryped. */
@@ -74,6 +74,11 @@ const GivePanel: React.FC<GivePanelProps> = ({ players, isDragging, dropTarget, 
       window.removeEventListener('resize', sendLayout);
     };
   }, [sendLayout]);
+
+  /* Le panneau vit dans un onglet du hub : quand on le quitte, la liste vide
+     dit au Lua de retirer les mannequins, sinon ils resteraient dessinés
+     par-dessus l'onglet suivant. */
+  useEffect(() => () => { nuiCallback('newInventory:giveLayout', { cells: [] }); }, []);
 
   return (
       <div className="ni-give-grid">

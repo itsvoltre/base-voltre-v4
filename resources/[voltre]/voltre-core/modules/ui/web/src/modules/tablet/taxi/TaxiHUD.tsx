@@ -1,18 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { generateAccentVars } from '@/utils/accentColors';
-import {
-  MapPin, Navigation, User, Crown, Map as MapIcon, Zap, Heart, Smile, Frown, Meh,
-  DollarSign, Clock, Route, ArrowRight, CheckCircle, Star,
-} from 'lucide-react';
 import { TaxiHUDData, TaxiHUDProps, TaxiSummaryData } from './types';
+import { Icon } from '@/kit';
 import './Taxi.css';
 
 const ICONS: Record<string, React.ReactNode> = {
-  user: <User size={14} />,
-  crown: <Crown size={14} />,
-  map: <MapIcon size={14} />,
-  zap: <Zap size={14} />,
-  heart: <Heart size={14} />,
+  user: <Icon name="person" size={14} />,
+  crown: <Icon name="crown" size={14} />,
+  map: <Icon name="map" size={14} />,
+  zap: <Icon name="bolt" size={14} />,
+  heart: <Icon name="favorite" size={14} />,
 };
 
 const STEP_LABELS: Record<TaxiHUDData['step'], string> = {
@@ -30,9 +27,9 @@ function formatTime(sec: number) {
 }
 
 function moodTone(p: number) {
-  if (p >= 75) return { icon: <Smile size={14} />, label: 'Excellent', cls: 'taxi-mood-good' };
-  if (p >= 45) return { icon: <Meh size={14} />, label: 'Correct', cls: 'taxi-mood-mid' };
-  return { icon: <Frown size={14} />, label: 'Mauvais', cls: 'taxi-mood-bad' };
+  if (p >= 75) return { icon: <Icon name="sentiment_satisfied" size={14} />, label: 'Excellent', cls: 'taxi-mood-good' };
+  if (p >= 45) return { icon: <Icon name="sentiment_neutral" size={14} />, label: 'Correct', cls: 'taxi-mood-mid' };
+  return { icon: <Icon name="sentiment_dissatisfied" size={14} />, label: 'Mauvais', cls: 'taxi-mood-bad' };
 }
 
 const TaxiHUD: React.FC<TaxiHUDProps> = ({ primaryColor }) => {
@@ -83,12 +80,12 @@ const TaxiHUD: React.FC<TaxiHUDProps> = ({ primaryColor }) => {
           <div className="taxi-hud-header">
             <div className="taxi-hud-pill">
               <span className="taxi-hud-pill-icon">
-                {data.missionKey && ICONS[data.missionKey] ? ICONS[data.missionKey] : <Navigation size={14} />}
+                {data.missionKey && ICONS[data.missionKey] ? ICONS[data.missionKey] : <Icon name="navigation" size={14} />}
               </span>
               <span className="taxi-hud-pill-text">{data.missionLabel || 'Course'}</span>
             </div>
             <div className="taxi-hud-time">
-              <Clock size={12} />
+              <Icon name="schedule" size={12} />
               <span>{formatTime(data.elapsedSec || 0)}</span>
             </div>
           </div>
@@ -98,7 +95,7 @@ const TaxiHUD: React.FC<TaxiHUDProps> = ({ primaryColor }) => {
             <span className="taxi-hud-step-label">{STEP_LABELS[data.step] || data.step}</span>
             {data.stopCount > 0 && (
               <span className="taxi-hud-stop-counter">
-                <MapPin size={11} />
+                <Icon name="location_on" size={11} />
                 {Math.min(data.stopIndex, data.stopCount)} / {data.stopCount}
               </span>
             )}
@@ -106,19 +103,19 @@ const TaxiHUD: React.FC<TaxiHUDProps> = ({ primaryColor }) => {
 
           {data.stopLabel && data.step !== 'idle' && (
             <div className="taxi-hud-target">
-              <ArrowRight size={11} />
+              <Icon name="arrow_forward" size={11} />
               <span>{data.stopLabel}</span>
             </div>
           )}
 
           <div className="taxi-hud-stats">
             <div className="taxi-hud-stat">
-              <span className="taxi-hud-stat-icon"><Route size={12} /></span>
+              <span className="taxi-hud-stat-icon"><Icon name="route" size={12} /></span>
               <span className="taxi-hud-stat-label">Distance</span>
               <span className="taxi-hud-stat-value">{km} km</span>
             </div>
             <div className="taxi-hud-stat taxi-hud-stat-fare">
-              <span className="taxi-hud-stat-icon"><DollarSign size={12} /></span>
+              <span className="taxi-hud-stat-icon"><Icon name="attach_money" size={12} /></span>
               <span className="taxi-hud-stat-label">Course</span>
               <span className="taxi-hud-stat-value">${data.fareEstimate}</span>
             </div>
@@ -145,7 +142,7 @@ const TaxiHUD: React.FC<TaxiHUDProps> = ({ primaryColor }) => {
       {summary && (
         <div className="taxi-summary">
           <div className="taxi-summary-head">
-            <CheckCircle size={20} />
+            <Icon name="check_circle" size={20} />
             <span>Course terminée</span>
           </div>
           <div className="taxi-summary-grid">
@@ -162,7 +159,7 @@ const TaxiHUD: React.FC<TaxiHUDProps> = ({ primaryColor }) => {
               <span>${summary.total}</span>
             </div>
             <div className="taxi-summary-row taxi-summary-xp">
-              <span><Star size={12} /> XP</span>
+              <span><Icon name="star" size={12} /> XP</span>
               <span>+{summary.xpGain}</span>
             </div>
             {summary.dailyBonus > 0 && (

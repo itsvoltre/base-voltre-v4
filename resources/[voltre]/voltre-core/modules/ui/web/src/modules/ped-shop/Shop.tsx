@@ -1,16 +1,11 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { generateAccentVars, hexToRgba } from '@/utils/accentColors';
-import {
-  X, ShoppingCart, Search, ChevronLeft, ChevronRight, ChevronRight as ArrowRight,
-  Shirt, CreditCard, Banknote, Trash2, RotateCw, Check,
-  ShieldCheck, Eye, Glasses, Watch, Link, CircleDot,
-  Crown, Backpack, Footprints, Layers, Image as ImageIcon, Hand,
-  Download, Upload, Copy, ClipboardPaste, Weight, Swords,
-  Plus, AlertCircle, Move
-} from 'lucide-react';
+import { Icon } from '@/kit';
 import { ShopProps, ShopData, CartItem, CategoryDef, BagInfo, ShopBrand } from './types';
 import { cacheImg, useCacheVersion } from '@shared/cacheVersion';
 import './Shop.css';
+import './ShopV3.gen.css';
+import './ShopV3.css';
 import { soundManager } from '@core/SoundManager';
 
 const GetParentResourceName = () => 'voltre-core';
@@ -67,11 +62,11 @@ const NAKED_VALUES: Record<string, number> = {
 };
 
 const ICON_MAP: Record<string, React.ReactNode> = {
-  shirt: <Shirt size={16} />, layers: <Layers size={16} />, image: <ImageIcon size={16} />,
-  hand: <Hand size={16} />, footprints: <Footprints size={16} />,
-  shield: <ShieldCheck size={16} />, eye: <Eye size={16} />, glasses: <Glasses size={16} />,
-  watch: <Watch size={16} />, link: <Link size={16} />, circle: <CircleDot size={16} />,
-  crown: <Crown size={16} />, backpack: <Backpack size={16} />,
+  shirt: <Icon name="apparel" size={16} />, layers: <Icon name="layers" size={16} />, image: <Icon name="image" size={16} />,
+  hand: <Icon name="pan_tool" size={16} />, footprints: <Icon name="footprint" size={16} />,
+  shield: <Icon name="verified_user" size={16} />, eye: <Icon name="visibility" size={16} />, glasses: <Icon name="eyeglasses" size={16} />,
+  watch: <Icon name="watch" size={16} />, link: <Icon name="link" size={16} />, circle: <Icon name="radio_button_checked" size={16} />,
+  crown: <Icon name="workspace_premium" size={16} />, backpack: <Icon name="backpack" size={16} />,
 };
 
 /* ---- Component ---- */
@@ -468,7 +463,7 @@ const Shop: React.FC<ShopProps> = ({ visible, onClose, primaryColor }) => {
       )}
       <div className="shop-banner-shade" />
       <button className="shop-banner-close" onClick={handleClose} title="Fermer">
-        <X size={16} />
+        <Icon name="close" size={16} />
       </button>
       <div className="shop-banner-text">
         <span className="shop-banner-eyebrow">{isAccessories ? 'Accessoires' : 'Vêtements'}</span>
@@ -518,10 +513,10 @@ const Shop: React.FC<ShopProps> = ({ visible, onClose, primaryColor }) => {
                   <span className="shop-bento-eyebrow">{cat.group}</span>
                   <div className="shop-bento-foot">
                     <h3 className="shop-bento-title">{cat.label}</h3>
-                    <span className="shop-bento-cta"><ArrowRight size={featured ? 16 : 14} /></span>
+                    <span className="shop-bento-cta"><Icon name="arrow_forward" size={featured ? 16 : 14} /></span>
                   </div>
                 </div>
-                {inCart && <div className="shop-bento-badge"><Check size={11} /></div>}
+                {inCart && <div className="shop-bento-badge"><Icon name="check" size={11} /></div>}
               </button>
             );
           })}
@@ -536,7 +531,7 @@ const Shop: React.FC<ShopProps> = ({ visible, onClose, primaryColor }) => {
       <div className="shop-content-header">
         <div className="shop-content-header-left">
           <button className="shop-back-btn" onClick={goHome} title="Retour">
-            <ChevronLeft size={16} />
+            <Icon name="chevron_left" size={16} />
             <span>Retour</span>
           </button>
           <div className="shop-content-header-info">
@@ -546,7 +541,7 @@ const Shop: React.FC<ShopProps> = ({ visible, onClose, primaryColor }) => {
         </div>
         <div className="shop-toolbar">
           <div className="shop-search">
-            <Search size={14} />
+            <Icon name="search" size={14} />
             <input
               type="number"
               placeholder="N°..."
@@ -566,12 +561,12 @@ const Shop: React.FC<ShopProps> = ({ visible, onClose, primaryColor }) => {
           <div className="shop-items-grid" ref={gridRef}>
             {loadingCategory && !loadedImages[activeCategory] ? (
               <div className="shop-loading">
-                <RotateCw size={22} className="shop-spin" />
+                <Icon name="progress_activity" size={22} className="shop-spin" />
                 <span>Chargement...</span>
               </div>
             ) : filteredImages.length === 0 ? (
               <div className="shop-empty">
-                <Search size={36} />
+                <Icon name="search" size={36} />
                 <p>Aucun article trouvé</p>
               </div>
             ) : filteredImages.map(id => {
@@ -600,8 +595,8 @@ const Shop: React.FC<ShopProps> = ({ visible, onClose, primaryColor }) => {
                     />
                     {bagInfoData && (
                       <div className="shop-item-bag-info">
-                        <span><Weight size={9} /> {bagInfoData.weight}kg</span>
-                        {bagInfoData.weapon && <span className="shop-bag-weapon"><Swords size={9} /></span>}
+                        <span><Icon name="weight" size={9} /> {bagInfoData.weight}kg</span>
+                        {bagInfoData.weapon && <span className="shop-bag-weapon"><Icon name="swords" size={9} /></span>}
                       </div>
                     )}
                   </div>
@@ -609,8 +604,8 @@ const Shop: React.FC<ShopProps> = ({ visible, onClose, primaryColor }) => {
                     <span className="shop-item-label">#{id}</span>
                     <span className="shop-item-price">${price.toLocaleString()}</span>
                   </div>
-                  {isActive && <span className="shop-item-check"><Check size={11} /></span>}
-                  {inCart && <span className="shop-item-cart-badge"><ShoppingCart size={9} /></span>}
+                  {isActive && <span className="shop-item-check"><Icon name="check" size={11} /></span>}
+                  {inCart && <span className="shop-item-cart-badge"><Icon name="shopping_cart" size={9} /></span>}
                 </button>
               );
             })}
@@ -626,13 +621,13 @@ const Shop: React.FC<ShopProps> = ({ visible, onClose, primaryColor }) => {
           </div>
           <div className="shop-stepper">
             <button className="shop-stepper-btn" onClick={() => changeVariation(-1)} disabled={!canVary}>
-              <ChevronLeft size={14} />
+              <Icon name="chevron_left" size={14} />
             </button>
             <div className="shop-stepper-display">
               {selectedItem === null ? 'Sélectionnez un article' : variation}
             </div>
             <button className="shop-stepper-btn" onClick={() => changeVariation(1)} disabled={!canVary}>
-              <ChevronRight size={14} />
+              <Icon name="chevron_right" size={14} />
             </button>
           </div>
         </div>
@@ -644,7 +639,7 @@ const Shop: React.FC<ShopProps> = ({ visible, onClose, primaryColor }) => {
           onClick={() => { soundManager.play('success'); addToCart(); }}
           disabled={selectedItem === null}
         >
-          <Plus size={16} /> Ajouter au panier
+          <Icon name="add" size={16} /> Ajouter au panier
         </button>
       </div>
     </>
@@ -653,7 +648,7 @@ const Shop: React.FC<ShopProps> = ({ visible, onClose, primaryColor }) => {
   return (
     <div
       className={`shop-overlay ${overlayClass}`}
-      style={{ ...shopAccentVars, ...shopBrandVars } as React.CSSProperties}
+      style={{ ...shopAccentVars, ...shopBrandVars, '--vt-accent': accent } as React.CSSProperties}
       onMouseDown={handleRotStart}
     >
       {/* Vignette radiale sur les bords (le menu prend tout l'écran) */}
@@ -675,17 +670,17 @@ const Shop: React.FC<ShopProps> = ({ visible, onClose, primaryColor }) => {
           </div>
           <div className="shop-toolbar">
             <button className="shop-icon-btn" onClick={importCurrentOutfit} title="Importer tenue actuelle">
-              <Download size={14} />
+              <Icon name="download" size={14} />
             </button>
             <button className="shop-icon-btn" onClick={() => setShowImportModal(true)} title="Importer un code">
-              <ClipboardPaste size={14} />
+              <Icon name="content_paste" size={14} />
             </button>
             <button className="shop-icon-btn" onClick={exportCart} title="Exporter le panier">
-              <Copy size={14} />
+              <Icon name="content_copy" size={14} />
             </button>
             {cartCount > 0 && (
               <button className="shop-icon-btn shop-icon-danger" onClick={clearCart} title="Vider le panier">
-                <Trash2 size={14} />
+                <Icon name="delete" size={14} />
               </button>
             )}
           </div>
@@ -694,7 +689,7 @@ const Shop: React.FC<ShopProps> = ({ visible, onClose, primaryColor }) => {
 
         {cartCount === 0 ? (
           <div className="shop-empty shop-cart-empty">
-            <ShoppingCart size={36} />
+            <Icon name="shopping_cart" size={36} />
             <p>Panier vide</p>
             <small>Sélectionnez des articles puis ajoutez-les</small>
           </div>
@@ -719,14 +714,14 @@ const Shop: React.FC<ShopProps> = ({ visible, onClose, primaryColor }) => {
                     <span className="shop-cart-item-sub">Variation {item.variation}</span>
                     {bagInfoData && (
                       <span className="shop-cart-item-sub">
-                        <Weight size={10} /> {bagInfoData.weight}kg
-                        {bagInfoData.weapon && <> · <Swords size={10} /> Arme</>}
+                        <Icon name="weight" size={10} /> {bagInfoData.weight}kg
+                        {bagInfoData.weapon && <> · <Icon name="swords" size={10} /> Arme</>}
                       </span>
                     )}
                   </div>
                   <span className="shop-cart-item-total">${itemPrice.toLocaleString()}</span>
                   <button className="shop-cart-item-remove" onClick={() => removeFromCart(category)} title="Retirer">
-                    <Trash2 size={14} />
+                    <Icon name="delete" size={14} />
                   </button>
                 </div>
               );
@@ -741,14 +736,14 @@ const Shop: React.FC<ShopProps> = ({ visible, onClose, primaryColor }) => {
           </div>
           <div className="shop-cart-payment-buttons">
             <button className="shop-pay-btn" disabled={cartCount === 0} onClick={() => { soundManager.play('success'); handlePay('cash'); }}>
-              <Banknote size={18} />
+              <Icon name="payments" size={18} />
               <div>
                 <span>Liquide</span>
                 <small>Cash en main</small>
               </div>
             </button>
             <button className="shop-pay-btn" disabled={cartCount === 0} onClick={() => { soundManager.play('success'); handlePay('bank'); }}>
-              <CreditCard size={18} />
+              <Icon name="credit_card" size={18} />
               <div>
                 <span>Carte</span>
                 <small>Compte bancaire</small>
@@ -760,14 +755,14 @@ const Shop: React.FC<ShopProps> = ({ visible, onClose, primaryColor }) => {
 
       {/* Hint rotation (disparaît au premier glisser, comme le créateur) */}
       <div className={`shop-rotation-hint${!rotationHintVisible ? ' shop-hint-hidden' : ''}`}>
-        <Move size={16} />
+        <Icon name="open_with" size={16} />
         Cliquez et glissez pour tourner votre personnage
       </div>
 
       {/* Notification */}
       {notification && (
         <div className={`shop-notification ${notification.type}`}>
-          {notification.type === 'success' ? <Check size={14} /> : <AlertCircle size={14} />}
+          {notification.type === 'success' ? <Icon name="check" size={14} /> : <Icon name="error" size={14} />}
           <span>{notification.message}</span>
         </div>
       )}
@@ -782,7 +777,7 @@ const Shop: React.FC<ShopProps> = ({ visible, onClose, primaryColor }) => {
                 <p>Collez un code de tenue exporté</p>
               </div>
               <button className="shop-icon-btn" onClick={() => setShowImportModal(false)} title="Fermer">
-                <X size={14} />
+                <Icon name="close" size={14} />
               </button>
             </div>
             <div className="shop-modal-body">
@@ -794,7 +789,7 @@ const Shop: React.FC<ShopProps> = ({ visible, onClose, primaryColor }) => {
                 rows={4}
               />
               <button className="shop-add-btn" onClick={importCart} disabled={!importCode.trim()}>
-                <Upload size={16} /> Importer
+                <Icon name="upload" size={16} /> Importer
               </button>
             </div>
           </div>

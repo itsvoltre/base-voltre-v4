@@ -1,15 +1,8 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { generateAccentVars } from '@/utils/accentColors';
-import {
-  X, Code, Zap, Play, Server, Monitor, ChevronRight,
-  Terminal, Send, Search, RefreshCw, Trash2, Copy, Plus,
-  Minus, ToggleLeft, ToggleRight, Package, Activity,
-  Heart, Shirt, MapPin, Crosshair, Ghost, EyeOff,
-  User, Clock, CheckCircle, XCircle, ArrowUp, ArrowDown,
-  Boxes, Settings, Cpu, Database, Hash, Map, Move, ArrowRight, SlidersHorizontal
-} from 'lucide-react';
 import { DevPanelConfig, DevPanelPage, ExecutionResult, ResourceInfo, ScannedEvent, TriggerArg, QuickAction, Bob74IplEntry, Bob74IplOption } from './types';
 import CodeExecutor from './CodeExecutor';
+import { Icon } from '@/kit';
 import './DevPanel.css';
 
 const GetParentResourceName = () => 'voltre-core';
@@ -25,16 +18,16 @@ const nuiCallback = async (event: string, data: Record<string, any> = {}) => {
 };
 
 const ICON_MAP: Record<string, React.ReactNode> = {
-  refresh: <RefreshCw size={14} />,
-  user: <User size={14} />,
-  package: <Package size={14} />,
-  shirt: <Shirt size={14} />,
-  heart: <Heart size={14} />,
-  activity: <Activity size={14} />,
-  'map-pin': <MapPin size={14} />,
-  crosshair: <Crosshair size={14} />,
-  ghost: <Ghost size={14} />,
-  'eye-off': <EyeOff size={14} />,
+  refresh: <Icon name="refresh" size={14} />,
+  user: <Icon name="person" size={14} />,
+  package: <Icon name="package_2" size={14} />,
+  shirt: <Icon name="apparel" size={14} />,
+  heart: <Icon name="favorite" size={14} />,
+  activity: <Icon name="monitor_heart" size={14} />,
+  'map-pin': <Icon name="location_on" size={14} />,
+  crosshair: <Icon name="my_location" size={14} />,
+  ghost: <Icon name="blur_on" size={14} />,
+  'eye-off': <Icon name="visibility_off" size={14} />,
 };
 
 interface DevPanelProps {
@@ -225,11 +218,11 @@ const DevPanel: React.FC<DevPanelProps> = ({ visible, onClose, primaryColor }) =
   });
 
   const pages: { key: DevPanelPage; label: string; icon: React.ReactNode }[] = [
-    { key: 'executor', label: 'Exécuteur Lua', icon: <Code size={16} /> },
-    { key: 'triggers', label: 'Triggers', icon: <Zap size={16} /> },
-    { key: 'actions', label: 'Actions rapides', icon: <Play size={16} /> },
-    { key: 'resources', label: 'Resources', icon: <Boxes size={16} /> },
-    { key: 'ipl', label: 'IPL', icon: <Map size={16} /> },
+    { key: 'executor', label: 'Exécuteur Lua', icon: <Icon name="code" size={16} /> },
+    { key: 'triggers', label: 'Triggers', icon: <Icon name="bolt" size={16} /> },
+    { key: 'actions', label: 'Actions rapides', icon: <Icon name="play_arrow" size={16} /> },
+    { key: 'resources', label: 'Resources', icon: <Icon name="inventory_2" size={16} /> },
+    { key: 'ipl', label: 'IPL', icon: <Icon name="map" size={16} /> },
   ];
 
   return (
@@ -239,7 +232,7 @@ const DevPanel: React.FC<DevPanelProps> = ({ visible, onClose, primaryColor }) =
         <div className="dev-sidebar">
           <div className="dev-sidebar-header">
             <div className="dev-sidebar-icon" style={{ background: `${accentColor}20`, color: accentColor }}>
-              <Terminal size={18} />
+              <Icon name="terminal" size={18} />
             </div>
             <div className="dev-sidebar-title">
               <h1>Dev Panel</h1>
@@ -261,7 +254,7 @@ const DevPanel: React.FC<DevPanelProps> = ({ visible, onClose, primaryColor }) =
               >
                 {page.icon}
                 {page.label}
-                <ChevronRight size={14} className="dev-sidebar-arrow" />
+                <Icon name="chevron_right" size={14} className="dev-sidebar-arrow" />
               </button>
             ))}
           </nav>
@@ -269,18 +262,18 @@ const DevPanel: React.FC<DevPanelProps> = ({ visible, onClose, primaryColor }) =
           {/* Result count */}
           <div className="dev-sidebar-stats">
             <div className="dev-stat-item">
-              <Terminal size={12} />
+              <Icon name="terminal" size={12} />
               <span>{results.length} résultats</span>
             </div>
             <div className="dev-stat-item">
-              <Boxes size={12} />
+              <Icon name="inventory_2" size={12} />
               <span>{resources.length} resources</span>
             </div>
           </div>
 
           <div className="dev-sidebar-footer">
             <button className="dev-close-btn" onClick={handleClose}>
-              <X size={16} />
+              <Icon name="close" size={16} />
               Fermer (ESC)
             </button>
           </div>
@@ -303,7 +296,7 @@ const DevPanel: React.FC<DevPanelProps> = ({ visible, onClose, primaryColor }) =
             <div className="dev-triggers">
               <div className="dev-section-header">
                 <div className="dev-section-header-icon" style={{ background: '#8b5cf620', color: '#8b5cf6' }}>
-                  <Zap size={20} />
+                  <Icon name="bolt" size={20} />
                 </div>
                 <div>
                   <h2>Triggers & Events</h2>
@@ -321,21 +314,21 @@ const DevPanel: React.FC<DevPanelProps> = ({ visible, onClose, primaryColor }) =
                     onClick={() => setTriggerSide('client')}
                     style={triggerSide === 'client' ? { background: `${accentColor}20`, borderColor: accentColor, color: accentColor } : {}}
                   >
-                    <Monitor size={14} /> TriggerEvent (Client)
+                    <Icon name="desktop_windows" size={14} /> TriggerEvent (Client)
                   </button>
                   <button
                     className={`dev-toggle-btn ${triggerSide === 'server' ? 'active' : ''}`}
                     onClick={() => setTriggerSide('server')}
                     style={triggerSide === 'server' ? { background: '#f59e0b20', borderColor: '#f59e0b', color: '#f59e0b' } : {}}
                   >
-                    <Server size={14} /> TriggerServerEvent
+                    <Icon name="dns" size={14} /> TriggerServerEvent
                   </button>
                   <button
                     className={`dev-toggle-btn ${triggerSide === 'clientFromServer' ? 'active' : ''}`}
                     onClick={() => setTriggerSide('clientFromServer')}
                     style={triggerSide === 'clientFromServer' ? { background: '#ec489920', borderColor: '#ec4899', color: '#ec4899' } : {}}
                   >
-                    <Send size={14} /> TriggerClientEvent
+                    <Icon name="send" size={14} /> TriggerClientEvent
                   </button>
                 </div>
 
@@ -354,7 +347,7 @@ const DevPanel: React.FC<DevPanelProps> = ({ visible, onClose, primaryColor }) =
                   <div className="dev-trigger-args-header">
                     <h4>Arguments ({triggerArgs.length})</h4>
                     <button className="dev-btn-small" onClick={addTriggerArg}>
-                      <Plus size={12} /> Ajouter
+                      <Icon name="add" size={12} /> Ajouter
                     </button>
                   </div>
 
@@ -376,7 +369,7 @@ const DevPanel: React.FC<DevPanelProps> = ({ visible, onClose, primaryColor }) =
                           className={`dev-bool-toggle ${arg.value === 'true' ? 'true' : 'false'}`}
                           onClick={() => updateTriggerArg(arg.id, 'value', arg.value === 'true' ? 'false' : 'true')}
                         >
-                          {arg.value === 'true' ? <ToggleRight size={16} /> : <ToggleLeft size={16} />}
+                          {arg.value === 'true' ? <Icon name="toggle_on" size={16} /> : <Icon name="toggle_off" size={16} />}
                           {arg.value === 'true' ? 'true' : 'false'}
                         </button>
                       ) : (
@@ -389,7 +382,7 @@ const DevPanel: React.FC<DevPanelProps> = ({ visible, onClose, primaryColor }) =
                         />
                       )}
                       <button className="dev-btn-danger" onClick={() => removeTriggerArg(arg.id)}>
-                        <Minus size={12} />
+                        <Icon name="remove" size={12} />
                       </button>
                     </div>
                   ))}
@@ -400,7 +393,7 @@ const DevPanel: React.FC<DevPanelProps> = ({ visible, onClose, primaryColor }) =
                   onClick={executeTrigger}
                   style={{ background: triggerSide === 'server' ? '#f59e0b' : triggerSide === 'clientFromServer' ? '#ec4899' : accentColor }}
                 >
-                  <Send size={14} /> Déclencher
+                  <Icon name="send" size={14} /> Déclencher
                 </button>
               </div>
 
@@ -409,7 +402,7 @@ const DevPanel: React.FC<DevPanelProps> = ({ visible, onClose, primaryColor }) =
                 <h3>Scanner d'événements</h3>
                 <div className="dev-scanner-row">
                   <div className="dev-search-input">
-                    <Search size={14} />
+                    <Icon name="search" size={14} />
                     <input
                       type="text"
                       placeholder="Filtrer les événements (ex: voltre, esx, inventory...)"
@@ -418,7 +411,7 @@ const DevPanel: React.FC<DevPanelProps> = ({ visible, onClose, primaryColor }) =
                     />
                   </div>
                   <button className="dev-btn-small accent" onClick={scanEvents} style={{ background: accentColor }}>
-                    <Search size={12} /> Scanner
+                    <Icon name="search" size={12} /> Scanner
                   </button>
                 </div>
 
@@ -426,7 +419,7 @@ const DevPanel: React.FC<DevPanelProps> = ({ visible, onClose, primaryColor }) =
                   <div className="dev-scanner-results">
                     {scannedEvents.map((evt, i) => (
                       <div key={i} className="dev-scanner-item" onClick={() => { setTriggerName(evt.name); }}>
-                        <Hash size={12} />
+                        <Icon name="tag" size={12} />
                         <span className="dev-scanner-name">{evt.name}</span>
                         <span className={`dev-console-badge ${evt.side}`}>{evt.side.toUpperCase()}</span>
                         {evt.isPattern && <span className="dev-scanner-pattern">pattern</span>}
@@ -439,10 +432,10 @@ const DevPanel: React.FC<DevPanelProps> = ({ visible, onClose, primaryColor }) =
               {/* Console */}
               <div className="dev-console">
                 <div className="dev-console-header">
-                  <Terminal size={14} />
+                  <Icon name="terminal" size={14} />
                   <span>Console</span>
                   <button className="dev-console-clear" onClick={() => setResults([])}>
-                    <Trash2 size={12} /> Effacer
+                    <Icon name="delete" size={12} /> Effacer
                   </button>
                 </div>
                 <div className="dev-console-output">
@@ -457,7 +450,7 @@ const DevPanel: React.FC<DevPanelProps> = ({ visible, onClose, primaryColor }) =
                       <span className="dev-console-time">
                         {r.timestamp ? new Date(r.timestamp).toLocaleTimeString() : ''}
                       </span>
-                      {r.success ? <CheckCircle size={12} className="dev-console-icon success" /> : <XCircle size={12} className="dev-console-icon error" />}
+                      {r.success ? <Icon name="check_circle" size={12} className="dev-console-icon success" /> : <Icon name="cancel" size={12} className="dev-console-icon error" />}
                       <pre className="dev-console-text">{r.output}</pre>
                     </div>
                   ))}
@@ -473,7 +466,7 @@ const DevPanel: React.FC<DevPanelProps> = ({ visible, onClose, primaryColor }) =
             <div className="dev-actions">
               <div className="dev-section-header">
                 <div className="dev-section-header-icon" style={{ background: '#f59e0b20', color: '#f59e0b' }}>
-                  <Play size={20} />
+                  <Icon name="play_arrow" size={20} />
                 </div>
                 <div>
                   <h2>Actions rapides</h2>
@@ -489,7 +482,7 @@ const DevPanel: React.FC<DevPanelProps> = ({ visible, onClose, primaryColor }) =
                     onClick={() => executeQuickAction(action)}
                   >
                     <div className="dev-action-icon" style={{ background: `${accentColor}15`, color: accentColor }}>
-                      {ICON_MAP[action.icon] || <Play size={14} />}
+                      {ICON_MAP[action.icon] || <Icon name="play_arrow" size={14} />}
                     </div>
                     <div className="dev-action-info">
                       <span className="dev-action-label">{action.label}</span>
@@ -497,7 +490,7 @@ const DevPanel: React.FC<DevPanelProps> = ({ visible, onClose, primaryColor }) =
                         {action.command ? 'Commande' : action.serverEvent ? 'Server Event' : action.clientEvent ? 'Client Event' : 'Event'}
                       </span>
                     </div>
-                    <ChevronRight size={14} className="dev-action-arrow" />
+                    <Icon name="chevron_right" size={14} className="dev-action-arrow" />
                   </button>
                 ))}
               </div>
@@ -524,10 +517,10 @@ const DevPanel: React.FC<DevPanelProps> = ({ visible, onClose, primaryColor }) =
               {/* Console */}
               <div className="dev-console">
                 <div className="dev-console-header">
-                  <Terminal size={14} />
+                  <Icon name="terminal" size={14} />
                   <span>Console</span>
                   <button className="dev-console-clear" onClick={() => setResults([])}>
-                    <Trash2 size={12} /> Effacer
+                    <Icon name="delete" size={12} /> Effacer
                   </button>
                 </div>
                 <div className="dev-console-output">
@@ -539,7 +532,7 @@ const DevPanel: React.FC<DevPanelProps> = ({ visible, onClose, primaryColor }) =
                       <span className={`dev-console-badge ${r.side}`}>
                         {r.side === 'client' ? 'CLIENT' : r.side === 'server' ? 'SERVER' : 'ACTION'}
                       </span>
-                      {r.success ? <CheckCircle size={12} className="dev-console-icon success" /> : <XCircle size={12} className="dev-console-icon error" />}
+                      {r.success ? <Icon name="check_circle" size={12} className="dev-console-icon success" /> : <Icon name="cancel" size={12} className="dev-console-icon error" />}
                       <pre className="dev-console-text">{r.output}</pre>
                     </div>
                   ))}
@@ -555,14 +548,14 @@ const DevPanel: React.FC<DevPanelProps> = ({ visible, onClose, primaryColor }) =
             <div className="dev-ipl">
               <div className="dev-section-header">
                 <div className="dev-section-header-icon" style={{ background: '#06b6d420', color: '#06b6d4' }}>
-                  <Map size={20} />
+                  <Icon name="map" size={20} />
                 </div>
                 <div>
                   <h2>Gestion des IPL</h2>
                   <p>bob74_ipl + natives manuelles</p>
                 </div>
                 <button className="dev-btn-small accent" onClick={refreshBob74} style={{ background: accentColor, marginLeft: 'auto' }}>
-                  <RefreshCw size={12} className={bob74Refreshing ? 'dev-spin' : ''} /> Actualiser
+                  <Icon name="refresh" size={12} className={bob74Refreshing ? 'dev-spin' : ''} /> Actualiser
                 </button>
               </div>
 
@@ -596,7 +589,7 @@ const DevPanel: React.FC<DevPanelProps> = ({ visible, onClose, primaryColor }) =
                     }}
                     style={{ background: accentColor }}
                   >
-                    <Plus size={12} /> Charger
+                    <Icon name="add" size={12} /> Charger
                   </button>
                   <button
                     className="dev-btn-small danger"
@@ -607,7 +600,7 @@ const DevPanel: React.FC<DevPanelProps> = ({ visible, onClose, primaryColor }) =
                     }}
                     style={{ background: '#ef4444' }}
                   >
-                    <Minus size={12} /> Décharger
+                    <Icon name="remove" size={12} /> Décharger
                   </button>
                 </div>
                 {loadedIpls.length > 0 && (
@@ -622,7 +615,7 @@ const DevPanel: React.FC<DevPanelProps> = ({ visible, onClose, primaryColor }) =
                             setLoadedIpls(prev => prev.filter(n => n !== name));
                           }}
                         >
-                          <X size={12} />
+                          <Icon name="close" size={12} />
                         </button>
                       </div>
                     ))}
@@ -636,7 +629,7 @@ const DevPanel: React.FC<DevPanelProps> = ({ visible, onClose, primaryColor }) =
 
                 <div className="dev-ipl-browser-filters">
                   <div className="dev-search-input">
-                    <Search size={14} />
+                    <Icon name="search" size={14} />
                     <input
                       type="text"
                       placeholder="Rechercher un intérieur..."
@@ -681,7 +674,7 @@ const DevPanel: React.FC<DevPanelProps> = ({ visible, onClose, primaryColor }) =
                       .map(([category, entries]) => (
                         <div key={category} className="dev-ipl-category">
                           <div className="dev-ipl-category-header">
-                            <ArrowRight size={12} />
+                            <Icon name="arrow_forward" size={12} />
                             <span>{category}</span>
                             <span className="dev-ipl-category-count">{entries.length}</span>
                           </div>
@@ -699,21 +692,21 @@ const DevPanel: React.FC<DevPanelProps> = ({ visible, onClose, primaryColor }) =
                                     onClick={() => nuiCallback('devPanel:bob74:teleport', { id: entry.id })}
                                     title="Téléporter"
                                   >
-                                    <Move size={12} />
+                                    <Icon name="open_with" size={12} />
                                   </button>
                                   <button
                                     className="dev-ipl-action-btn load"
                                     onClick={() => nuiCallback('devPanel:bob74:load', { id: entry.id })}
                                     title="Charger"
                                   >
-                                    <Plus size={12} />
+                                    <Icon name="add" size={12} />
                                   </button>
                                   <button
                                     className="dev-ipl-action-btn unload"
                                     onClick={() => nuiCallback('devPanel:bob74:unload', { id: entry.id })}
                                     title="Décharger"
                                   >
-                                    <Minus size={12} />
+                                    <Icon name="remove" size={12} />
                                   </button>
                                   <button
                                     className="dev-ipl-action-btn opts"
@@ -740,7 +733,7 @@ const DevPanel: React.FC<DevPanelProps> = ({ visible, onClose, primaryColor }) =
                                     }}
                                     title="Options"
                                   >
-                                    <SlidersHorizontal size={12} />
+                                    <Icon name="tune" size={12} />
                                   </button>
                                 </div>
                               </div>
@@ -758,7 +751,7 @@ const DevPanel: React.FC<DevPanelProps> = ({ visible, onClose, primaryColor }) =
                   <div className="dev-ipl-options-header">
                     <span>{bob74OptionsName} — Options</span>
                     <button className="dev-ipl-options-close" onClick={() => { setBob74OptionsId(null); setBob74Options([]); setBob74OptionsLoading(false); setBob74ToggleState({}); }}>
-                      <X size={14} />
+                      <Icon name="close" size={14} />
                     </button>
                   </div>
                   <div className="dev-ipl-options-body">
@@ -811,7 +804,7 @@ const DevPanel: React.FC<DevPanelProps> = ({ visible, onClose, primaryColor }) =
                                 nuiCallback('devPanel:bob74:setOption', { id: bob74OptionsId, key: opt.key, value: next });
                               }}
                             >
-                              {bob74ToggleState[opt.key] ? <ToggleRight size={14} /> : <ToggleLeft size={14} />}
+                              {bob74ToggleState[opt.key] ? <Icon name="toggle_on" size={14} /> : <Icon name="toggle_off" size={14} />}
                               {bob74ToggleState[opt.key] ? 'Actif' : 'Inactif'}
                             </button>
                           )}
@@ -838,10 +831,10 @@ const DevPanel: React.FC<DevPanelProps> = ({ visible, onClose, primaryColor }) =
               {/* Console */}
               <div className="dev-console">
                 <div className="dev-console-header">
-                  <Terminal size={14} />
+                  <Icon name="terminal" size={14} />
                   <span>Console</span>
                   <button className="dev-console-clear" onClick={() => setResults([])}>
-                    <Trash2 size={12} /> Effacer
+                    <Icon name="delete" size={12} /> Effacer
                   </button>
                 </div>
                 <div className="dev-console-output">
@@ -853,7 +846,7 @@ const DevPanel: React.FC<DevPanelProps> = ({ visible, onClose, primaryColor }) =
                       <span className={`dev-console-badge ${r.side}`}>
                         {r.side === 'client' ? 'CLIENT' : r.side === 'server' ? 'SERVER' : 'ACTION'}
                       </span>
-                      {r.success ? <CheckCircle size={12} className="dev-console-icon success" /> : <XCircle size={12} className="dev-console-icon error" />}
+                      {r.success ? <Icon name="check_circle" size={12} className="dev-console-icon success" /> : <Icon name="cancel" size={12} className="dev-console-icon error" />}
                       <pre className="dev-console-text">{r.output}</pre>
                     </div>
                   ))}
@@ -869,21 +862,21 @@ const DevPanel: React.FC<DevPanelProps> = ({ visible, onClose, primaryColor }) =
             <div className="dev-resources">
               <div className="dev-section-header">
                 <div className="dev-section-header-icon" style={{ background: '#3b82f620', color: '#3b82f6' }}>
-                  <Boxes size={20} />
+                  <Icon name="inventory_2" size={20} />
                 </div>
                 <div>
                   <h2>Resources</h2>
                   <p>Gérer et redémarrer les resources du serveur</p>
                 </div>
                 <button className="dev-btn-small accent" onClick={refreshResources} style={{ background: accentColor, marginLeft: 'auto' }}>
-                  <RefreshCw size={12} /> Actualiser
+                  <Icon name="refresh" size={12} /> Actualiser
                 </button>
               </div>
 
               {/* Filters */}
               <div className="dev-resources-filters">
                 <div className="dev-search-input">
-                  <Search size={14} />
+                  <Icon name="search" size={14} />
                   <input
                     type="text"
                     placeholder="Rechercher une resource..."
@@ -934,7 +927,7 @@ const DevPanel: React.FC<DevPanelProps> = ({ visible, onClose, primaryColor }) =
                           onClick={() => restartResource(r.name)}
                           title="Restart"
                         >
-                          <RefreshCw size={12} />
+                          <Icon name="refresh" size={12} />
                         </button>
                       )}
                     </div>

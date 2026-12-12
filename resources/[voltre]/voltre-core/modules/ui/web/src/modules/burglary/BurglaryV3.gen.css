@@ -1,0 +1,277 @@
+/* Généré par refonte-ui/outils/neutralise.py depuis Burglary.css — surcharge DA Voltre (11/12/2026). Retouches à la main en bas du fichier. */
+
+#root .burg-overlay {
+  font-family: var(--vt-font);
+}
+
+#root .burg-mg-wrap.flash-bad  .burg-mg-card {
+  box-shadow: none;
+}
+
+#root .burg-mg-wrap.flash-good .burg-mg-card {
+  box-shadow: none;
+}
+
+#root .burg-mg-wrap.success .burg-mg-card {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#root .burg-mg-wrap.fail    .burg-mg-card {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#root .burg-mg-card {
+  background: var(--vt-surface);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#root .burg-mg-icon {
+  background: var(--vt-surface);
+  box-shadow: none;
+}
+
+#root .burg-mg-badge {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+  border-color: transparent;
+}
+
+#root .burg-mg-badge[data-tone="success"] {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+  border-color: transparent;
+}
+
+#root .burg-mg-badge[data-tone="fail"] {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+  border-color: transparent;
+}
+
+#root .burg-mg-timer-fill {
+  background: var(--vt-accent);
+  color: var(--vt-on-accent);
+}
+
+#root .burg-mg-pin.pin-active {
+  background: var(--vt-accent);
+  box-shadow: none;
+  color: var(--vt-on-accent);
+}
+
+#root .burg-mg-pin.pin-cracked {
+  background: var(--vt-surface);
+}
+
+#root .burg-mg-pin.pin-failed {
+  background: var(--vt-surface);
+}
+
+#root .burg-mg-keys kbd {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+#root .burg-loot-card {
+  background: var(--vt-surface);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#root .burg-loot-head {
+  border-bottom-color: transparent;
+}
+
+#root .burg-loot-icon {
+  background: var(--vt-surface);
+}
+
+#root .burg-loot-meter {
+  border-color: transparent;
+}
+
+#root .burg-loot-meter.time.danger {
+  border-color: transparent;
+}
+
+#root .burg-loot-meter.bag {
+  color: var(--vt-text);
+}
+
+#root .burg-loot-close {
+  background: var(--vt-surface);
+  border-color: transparent;
+  color: var(--vt-text);
+  font-family: var(--vt-font);
+}
+
+#root .burg-loot-close:hover {
+  background: var(--vt-surface-hover);
+}
+
+#root .burg-loot-progress-fill {
+  background: var(--vt-accent);
+  color: var(--vt-on-accent);
+}
+
+#root .burg-loot-item {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+#root .burg-loot-item:hover:not(:disabled) {
+  border-color: transparent;
+}
+
+#root .burg-loot-item .bli-count {
+  color: var(--vt-text);
+  background: var(--vt-surface);
+}
+
+#root .burg-loot-foot {
+  border-top-color: transparent;
+}
+
+#root .burg-loot-foot kbd {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+#root .burg-loot-toast {
+  background: var(--vt-surface);
+  border-color: transparent;
+  color: var(--vt-text);
+}
+
+#root .burg-loot-end {
+  background: var(--vt-surface);
+  border-color: transparent;
+}
+
+#root .burg-loot-end strong {
+  color: var(--vt-text);
+}
+
+#root .bli-current-qty {
+  color: var(--vt-text);
+}
+
+#root .smg-overlay {
+  backdrop-filter: none;
+  font-family: var(--vt-font);
+}
+
+#root .smg-card {
+  background: var(--vt-surface);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#root .smg-card.hit,
+#root .smg-card.success {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#root .smg-card.miss,
+#root .smg-card.fail {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#root .smg-header-icon {
+  background: var(--vt-surface);
+}
+
+#root .smg-cancel-btn {
+  border-color: transparent;
+}
+
+#root .smg-cancel-btn:hover {
+  background: var(--vt-surface-hover);
+  border-color: transparent;
+  color: var(--vt-text);
+}
+
+#root .smg-item-row {
+  border-color: transparent;
+}
+
+#root .smg-qty-badge {
+  border-color: transparent;
+}
+
+#root .smg-bar {
+  border-color: transparent;
+}
+
+#root .smg-sweet {
+  background: var(--vt-surface);
+  border-left-color: transparent;
+  border-right-color: transparent;
+}
+
+#root .smg-cursor {
+  box-shadow: none;
+}
+
+#root .smg-dot.active {
+  background: var(--vt-accent);
+  color: var(--vt-on-accent);
+}
+
+#root .smg-dot.used {
+  background: var(--vt-surface);
+}
+
+#root .smg-series-dot {
+  border-color: transparent;
+}
+
+#root .smg-series-dot.done {
+  background: var(--vt-surface);
+  border-color: transparent;
+}
+
+#root .smg-series-dot.active {
+  background: var(--vt-accent);
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--vt-on-accent);
+}
+
+#root .smg-status-idle kbd {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+#root .smg-status-success {
+  color: var(--vt-text);
+}
+
+#root .smg-status-miss {
+  color: var(--vt-text);
+}
+
+#root .smg-status-fail {
+  color: var(--vt-text);
+}
+
+#root .smg-footer-cancel {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+#root .smg-footer-cancel:hover {
+  background: var(--vt-surface-hover);
+  border-color: transparent;
+  color: var(--vt-text);
+}
+
+#root .smg-footer-cancel kbd {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}

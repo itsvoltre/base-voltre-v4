@@ -4,6 +4,9 @@ import BurglaryLootPanel, { BurglaryItem } from './BurglaryLootPanel';
 import StealMinigame from './StealMinigame';
 import './Burglary.css';
 import './BurglaryLootPanel.css';
+import './BurglaryV3.gen.css';
+import './BurglaryLootPanelV3.gen.css';
+import './BurglaryV3.css';
 
 const GetParentResourceName = () => 'voltre-core';
 

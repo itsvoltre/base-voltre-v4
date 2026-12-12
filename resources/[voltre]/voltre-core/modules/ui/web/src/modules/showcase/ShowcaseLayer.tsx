@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { AlertTriangle, ShieldCheck, X, UserCog, Trash2, UserPlus, Check } from 'lucide-react';
+import { Icon } from '@/kit';
 import './ShowcaseLayer.css';
+import './ShowcaseLayerV3.gen.css';
+import './ShowcaseLayerV3.css';
 
 const GetParentResourceName = () => 'voltre-core';
 
@@ -69,7 +71,7 @@ const ShowcaseLayer: React.FC<ShowcaseLayerProps> = ({ primaryColor, serverConfi
     nuiCall('showcase:close');
   }, []);
 
-  const accentVars = { '--sc-accent': accent } as React.CSSProperties;
+  const accentVars = { '--sc-accent': accent, '--vt-accent': accent } as React.CSSProperties;
 
   if (!enabled) return null;
 
@@ -88,7 +90,7 @@ const ShowcaseLayer: React.FC<ShowcaseLayerProps> = ({ primaryColor, serverConfi
         <div className="sc-overlay">
           <div className="sc-vignette" aria-hidden />
           <div className="sc-card">
-            <button className="sc-card-close" onClick={closeWelcome} title="Fermer"><X size={16} /></button>
+            <button className="sc-card-close" onClick={closeWelcome} title="Fermer"><Icon name="close" size={16} /></button>
 
             <div className="sc-card-head">
               {serverConfig.serverIcon && <img src={serverConfig.serverIcon} alt="" className="sc-logo" />}
@@ -105,15 +107,15 @@ const ShowcaseLayer: React.FC<ShowcaseLayerProps> = ({ primaryColor, serverConfi
 
             <div className="sc-notes">
               <div className="sc-note">
-                <AlertTriangle size={16} />
+                <Icon name="warning" size={16} />
                 <span>Aucun <strong>mapping</strong>, ni <strong>pack de vêtements</strong>, ni <strong>pack de véhicules</strong> n'est inclus.</span>
               </div>
               <div className="sc-note">
-                <ShieldCheck size={16} />
+                <Icon name="verified_user" size={16} />
                 <span>Vous disposez de <strong>permissions</strong> et d'un <strong>menu dédié</strong> — commande <code>/showcase</code>.</span>
               </div>
               <div className="sc-note">
-                <AlertTriangle size={16} />
+                <Icon name="warning" size={16} />
                 <span>Restez <strong>respectueux</strong> : impossible d'agir (wipe, ban, kill…) sur les autres joueurs.</span>
               </div>
             </div>
@@ -125,7 +127,7 @@ const ShowcaseLayer: React.FC<ShowcaseLayerProps> = ({ primaryColor, serverConfi
             </div>
 
             <button className="sc-cta" onClick={closeWelcome}>
-              <Check size={16} /> J'ai compris
+              <Icon name="check" size={16} /> J'ai compris
             </button>
           </div>
         </div>
@@ -141,11 +143,11 @@ const ShowcaseLayer: React.FC<ShowcaseLayerProps> = ({ primaryColor, serverConfi
                 <span className="sc-eyebrow">Menu showcaser</span>
                 <h2>Outils de test</h2>
               </div>
-              <button className="sc-card-close" onClick={closeTablet} title="Fermer"><X size={16} /></button>
+              <button className="sc-card-close" onClick={closeTablet} title="Fermer"><Icon name="close" size={16} /></button>
             </div>
 
             <div className="sc-section">
-              <label className="sc-label"><UserCog size={14} /> Mon groupe</label>
+              <label className="sc-label"><Icon name="manage_accounts" size={14} /> Mon groupe</label>
               <div className="sc-row">
                 <select className="sc-select" value={group} onChange={(e) => setGroup(e.target.value)}>
                   {(tablet.groups || []).map((g) => <option key={g} value={g}>{g}</option>)}
@@ -160,13 +162,13 @@ const ShowcaseLayer: React.FC<ShowcaseLayerProps> = ({ primaryColor, serverConfi
             </div>
 
             <div className="sc-section">
-              <label className="sc-label"><UserPlus size={14} /> Mon personnage</label>
+              <label className="sc-label"><Icon name="person_add" size={14} /> Mon personnage</label>
               <div className="sc-row">
                 <button className="sc-btn" onClick={() => nuiCall('showcase:register')}>
-                  <UserPlus size={15} /> Se register
+                  <Icon name="person_add" size={15} /> Se register
                 </button>
                 <button className="sc-btn sc-btn-danger" onClick={() => nuiCall('showcase:wipe')}>
-                  <Trash2 size={15} /> Se wipe
+                  <Icon name="delete" size={15} /> Se wipe
                 </button>
               </div>
             </div>

@@ -6,6 +6,20 @@ import { GlobalConfig } from './components/GlobalConfigPanel';
 import HUDTutorial, { TutorialPrompt } from './components/HUDTutorial';
 import { Position } from './types';
 import { resolveAllCollisionsOnDrop } from './utils/collisionOptimized';
+import './HUDEditorV3.css';
+
+/** Texte lisible sur la couleur d'accent choisie (sombre sur une couleur claire, blanc sinon). */
+function onAccent(color: string): string {
+  const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec((color || '').trim());
+  if (!m) return '#041220';
+  const h = m[1].length === 3 ? m[1].split('').map((c) => c + c).join('') : m[1];
+  const lin = (i: number) => {
+    const v = parseInt(h.slice(i, i + 2), 16) / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  };
+  const l = 0.2126 * lin(0) + 0.7152 * lin(2) + 0.0722 * lin(4);
+  return l > 0.18 ? '#041220' : '#ffffff';
+}
 
 function GetParentResourceName(): string {
   return 'voltre-core';
@@ -521,7 +535,12 @@ const HUDEditor: React.FC<HUDEditorProps> = ({ visible, onClose, primaryColor, s
   });
 
   return (
-    <div data-theme={globalConfig.theme} data-style={globalConfig.style}>
+    <div
+      className="hde-v3"
+      data-theme={globalConfig.theme}
+      data-style={globalConfig.style}
+      style={{ '--vt-accent': globalConfig.primaryColor, '--vt-on-accent': onAccent(globalConfig.primaryColor) } as React.CSSProperties}
+    >
       <ModuleSelector
         enabledModules={enabledModules}
         moduleStates={moduleStates}

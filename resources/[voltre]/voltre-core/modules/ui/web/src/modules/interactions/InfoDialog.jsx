@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Check, X } from 'lucide-react';
+import { Icon } from '@/kit';
 import './styles/InfoDialog.css';
+import './styles/InteractionsV3.css';
 import { hudPositionManager } from '../../utils/hudPositionManager';
 import { applyAnchorPosition } from '../../utils/anchorPositioning';
 
@@ -74,7 +75,7 @@ function InfoDialog({ serverConfig, primaryColor, serverLuaColor, previewMode = 
         }
       } else if (part) {
         elements.push(
-          <span key={index} style={{ color: currentColor }}>
+          <span key={index}>
             {part}
           </span>
         );
@@ -192,9 +193,9 @@ function InfoDialog({ serverConfig, primaryColor, serverLuaColor, previewMode = 
         return (
           <div className="info-item-boolean">
             {item.right ? (
-              <Check size={14} color="#10b981" strokeWidth={3} />
+              <Icon name="check_circle" size={15} className="info-yes" />
             ) : (
-              <X size={14} color="#ef4444" strokeWidth={3} />
+              <Icon name="cancel" size={15} className="info-no" />
             )}
           </div>
         );
@@ -209,7 +210,7 @@ function InfoDialog({ serverConfig, primaryColor, serverLuaColor, previewMode = 
       return (
         <span 
           className="info-item-right" 
-          style={{ color: itemColor }}
+
           dangerouslySetInnerHTML={{ __html: content }}
         />
       );
@@ -230,8 +231,7 @@ function InfoDialog({ serverConfig, primaryColor, serverLuaColor, previewMode = 
               <div 
                 className="progress-fill" 
                 style={{ 
-                  width: `${percentage}%`,
-                  backgroundColor: itemColor
+                  width: `${percentage}%`
                 }}
               />
             </div>
@@ -245,9 +245,9 @@ function InfoDialog({ serverConfig, primaryColor, serverLuaColor, previewMode = 
       return (
         <div className="info-item-boolean">
           {item.right ? (
-            <Check size={16} color="#10b981" strokeWidth={3} />
+            <Icon name="check_circle" size={17} className="info-yes" />
           ) : (
-            <X size={16} color="#ef4444" strokeWidth={3} />
+            <Icon name="cancel" size={17} className="info-no" />
           )}
         </div>
       );
@@ -262,7 +262,7 @@ function InfoDialog({ serverConfig, primaryColor, serverLuaColor, previewMode = 
     return (
       <span 
         className="info-item-right" 
-        style={{ color: itemColor }}
+
         dangerouslySetInnerHTML={{ __html: content }}
       />
     );
@@ -272,13 +272,10 @@ function InfoDialog({ serverConfig, primaryColor, serverLuaColor, previewMode = 
 
   return (
     <div  
-      className={`info-dialog-container ${visible ? 'visible' : 'hiding'} ${isCompact ? 'top-middle' : ''} ${actualPosition ? '' : position} bg-theme-primary`}
+      className={`info-dialog-container ${visible ? 'visible' : 'hiding'} ${isCompact ? 'top-middle' : ''} ${actualPosition ? '' : position}`}
       style={{
         display: (hudEditorOpen && !previewMode) ? 'none' : undefined,
         borderBottomColor: 'transparent',
-        boxShadow: isTopMiddle 
-          ? `0 4px 24px rgba(0, 0, 0, 0.3), 0 0 0 1px ${borderColor}20` 
-          : `0 8px 32px rgba(0, 0, 0, 0.4), 0 0 0 1px ${borderColor}20`,
         ...(previewMode ? {
           position: 'relative',
           left: 0,
@@ -340,13 +337,7 @@ function InfoDialog({ serverConfig, primaryColor, serverLuaColor, previewMode = 
                   }} 
                 />
                 <div className="info-titles">
-                  <div 
-                    className="info-name" 
-                    style={{ 
-                      color: "white",
-                      textShadow: "0 0 20px var(--text-tertiary)" 
-                    }}
-                  >
+                  <div className="info-name">
                     {data.name || serverConfig?.serverName || 'Voltre'}
                   </div>
                   {data.title && (

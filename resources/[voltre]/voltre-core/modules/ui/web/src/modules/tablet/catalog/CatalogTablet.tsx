@@ -1,8 +1,11 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { generateAccentVars } from '@/utils/accentColors';
-import { X, Search, Package, ShoppingBag, Check, AlertCircle } from 'lucide-react';
+import { Icon, useScreenScale } from '@/kit';
+import TabletShell from '@/kit/TabletShell';
 import { CatalogTabletProps, CatalogData, CatalogItem } from './types';
 import './CatalogTablet.css';
+import './CatalogTabletV3.gen.css';
+import './CatalogTabletV3.css';
 
 const GetParentResourceName = () => 'voltre-core';
 
@@ -15,6 +18,7 @@ const CatalogTablet: React.FC<CatalogTabletProps> = ({ visible, onClose, primary
   const [purchasing, setPurchasing] = useState(false);
   const [notification, setNotification] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
+  const screenScale = useScreenScale();
 
   const accentColor = primaryColor || '#3498db';
   const catalogAccentVars = useMemo(() => generateAccentVars('--catalog-accent', accentColor), [accentColor]);
@@ -124,40 +128,30 @@ const CatalogTablet: React.FC<CatalogTabletProps> = ({ visible, onClose, primary
   if (!visible || !catalogData) return null;
 
   return (
-    <div className={`catalog-overlay ${hiding ? 'catalog-hiding' : ''}`}>
-      <div className="catalog-container" style={catalogAccentVars as React.CSSProperties}>
-
-        {/* Header */}
-        <div className="catalog-header">
-          <div className="catalog-header-left">
-            <div
-              className="catalog-header-icon"
-              style={{ background: `linear-gradient(135deg, ${accentColor}, ${accentColor}88)` }}
-            >
-              <ShoppingBag size={20} />
-            </div>
-            <div className="catalog-header-text">
-              <h1>{catalogData.title}</h1>
-              {catalogData.subtitle && <p>{catalogData.subtitle}</p>}
-            </div>
+    <>
+      <TabletShell
+        className="catalog-v3"
+        apps={[]}
+        active=""
+        onSelect={() => {}}
+        eyebrow={catalogData.subtitle || undefined}
+        title={catalogData.title}
+        headerRight={
+          <div className="catalog-search">
+            <Icon name="search" />
+            <input
+              ref={searchRef}
+              type="text"
+              placeholder="Rechercher..."
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+            />
           </div>
-          <div className="catalog-header-right">
-            <div className="catalog-search">
-              <Search size={16} />
-              <input
-                ref={searchRef}
-                type="text"
-                placeholder="Rechercher..."
-                value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
-              />
-            </div>
-            <button className="catalog-close-btn" onClick={handleClose}>
-              <X size={18} />
-            </button>
-          </div>
-        </div>
-
+        }
+        hiding={hiding}
+        accent={accentColor}
+      >
+        <div className="catalog-v3-legacy" style={{ zoom: screenScale, ...catalogAccentVars } as React.CSSProperties}>
         {/* Grid */}
         <div className="catalog-grid-wrapper">
           <div className="catalog-grid">
@@ -176,7 +170,7 @@ const CatalogTablet: React.FC<CatalogTabletProps> = ({ visible, onClose, primary
                     />
                   )}
                   <div className="catalog-card-image-fallback">
-                    <Package size={32} />
+                    <Icon name="package_2" size={32} />
                   </div>
                 </div>
                 <div className="catalog-card-info">
@@ -185,14 +179,14 @@ const CatalogTablet: React.FC<CatalogTabletProps> = ({ visible, onClose, primary
                     <span className="catalog-card-desc">{item.description}</span>
                   )}
                 </div>
-                <span className="catalog-card-price" style={{ color: accentColor }}>
+                <span className="catalog-card-price">
                   {currency}{item.price.toLocaleString()}
                 </span>
               </div>
             ))}
             {filteredItems.length === 0 && (
               <div className="catalog-empty">
-                <Search size={48} />
+                <Icon name="search" size={48} />
                 <p>Aucun article trouvé</p>
               </div>
             )}
@@ -212,10 +206,10 @@ const CatalogTablet: React.FC<CatalogTabletProps> = ({ visible, onClose, primary
                   />
                 )}
                 <div className="catalog-modal-image-fallback">
-                  <Package size={48} />
+                  <Icon name="package_2" size={48} />
                 </div>
                 <button className="catalog-modal-close" onClick={() => setSelectedItem(null)}>
-                  <X size={16} />
+                  <Icon name="close" size={16} />
                 </button>
               </div>
 
@@ -224,7 +218,7 @@ const CatalogTablet: React.FC<CatalogTabletProps> = ({ visible, onClose, primary
                 {selectedItem.description && (
                   <p className="catalog-modal-description">{selectedItem.description}</p>
                 )}
-                <span className="catalog-modal-price" style={{ color: accentColor }}>
+                <span className="catalog-modal-price">
                   {currency}{selectedItem.price.toLocaleString()}
                 </span>
 
@@ -249,9 +243,8 @@ const CatalogTablet: React.FC<CatalogTabletProps> = ({ visible, onClose, primary
                   className="catalog-modal-buy"
                   onClick={handlePurchase}
                   disabled={purchasing}
-                  style={{ backgroundColor: accentColor }}
                 >
-                  <ShoppingBag size={16} />
+                  <Icon name="shopping_bag" size={16} />
                   {purchasing ? 'Achat en cours...' : 'Acheter'}
                 </button>
               </div>
@@ -259,15 +252,17 @@ const CatalogTablet: React.FC<CatalogTabletProps> = ({ visible, onClose, primary
           </div>
         )}
 
-        {/* Notification */}
-        {notification && (
-          <div className={`catalog-notification ${notification.type}`}>
-            {notification.type === 'success' ? <Check size={16} /> : <AlertCircle size={16} />}
-            <span>{notification.message}</span>
-          </div>
-        )}
-      </div>
-    </div>
+        </div>
+      </TabletShell>
+
+      {/* Notification */}
+      {notification && (
+        <div className={`catalog-notification ${notification.type} vt-tablet-toast`}>
+          {notification.type === 'success' ? <Icon name="check_circle" /> : <Icon name="error" />}
+          <span>{notification.message}</span>
+        </div>
+      )}
+    </>
   );
 };
 

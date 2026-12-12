@@ -1,0 +1,23 @@
+/* ============================================================================
+   Indicateurs d'état — DA Voltre (refonte-ui/DA-VOLTRE.md)
+
+   Même taille (56 px) et même pile. Les deux indicateurs de la base (zone
+   protégée, zone hostile) deviennent une case noire translucide avec une
+   icône Material : blanche pour la zone protégée, rouge d'alerte pour la
+   zone hostile. Une image envoyée par un script reste affichée telle quelle.
+   ============================================================================ */
+
+#root .vol-indicator { filter: none; }
+#root .vol-indicator.vol-indicator-material {
+  border-radius: 16px;
+  background: var(--vt-panel);
+  color: var(--vt-text);
+  animation-name: volIndicatorV3In;
+  animation-timing-function: var(--vt-ease);
+}
+#root .vol-indicator-material .vt-icon { font-size: 30px; }
+#root .vol-indicator-material.vol-indicator-danger .vt-icon { color: var(--vt-danger); }
+@keyframes volIndicatorV3In {
+  from { opacity: 0; transform: scale(0.9); }
+  to   { opacity: 1; transform: scale(1); }
+}

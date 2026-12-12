@@ -1,0 +1,190 @@
+/* Généré par refonte-ui/outils/neutralise.py depuis Garage.css — surcharge DA Voltre (11/12/2026). Retouches à la main en bas du fichier. */
+
+.vt-tablet .garageui-container {
+  background: var(--vt-surface);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.vt-tablet .garageui-brand-hero {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .garageui-sidebar {
+  background: var(--vt-surface);
+  border-right-color: transparent;
+}
+
+.vt-tablet .garageui-sidebar-header {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .garageui-stats-section {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .garageui-sidebar-item {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .garageui-sidebar-footer {
+  border-top-color: transparent;
+}
+
+.vt-tablet .garageui-close-btn {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .garageui-close-btn:hover {
+  background: var(--vt-surface-hover);
+}
+
+.vt-tablet .garageui-search {
+  border-color: transparent;
+}
+
+.vt-tablet .garageui-search:focus-within {
+  border-color: transparent;
+}
+
+.vt-tablet .garageui-search input {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .garageui-sort select {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .garageui-sort select:hover {
+  border-color: transparent;
+}
+
+.vt-tablet .garageui-vehicle-card {
+  background: var(--vt-surface);
+  border-color: transparent;
+}
+
+.vt-tablet .garageui-vehicle-card:hover {
+  border-color: transparent;
+}
+
+.vt-tablet .garageui-vehicle-card.selected {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.vt-tablet .garageui-badge {
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+.vt-tablet .garageui-badge-in {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+}
+
+.vt-tablet .garageui-badge-out {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+}
+
+.vt-tablet .garageui-badge-impound {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+}
+
+.vt-tablet .garageui-badge-boutique {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+}
+
+.vt-tablet .garageui-vehicle-plate {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .garageui-detail-panel {
+  background: var(--vt-surface);
+  border-color: transparent;
+}
+
+.vt-tablet .garageui-detail-image {
+  border-color: transparent;
+}
+
+.vt-tablet .garageui-detail-boutique {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+}
+
+.vt-tablet .garageui-detail-name-section {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .garageui-rename-input {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .garageui-rename-input:focus {
+  border-color: transparent;
+}
+
+.vt-tablet .garageui-detail-info-row {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .garageui-btn {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .garageui-btn-accent {
+  box-shadow: none;
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .garageui-btn-outline {
+  border-color: transparent;
+}
+
+.vt-tablet .garageui-btn-outline:hover {
+  color: var(--vt-text);
+  border-color: transparent;
+}
+
+.vt-tablet .garageui-btn-warning {
+  border-color: transparent;
+}
+
+.vt-tablet .garageui-btn-warning:hover {
+  border-color: transparent;
+}
+
+.vt-tablet .garageui-detail-empty {
+  color: var(--vt-text);
+}
+
+.vt-tablet .garageui-empty {
+  color: var(--vt-text);
+}
+
+.vt-tablet .garageui-store-card {
+  border-color: transparent;
+}
+
+.vt-tablet .garageui-store-warning {
+  border-color: transparent;
+}
+
+.vt-tablet .garageui-notification.success {
+  background: var(--vt-surface);
+  border-color: transparent;
+}
+
+.vt-tablet .garageui-notification.success svg {
+  color: var(--vt-text);
+}
+
+.vt-tablet .garageui-notification.error {
+  border-color: transparent;
+}

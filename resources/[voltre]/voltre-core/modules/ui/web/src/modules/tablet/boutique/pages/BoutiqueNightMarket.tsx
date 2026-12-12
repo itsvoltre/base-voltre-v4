@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { NightMarketCard, RarityLevel } from '../types';
-import { Clock, Car, Swords, ShoppingCart, Lock, Sparkles } from 'lucide-react';
+import { Icon } from '@/kit';
 import { packBento, RARITY_NATURAL_CELLS, SIZE_TO_CELLS } from '../utils/bentoPacker';
 
 const GetParentResourceName = () => 'voltre-core';
@@ -121,7 +121,7 @@ const BoutiqueNightMarket: React.FC<BoutiqueNightMarketProps> = ({
           <p className="bq-page-sub">{cards.length} offres exclusives. Clique pour révéler.</p>
         </div>
         <div className="bq-page-timer">
-          <Clock size={15} />
+          <Icon name="schedule" size={15} />
           <span>{formatTime(timeLeft)}</span>
         </div>
       </div>
@@ -165,7 +165,7 @@ const BoutiqueNightMarket: React.FC<BoutiqueNightMarketProps> = ({
                   <div className="bq-nmcard-cover-glow" />
                   <div className="bq-nmcard-cover-pattern" />
                   <div className="bq-nmcard-cover-content">
-                    <Sparkles size={isLarge ? 28 : 20} className="bq-nmcard-cover-icon" />
+                    <Icon name="auto_awesome" size={isLarge ? 28 : 20} className="bq-nmcard-cover-icon" />
                     <span className="bq-nmcard-cover-rarity">{RARITY_LABELS[card.rarity]}</span>
                     <span className="bq-nmcard-cover-hint">Cliquer pour révéler</span>
                   </div>
@@ -182,11 +182,11 @@ const BoutiqueNightMarket: React.FC<BoutiqueNightMarketProps> = ({
                     <img src={card.image} alt={card.label} className="bq-pcard-img bq-nmcard-img" />
                   ) : (
                     <div className="bq-pcard-placeholder">
-                      {card.type === 'vehicle' ? <Car size={48} /> : <Swords size={48} />}
+                      {card.type === 'vehicle' ? <Icon name="directions_car" size={48} /> : <Icon name="swords" size={48} />}
                     </div>
                   )}
 
-                  <div className="bq-pcard-rarity bq-nmcard-rarity-badge" style={{ color: rarityColor, borderColor: `${rarityColor}55` }}>
+                  <div className="bq-pcard-rarity bq-nmcard-rarity-badge">
                     {RARITY_LABELS[card.rarity]}
                   </div>
 
@@ -211,9 +211,9 @@ const BoutiqueNightMarket: React.FC<BoutiqueNightMarketProps> = ({
                     onClick={(e) => { e.stopPropagation(); handlePurchase(card.id); }}
                   >
                     {isPurchasing ? '...' : canAfford ? (
-                      <><ShoppingCart size={13} /><span>Acheter</span></>
+                      <><Icon name="shopping_cart" size={13} /><span>Acheter</span></>
                     ) : (
-                      <><Lock size={13} /><span>Insuffisant</span></>
+                      <><Icon name="lock" size={13} /><span>Insuffisant</span></>
                     )}
                   </button>
                 </>

@@ -1,0 +1,54 @@
+/* Généré par refonte-ui/outils/neutralise.py depuis Freejob.css — surcharge DA Voltre (11/12/2026). Retouches à la main en bas du fichier. */
+
+.vt-tablet .fj-tablet-overlay {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .fj-tablet {
+  background: var(--vt-surface);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.vt-tablet .fj-tablet-header {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .fj-tablet-header-icon {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+}
+
+.vt-tablet .fj-tablet-close {
+  border-color: transparent;
+}
+
+.vt-tablet .fj-tablet-close:hover {
+  background: var(--vt-surface-hover);
+  border-color: transparent;
+  color: var(--vt-text);
+}
+
+.vt-tablet .fj-tablet-card {
+  border-color: transparent;
+}
+
+.vt-tablet .fj-tablet-card:hover {
+  background: var(--vt-surface-hover);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.vt-tablet .fj-tablet-card.fj-selected {
+  border-color: transparent;
+  background: var(--vt-accent);
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .fj-tablet-card:hover .fj-tablet-card-arrow {
+  color: var(--vt-text);
+}
+
+.vt-tablet .fj-tablet-footer {
+  border-top-color: transparent;
+}

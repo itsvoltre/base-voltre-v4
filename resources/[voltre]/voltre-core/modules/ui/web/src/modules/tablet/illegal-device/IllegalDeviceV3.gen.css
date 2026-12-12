@@ -1,0 +1,240 @@
+/* Généré par refonte-ui/outils/neutralise.py depuis IllegalDevice.css — surcharge DA Voltre (11/12/2026). Retouches à la main en bas du fichier. */
+
+.vt-tablet .idev-device {
+  box-shadow: none;
+}
+
+.vt-tablet .idev-device::before {
+  box-shadow: none;
+}
+
+.vt-tablet .idev-btn-power {
+  box-shadow: none;
+}
+
+.vt-tablet .idev-btn-vol-up {
+  box-shadow: none;
+}
+
+.vt-tablet .idev-btn-vol-down {
+  box-shadow: none;
+}
+
+.vt-tablet .idev-screen {
+  background: var(--vt-surface);
+  box-shadow: none;
+}
+
+.vt-tablet .idev-camera {
+  background: var(--vt-surface);
+  box-shadow: none;
+}
+
+.vt-tablet .idev-wallpaper {
+  background: var(--vt-surface);
+}
+
+.vt-tablet .idev-battery {
+  border-color: transparent;
+}
+
+.vt-tablet .idev-lock-date {
+  text-shadow: none;
+}
+
+.vt-tablet .idev-lock-time {
+  text-shadow: none;
+}
+
+.vt-tablet .idev-lock-hint {
+  text-shadow: none;
+}
+
+.vt-tablet .idev-app {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .idev-app:hover:not(:disabled) .idev-app-icon {
+  box-shadow: none;
+}
+
+.vt-tablet .idev-app-icon {
+  box-shadow: none;
+}
+
+.vt-tablet .idev-app-label {
+  text-shadow: none;
+}
+
+.vt-tablet .idev-back {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .idev-card-easy {
+  box-shadow: none;
+}
+
+.vt-tablet .idev-card-medium {
+  box-shadow: none;
+}
+
+.vt-tablet .idev-card-hard {
+  box-shadow: none;
+}
+
+.vt-tablet .idev-card-cta {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .idev-card-easy .idev-card-cta:hover:not(:disabled) {
+  background: var(--vt-surface-hover);
+}
+
+.vt-tablet .idev-card-medium .idev-card-cta:hover:not(:disabled) {
+  background: var(--vt-surface-hover);
+}
+
+.vt-tablet .idev-card-hard .idev-card-cta:hover:not(:disabled) {
+  background: var(--vt-surface-hover);
+}
+
+.vt-tablet .idev-gf-card {
+  background: var(--vt-surface);
+}
+
+.vt-tablet .idev-gf-reward {
+  background: var(--vt-surface);
+}
+
+.vt-tablet .idev-gf-cta {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .idev-gf-easy .idev-gf-cta:hover:not(:disabled) {
+  background: var(--vt-surface-hover);
+}
+
+.vt-tablet .idev-gf-medium .idev-gf-cta:hover:not(:disabled) {
+  background: var(--vt-surface-hover);
+}
+
+.vt-tablet .idev-gf-hard .idev-gf-cta:hover:not(:disabled) {
+  background: var(--vt-surface-hover);
+}
+
+.vt-tablet .idev-crew-create-eyebrow {
+  color: var(--vt-text);
+}
+
+.vt-tablet .idev-crew-create-hero strong {
+  color: var(--vt-text);
+}
+
+.vt-tablet .idev-crew-adv-dot {
+  background: var(--vt-surface);
+  box-shadow: none;
+}
+
+.vt-tablet .idev-crew-field input {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .idev-crew-err {
+  color: var(--vt-text);
+}
+
+.vt-tablet .idev-bento-cell {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .idev-crew-tool-btn {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .idev-crew-member {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .idev-crew-member.is-selected {
+  border-color: transparent;
+}
+
+.vt-tablet .idev-crew-status.is-on {
+  background: var(--vt-accent);
+  box-shadow: none;
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .idev-crew-action-bar {
+  background: var(--vt-surface);
+}
+
+.vt-tablet .idev-crew-rank-info small {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .idev-crew-rank-add input {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .idev-market-discount {
+  background: var(--vt-surface);
+}
+
+.vt-tablet .idev-market-cta {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .idev-market-cta:hover:not(:disabled) {
+  background: var(--vt-surface-hover);
+}
+
+.vt-tablet .idev-market-lock-glyph span:first-child {
+  border-color: transparent;
+}
+
+.vt-tablet .idev-terr-controls button {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .idev-tmap-wrap {
+  background: var(--vt-surface);
+  box-shadow: none;
+}
+
+.vt-tablet .idev-tmap-skeleton {
+  background: var(--vt-surface);
+}
+
+.vt-tablet .idev-tmap-tip {
+  background: var(--vt-surface);
+  box-shadow: none;
+}
+
+.vt-tablet .idev-tmap-tip-badge {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+}
+
+.vt-tablet .idev-tmap-swatch {
+  border-color: transparent;
+}
+
+.vt-tablet .idev-tmap-swatch.is-mine {
+  background: var(--vt-surface);
+  border-color: transparent;
+}
+
+.vt-tablet .idev-tmap-swatch.is-other {
+  background: var(--vt-surface);
+  border-color: transparent;
+}
+
+.vt-tablet .idev-tmap-swatch.is-free {
+  border-color: transparent;
+}
+
+.vt-tablet .idev-actions-item {
+  font-family: var(--vt-font);
+}

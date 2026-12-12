@@ -1,0 +1,53 @@
+/* ============================================================================
+   Aide contextuelle — DA Voltre (refonte-ui/DA-VOLTRE.md)
+
+   Même bandeau, même place : noir translucide, touche en pastille blanche
+   (KeyCap du kit), texte en Outfit. Les couleurs GTA (~b~, ~g~, ~y~…) ne
+   colorent plus : le mot reste mis en avant en blanc gras. Seul ~r~ garde le
+   rouge d'alerte.
+   ============================================================================ */
+
+#root .hn-wrapper { font-family: var(--vt-font); }
+
+#root .hn-card {
+  gap: 1vh;
+  padding: 0.7vh 1.4vh 0.7vh 0.7vh;
+  border-radius: 1.1vh;
+  background: var(--vt-panel);
+  box-shadow: none;
+  color: var(--vt-text);
+}
+#root .hn-card.hn-entering { animation: hnV3In 0.25s var(--vt-ease) forwards; }
+#root .hn-card.hn-leaving { animation: hnV3Out 0.2s var(--vt-ease) forwards; }
+@keyframes hnV3In {
+  from { opacity: 0; transform: scale(0.96); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes hnV3Out {
+  from { opacity: 1; transform: scale(1); }
+  to   { opacity: 0; transform: scale(0.96); }
+}
+
+/* La touche suit la hauteur du bandeau (en vh, comme avant) */
+#root .hn-card .vt-key {
+  min-width: 2.4vh;
+  height: 2.4vh;
+  padding: 0 0.6vh;
+  border-radius: 0.75vh;
+  font-size: 1.3vh;
+}
+
+#root .hn-message {
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--vt-text-2);
+}
+
+/* Mots mis en avant par les codes couleur GTA */
+#root .hn-msg-g,
+#root .hn-msg-b,
+#root .hn-msg-y,
+#root .hn-msg-p,
+#root .hn-msg-o { color: var(--vt-text); font-weight: 700; }
+#root .hn-msg-r { color: var(--vt-danger); font-weight: 700; }
+#root .hn-msg-muted { color: var(--vt-text-3); }

@@ -1,11 +1,10 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import {
-  X, Plus, Lock, Unlock, Pencil, Trash2, MapPin, KeyRound,
-  Briefcase, ShieldCheck, Hash, DoorClosed, Crosshair, Check, ArrowLeft,
-} from 'lucide-react';
+import { Icon, KeyCap, useScreenScale } from '@/kit';
 import { generateAccentVars } from '@/utils/accentColors';
 import { DoorlockManagerProps, EditorDoor, DoorPhysical, JobPermissionRow } from './types';
 import './DoorlockManager.css';
+import './DoorlockManagerV3.gen.css';
+import './DoorlockManagerV3.css';
 
 const GetParentResourceName = () => 'voltre-core';
 
@@ -59,6 +58,8 @@ const DoorlockManager: React.FC<DoorlockManagerProps> = ({ primaryColor = '#4A90
   const [form, setForm] = useState<FormState>(emptyForm());
   const [selecting, setSelecting] = useState(false);
   const [selCount, setSelCount] = useState(0);
+  // Panneau écrit en px : il suit l'écran par zoom (avant tout return, règle des hooks)
+  const screenScale = useScreenScale();
 
   const accentVars = useMemo(
     () => generateAccentVars('--dlm-accent', primaryColor),
@@ -227,14 +228,14 @@ const DoorlockManager: React.FC<DoorlockManagerProps> = ({ primaryColor = '#4A90
   if (selecting) {
     return (
       <div className="dlm-selection" style={accentVars}>
-        <div className="dlm-sel-card">
-          <Crosshair size={20} className="dlm-sel-icon" />
+        <div className="dlm-sel-card" style={{ zoom: screenScale } as React.CSSProperties}>
+          <Icon name="my_location" size={20} className="dlm-sel-icon" />
           <div className="dlm-sel-texts">
             <div className="dlm-sel-title">Sélection des portes</div>
             <div className="dlm-sel-sub">
-              <span className="dlm-kbd">E</span> ajouter/retirer ·
-              <span className="dlm-kbd">ENTRÉE</span> valider ·
-              <span className="dlm-kbd">ÉCHAP</span> annuler
+              <KeyCap>E</KeyCap> ajouter ou retirer ·
+              <KeyCap>Entrée</KeyCap> valider ·
+              <KeyCap>Échap</KeyCap> annuler
             </div>
           </div>
           <div className="dlm-sel-count">{selCount}</div>
@@ -245,16 +246,16 @@ const DoorlockManager: React.FC<DoorlockManagerProps> = ({ primaryColor = '#4A90
 
   return (
     <div className="dlm-overlay" style={accentVars}>
-      <div className="dlm-panel">
+      <div className="dlm-panel" style={{ zoom: screenScale } as React.CSSProperties}>
         {/* Header */}
         <div className="dlm-header">
           <div className="dlm-header-left">
             {view === 'form' && (
               <button className="dlm-back" onClick={() => setView('list')}>
-                <ArrowLeft size={18} />
+                <Icon name="arrow_back" size={18} />
               </button>
             )}
-            <DoorClosed size={20} className="dlm-header-icon" />
+            <Icon name="door_front" size={20} className="dlm-header-icon" />
             <div>
               <div className="dlm-title">Gestion des portes</div>
               <div className="dlm-subtitle">
@@ -265,7 +266,7 @@ const DoorlockManager: React.FC<DoorlockManagerProps> = ({ primaryColor = '#4A90
             </div>
           </div>
           <button className="dlm-close" onClick={handleClose}>
-            <X size={18} />
+            <Icon name="close" size={18} />
           </button>
         </div>
 
@@ -275,7 +276,7 @@ const DoorlockManager: React.FC<DoorlockManagerProps> = ({ primaryColor = '#4A90
             <div className="dlm-list">
               {doors.length === 0 && (
                 <div className="dlm-empty">
-                  <DoorClosed size={40} />
+                  <Icon name="door_front" size={40} />
                   <div>Aucune porte configurée</div>
                   <div className="dlm-empty-sub">Cliquez sur « Créer une porte » pour commencer.</div>
                 </div>
@@ -285,7 +286,7 @@ const DoorlockManager: React.FC<DoorlockManagerProps> = ({ primaryColor = '#4A90
                 return (
                   <div key={d.id} className="dlm-row">
                     <div className={`dlm-row-status ${d.locked ? 'locked' : 'unlocked'}`}>
-                      {d.locked ? <Lock size={16} /> : <Unlock size={16} />}
+                      {d.locked ? <Icon name="lock" size={16} /> : <Icon name="lock_open" size={16} />}
                     </div>
                     <div className="dlm-row-main">
                       <div className="dlm-row-label">
@@ -293,26 +294,26 @@ const DoorlockManager: React.FC<DoorlockManagerProps> = ({ primaryColor = '#4A90
                         <span className="dlm-row-id">#{d.id}</span>
                       </div>
                       <div className="dlm-row-tags">
-                        <span className="dlm-tag"><DoorClosed size={11} /> {d.doors?.length || 0} porte(s)</span>
+                        <span className="dlm-tag"><Icon name="door_front" size={11} /> {d.doors?.length || 0} porte(s)</span>
                         {jobNames.length > 0 && (
-                          <span className="dlm-tag"><Briefcase size={11} /> {jobNames.join(', ')}</span>
+                          <span className="dlm-tag"><Icon name="work" size={11} /> {jobNames.join(', ')}</span>
                         )}
                         {d.adminRank && (
-                          <span className="dlm-tag"><ShieldCheck size={11} /> {d.adminRank}</span>
+                          <span className="dlm-tag"><Icon name="verified_user" size={11} /> {d.adminRank}</span>
                         )}
-                        {d.code && <span className="dlm-tag"><Hash size={11} /> code</span>}
-                        {d.lockpick !== false && <span className="dlm-tag"><KeyRound size={11} /> crochet</span>}
+                        {d.code && <span className="dlm-tag"><Icon name="dialpad" size={11} /> code</span>}
+                        {d.lockpick !== false && <span className="dlm-tag"><Icon name="key" size={11} /> crochet</span>}
                       </div>
                     </div>
                     <div className="dlm-row-actions">
                       <button className="dlm-icon-btn" title="Téléporter" onClick={() => teleport(d)}>
-                        <MapPin size={15} />
+                        <Icon name="location_on" size={15} />
                       </button>
                       <button className="dlm-icon-btn" title="Modifier" onClick={() => startEdit(d)}>
-                        <Pencil size={15} />
+                        <Icon name="edit" size={15} />
                       </button>
                       <button className="dlm-icon-btn danger" title="Supprimer" onClick={() => deleteDoor(d.id)}>
-                        <Trash2 size={15} />
+                        <Icon name="delete" size={15} />
                       </button>
                     </div>
                   </div>
@@ -321,7 +322,7 @@ const DoorlockManager: React.FC<DoorlockManagerProps> = ({ primaryColor = '#4A90
             </div>
             <div className="dlm-footer">
               <button className="dlm-btn-primary" onClick={startCreate}>
-                <Plus size={16} /> Créer une porte
+                <Icon name="add" size={16} /> Créer une porte
               </button>
             </div>
           </>
@@ -333,7 +334,7 @@ const DoorlockManager: React.FC<DoorlockManagerProps> = ({ primaryColor = '#4A90
             <div className="dlm-form">
               {/* Portes physiques */}
               <div className="dlm-section">
-                <div className="dlm-section-title"><DoorClosed size={14} /> Portes physiques</div>
+                <div className="dlm-section-title"><Icon name="door_front" size={14} /> Portes physiques</div>
                 <div className="dlm-doors-chips">
                   {form.doors.length === 0 && <div className="dlm-hint">Aucune porte sélectionnée.</div>}
                   {form.doors.map((d, i) => (
@@ -343,13 +344,13 @@ const DoorlockManager: React.FC<DoorlockManagerProps> = ({ primaryColor = '#4A90
                   ))}
                 </div>
                 <button className="dlm-btn-ghost" onClick={startSelection}>
-                  <Crosshair size={14} /> {form.doors.length > 0 ? 'Re-sélectionner' : 'Sélectionner les portes'} (double-porte / garage)
+                  <Icon name="my_location" size={14} /> {form.doors.length > 0 ? 'Re-sélectionner' : 'Sélectionner les portes'} (double-porte / garage)
                 </button>
               </div>
 
               {/* Général */}
               <div className="dlm-section">
-                <div className="dlm-section-title"><Pencil size={14} /> Général</div>
+                <div className="dlm-section-title"><Icon name="edit" size={14} /> Général</div>
                 <label className="dlm-field">
                   <span>Nom de la porte</span>
                   <input
@@ -390,12 +391,12 @@ const DoorlockManager: React.FC<DoorlockManagerProps> = ({ primaryColor = '#4A90
 
               {/* Permissions */}
               <div className="dlm-section">
-                <div className="dlm-section-title"><ShieldCheck size={14} /> Permissions</div>
+                <div className="dlm-section-title"><Icon name="verified_user" size={14} /> Permissions</div>
 
                 <div className="dlm-subfield">
                   <div className="dlm-subfield-head">
-                    <span><Briefcase size={12} /> Jobs autorisés</span>
-                    <button className="dlm-mini-btn" onClick={addJob}><Plus size={13} /></button>
+                    <span><Icon name="work" size={12} /> Jobs autorisés</span>
+                    <button className="dlm-mini-btn" onClick={addJob}><Icon name="add" size={13} /></button>
                   </div>
                   {form.jobs.length === 0 && <div className="dlm-hint">Aucun job (porte non liée à un métier).</div>}
                   {form.jobs.map((j, i) => (
@@ -413,13 +414,13 @@ const DoorlockManager: React.FC<DoorlockManagerProps> = ({ primaryColor = '#4A90
                         value={j.grade}
                         onChange={e => updateJob(i, { grade: Number(e.target.value) || 0 })}
                       />
-                      <button className="dlm-mini-btn danger" onClick={() => removeJob(i)}><X size={13} /></button>
+                      <button className="dlm-mini-btn danger" onClick={() => removeJob(i)}><Icon name="close" size={13} /></button>
                     </div>
                   ))}
                 </div>
 
                 <label className="dlm-field">
-                  <span><ShieldCheck size={12} /> Rang admin requis</span>
+                  <span><Icon name="verified_user" size={12} /> Rang admin requis</span>
                   <select
                     value={form.adminRank}
                     onChange={e => setForm(p => ({ ...p, adminRank: e.target.value }))}
@@ -431,7 +432,7 @@ const DoorlockManager: React.FC<DoorlockManagerProps> = ({ primaryColor = '#4A90
                 </label>
 
                 <label className="dlm-field">
-                  <span><Hash size={12} /> Code de déverrouillage</span>
+                  <span><Icon name="dialpad" size={12} /> Code de déverrouillage</span>
                   <input
                     type="text"
                     inputMode="numeric"
@@ -442,7 +443,7 @@ const DoorlockManager: React.FC<DoorlockManagerProps> = ({ primaryColor = '#4A90
                 </label>
 
                 <label className="dlm-field">
-                  <span><KeyRound size={12} /> Items / clés (séparés par virgule)</span>
+                  <span><Icon name="key" size={12} /> Items / clés (séparés par virgule)</span>
                   <input
                     type="text"
                     placeholder="Ex: cle_commissariat"
@@ -460,7 +461,7 @@ const DoorlockManager: React.FC<DoorlockManagerProps> = ({ primaryColor = '#4A90
                 disabled={form.doors.length === 0}
                 onClick={saveForm}
               >
-                <Check size={16} /> {form.id ? 'Enregistrer' : 'Créer la porte'}
+                <Icon name="check" size={16} /> {form.id ? 'Enregistrer' : 'Créer la porte'}
               </button>
             </div>
           </>

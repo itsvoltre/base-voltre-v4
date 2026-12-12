@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { hudPositionManager } from '../../utils/hudPositionManager';
 import { getAnchorTransform } from '../../utils/anchorPositioning';
+import { Icon } from '@/kit';
 import './AmmoHud.css';
+import './AmmoHudV3.css';
 
 interface AmmoHudProps {
   hudEditorOpen?: boolean;
@@ -131,9 +133,7 @@ const AmmoHud: React.FC<AmmoHudProps> = ({
         }}
       >
         {/* Bullet icon */}
-        <svg className="ammo-icon" viewBox="0 0 512 512">
-          <path d="M96 32L64 96V288H224V96L192 32H96zM64 320V416c0 17.7 14.3 32 32 32H192c17.7 0 32-14.3 32-32V320H64zm192 96H384V320H256v96zM256 288H384V96H256V288z" />
-        </svg>
+        <Icon name="target" className="ammo-icon" />
 
         {/* Clip / Max */}
         <div className="ammo-clip">
@@ -145,9 +145,7 @@ const AmmoHud: React.FC<AmmoHudProps> = ({
 
         {/* Magazines */}
         <div className="ammo-mags" title="Chargeurs en réserve">
-          <svg className="ammo-mags-icon" viewBox="0 0 512 512">
-            <path d="M144 32C117.5 32 96 53.5 96 80V432c0 26.5 21.5 48 48 48H368c26.5 0 48-21.5 48-48V80c0-26.5-21.5-48-48-48H144zm32 80H336v32H176V112z" />
-          </svg>
+          <Icon name="stacks" className="ammo-mags-icon" />
           <span className="ammo-mags-count">x{data.mags}</span>
         </div>
       </div>

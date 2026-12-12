@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { VIPData, VIPAdvantageInfo } from '../types';
-import { Crown, Shield, Zap, Star, Check, X, Clock, ChevronRight, Wrench, Heart, Package, TrendingUp, Sprout, Wheat, Briefcase, Move, User, Sparkles, Lock, ArrowUp } from 'lucide-react';
+import { Icon } from '@/kit';
 
 const GetParentResourceName = () => 'voltre-core';
 
@@ -18,19 +18,19 @@ interface TierPurchaseInfo {
 }
 
 const ICON_MAP: Record<string, React.ReactNode> = {
-  zap: <Zap size={16} />,
-  wrench: <Wrench size={16} />,
-  heart: <Heart size={16} />,
-  package: <Package size={16} />,
-  trending: <TrendingUp size={16} />,
-  sprout: <Sprout size={16} />,
-  wheat: <Wheat size={16} />,
-  briefcase: <Briefcase size={16} />,
-  move: <Move size={16} />,
-  user: <User size={16} />,
-  shield: <Shield size={16} />,
-  sparkles: <Sparkles size={16} />,
-  crown: <Crown size={16} />,
+  zap: <Icon name="bolt" size={16} />,
+  wrench: <Icon name="build" size={16} />,
+  heart: <Icon name="favorite" size={16} />,
+  package: <Icon name="package_2" size={16} />,
+  trending: <Icon name="trending_up" size={16} />,
+  sprout: <Icon name="psychiatry" size={16} />,
+  wheat: <Icon name="grass" size={16} />,
+  briefcase: <Icon name="work" size={16} />,
+  move: <Icon name="open_with" size={16} />,
+  user: <Icon name="person" size={16} />,
+  shield: <Icon name="shield" size={16} />,
+  sparkles: <Icon name="auto_awesome" size={16} />,
+  crown: <Icon name="workspace_premium" size={16} />,
 };
 
 const TIERS = [
@@ -86,8 +86,8 @@ const BoutiqueVIP: React.FC<BoutiqueVIPProps> = ({ primaryColor, userCoins, onPu
   };
 
   const renderAdvantageValue = (val: boolean | string) => {
-    if (val === true) return <Check size={14} className="bvip-check" />;
-    if (val === false) return <X size={14} className="bvip-cross" />;
+    if (val === true) return <Icon name="check" size={14} className="bvip-check" />;
+    if (val === false) return <Icon name="close" size={14} className="bvip-cross" />;
     return <span className="bvip-val">{val}</span>;
   };
 
@@ -105,25 +105,22 @@ const BoutiqueVIP: React.FC<BoutiqueVIPProps> = ({ primaryColor, userCoins, onPu
 
       {/* Current VIP Status */}
       {vipData?.isVip && vipData.type && (
-        <div className="bvip-status" style={{
-          borderColor: TIERS.find(t => t.key === vipData.type)?.color || primaryColor,
-          background: `linear-gradient(135deg, ${TIERS.find(t => t.key === vipData.type)?.color || primaryColor}12, transparent)`,
-        }}>
-          <div className="bvip-status-icon" style={{ color: TIERS.find(t => t.key === vipData.type)?.color }}>
-            <Crown size={22} />
+        <div className="bvip-status">
+          <div className="bvip-status-icon">
+            <Icon name="workspace_premium" size={22} />
           </div>
           <div className="bvip-status-info">
-            <span className="bvip-status-label" style={{ color: TIERS.find(t => t.key === vipData.type)?.color }}>
-              {TIERS.find(t => t.key === vipData.type)?.icon} {TIERS.find(t => t.key === vipData.type)?.label || vipData.type}
+            <span className="bvip-status-label">
+              {TIERS.find(t => t.key === vipData.type)?.label || vipData.type}
             </span>
             {vipData.time && (
               <span className="bvip-status-time">
-                <Clock size={12} />
+                <Icon name="schedule" size={12} />
                 Expire dans {vipData.time.days}j {vipData.time.hours}h {vipData.time.minutes}min
               </span>
             )}
           </div>
-          <div className="bvip-status-badge" style={{ backgroundColor: TIERS.find(t => t.key === vipData.type)?.color }}>
+          <div className="bvip-status-badge">
             Actif
           </div>
         </div>
@@ -145,14 +142,14 @@ const BoutiqueVIP: React.FC<BoutiqueVIPProps> = ({ primaryColor, userCoins, onPu
             <div
               key={tier.key}
               className={`bvip-tier-card ${isActive ? 'active' : ''} ${isDowngrade ? 'downgrade' : ''} ${tier.key === 'Premium' ? 'premium' : ''}`}
-              style={{ borderColor: `${tier.color}40` }}
+
             >
-              <div className="bvip-tier-header" style={{ background: `linear-gradient(135deg, ${tier.color}20, ${tier.color}08)` }}>
+              <div className="bvip-tier-header">
                 <div className="bvip-tier-title">
-                  <h3 style={{ color: tier.color }}>{tier.label}</h3>
+                  <h3>{tier.label}</h3>
                   <span>{tier.durationDays} jours</span>
                 </div>
-                {tier.key === 'Premium' && <span className="bvip-tier-popular" style={{ backgroundColor: tier.color }}>Populaire</span>}
+                {tier.key === 'Premium' && <span className="bvip-tier-popular">Populaire</span>}
               </div>
 
               <div className="bvip-tier-price">
@@ -168,8 +165,8 @@ const BoutiqueVIP: React.FC<BoutiqueVIPProps> = ({ primaryColor, userCoins, onPu
               </div>
 
               {isUpgrade && discount > 0 && (
-                <div className="bvip-upgrade-info" style={{ color: tier.color }}>
-                  <ArrowUp size={12} />
+                <div className="bvip-upgrade-info">
+                  <Icon name="arrow_upward" size={12} />
                   <span>-{discount.toLocaleString()} coins (VIP restant déduit)</span>
                 </div>
               )}
@@ -180,11 +177,11 @@ const BoutiqueVIP: React.FC<BoutiqueVIPProps> = ({ primaryColor, userCoins, onPu
                   const hasFeature = val !== false;
                   return (
                     <div key={i} className={`bvip-tier-feature ${!hasFeature ? 'disabled' : ''}`}>
-                      <div className="bvip-tier-feature-check" style={hasFeature ? { color: tier.color } : {}}>
-                        {hasFeature ? <Check size={12} /> : <X size={12} />}
+                      <div className="bvip-tier-feature-check">
+                        {hasFeature ? <Icon name="check" size={12} /> : <Icon name="close" size={12} />}
                       </div>
                       <span className="bvip-tier-feature-label">{adv.label}</span>
-                      {typeof val === 'string' && <span className="bvip-tier-feature-val" style={{ color: tier.color }}>{val}</span>}
+                      {typeof val === 'string' && <span className="bvip-tier-feature-val">{val}</span>}
                     </div>
                   );
                 })}
@@ -193,21 +190,17 @@ const BoutiqueVIP: React.FC<BoutiqueVIPProps> = ({ primaryColor, userCoins, onPu
               <button
                 className="bvip-tier-btn"
                 style={{
-                  backgroundColor: isBlocked ? 'transparent' : tier.color,
-                  borderColor: tier.color,
-                  color: isBlocked ? tier.color : '#fff',
-                  opacity: (isDowngrade || (!canAfford && !isBlocked)) ? 0.5 : 1,
-                }}
+                  opacity: (isDowngrade || (!canAfford && !isBlocked)) ? 0.5 : 1 }}
                 disabled={isBlocked || buying !== null || !canAfford}
                 onClick={() => handleBuy(tier.key)}
               >
                 {buying === tier.key ? 'Achat en cours...'
                   : isActive ? 'Actif'
-                  : isDowngrade ? <><Lock size={12} /> VIP supérieur actif</>
-                  : isUpgrade ? <><ArrowUp size={12} /> Passer au {tier.label}</>
+                  : isDowngrade ? <><Icon name="lock" size={12} /> VIP supérieur actif</>
+                  : isUpgrade ? <><Icon name="arrow_upward" size={12} /> Passer au {tier.label}</>
                   : !canAfford ? 'Coins insuffisants'
                   : 'Acheter'}
-                {!isBlocked && canAfford && buying !== tier.key && <ChevronRight size={14} />}
+                {!isBlocked && canAfford && buying !== tier.key && <Icon name="chevron_right" size={14} />}
               </button>
             </div>
           );
@@ -217,21 +210,21 @@ const BoutiqueVIP: React.FC<BoutiqueVIPProps> = ({ primaryColor, userCoins, onPu
       {/* Advantages Comparison Table */}
       <div className="bvip-comparison">
         <h3 className="bvip-comparison-title">
-          <Star size={16} />
+          <Icon name="star" size={16} />
           Comparaison détaillée
         </h3>
         <div className="bvip-table">
           <div className="bvip-table-header">
             <div className="bvip-table-cell bvip-table-label">Avantage</div>
             <div className="bvip-table-cell bvip-table-default">Sans VIP</div>
-            <div className="bvip-table-cell" style={{ color: TIERS[0].color }}>Basic</div>
-            <div className="bvip-table-cell" style={{ color: TIERS[1].color }}>Premium</div>
+            <div className="bvip-table-cell">Basic</div>
+            <div className="bvip-table-cell">Premium</div>
           </div>
           {advantages.map((adv, i) => (
             <div key={i} className="bvip-table-row">
               <div className="bvip-table-cell bvip-table-label">
                 <span className="bvip-table-icon">
-                  {ICON_MAP[adv.icon] || <Star size={14} />}
+                  {ICON_MAP[adv.icon] || <Icon name="star" size={14} />}
                 </span>
                 <div>
                   <span className="bvip-table-name">{adv.label}</span>
@@ -239,7 +232,7 @@ const BoutiqueVIP: React.FC<BoutiqueVIPProps> = ({ primaryColor, userCoins, onPu
                 </div>
               </div>
               <div className="bvip-table-cell bvip-table-default">
-                {adv.default ? <span className="bvip-val">{adv.default}</span> : <X size={14} className="bvip-cross" />}
+                {adv.default ? <span className="bvip-val">{adv.default}</span> : <Icon name="close" size={14} className="bvip-cross" />}
               </div>
               <div className="bvip-table-cell">{renderAdvantageValue(adv.basic)}</div>
               <div className="bvip-table-cell">{renderAdvantageValue(adv.premium)}</div>

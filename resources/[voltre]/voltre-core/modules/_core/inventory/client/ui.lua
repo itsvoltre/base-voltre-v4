@@ -240,7 +240,18 @@ end
 
 -- Rectangles des cases mesures par l'UI, normalises (0-1).
 function SetGivePedLayout(cells)
-    for _, cell in ipairs(cells or {}) do
+    -- Liste vide : l'UI a retire ses cases (onglet « Donner » quitte). Les
+    -- mannequins partent, les cibles restent : ils reviennent avec les
+    -- prochaines mesures.
+    if type(cells) ~= "table" or next(cells) == nil then
+        for id in pairs(givePedScenes) do
+            DestroyGivePedScene(id)
+        end
+        givePlacements = {}
+        return
+    end
+
+    for _, cell in ipairs(cells) do
         if cell.id and cell.w and cell.h then
             givePlacements[cell.id] = PlacementFromCell(cell)
         end

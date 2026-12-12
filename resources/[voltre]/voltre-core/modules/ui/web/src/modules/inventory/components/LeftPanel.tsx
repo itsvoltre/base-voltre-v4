@@ -1,5 +1,5 @@
 import React, { useMemo, useCallback } from 'react';
-import { Search, Boxes } from 'lucide-react';
+import { Icon } from '@/kit';
 import { InventoryItem, FilterType, BagInfoMap, BackpackPreview, INVENTORY_FILTERS } from '../types';
 import { nuiCallback } from './utils';
 import ItemGrid from './ItemGrid';
@@ -83,7 +83,7 @@ const LeftPanel: React.FC<LeftPanelProps> = ({
           <div className={`ni-panel-title-icon ${serverIcon ? 'ni-panel-title-logo' : ''}`}>
             {serverIcon
               ? <img src={serverIcon} alt={serverName || ''} draggable={false} onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />
-              : <Boxes size={19} />
+              : <Icon name="backpack" />
             }
           </div>
           <h2>{title}</h2>
@@ -93,10 +93,10 @@ const LeftPanel: React.FC<LeftPanelProps> = ({
 
       <div className="ni-search-row">
         <div className="ni-search-input">
-          <Search size={16} />
+          <Icon name="search" />
           <input
             type="text"
-            placeholder="Rechercher un item..."
+            placeholder="Rechercher un objet"
             value={searchTerm}
             onChange={(e) => onSearchChange(e.target.value)}
             onFocus={handleSearchFocus}
@@ -111,7 +111,7 @@ const LeftPanel: React.FC<LeftPanelProps> = ({
               onClick={() => onFilterChange(f.key)}
               title={f.tip}
             >
-              <f.icon className="ni-filter-icon" size={17} strokeWidth={2} aria-label={f.tip} />
+              <Icon name={f.icon} className="ni-filter-icon" />
             </button>
           ))}
         </div>

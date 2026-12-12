@@ -1,0 +1,217 @@
+/* Généré par refonte-ui/outils/neutralise.py depuis Realtor.css — surcharge DA Voltre (11/12/2026). Retouches à la main en bas du fichier. */
+
+.vt-tablet.realtor-v3 button.shopui-money-item.realtor-money-btn {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet.realtor-v3 .realtor-map-wrap {
+  border-color: transparent;
+  background: var(--vt-surface);
+}
+
+.vt-tablet.realtor-v3 .realtor-map-pin {
+  background: var(--vt-surface);
+  border-color: transparent;
+  color: var(--vt-text);
+  box-shadow: none;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet.realtor-v3 .realtor-map-pin::after {
+  background: var(--vt-surface);
+  border-right-color: transparent;
+  border-bottom-color: transparent;
+}
+
+.vt-tablet.realtor-v3 .realtor-map-pin:hover {
+  background: var(--vt-surface-hover);
+  box-shadow: none;
+}
+
+.vt-tablet.realtor-v3 .realtor-map-controls {
+  background: var(--vt-surface);
+  backdrop-filter: none;
+  border-color: transparent;
+}
+
+.vt-tablet.realtor-v3 .realtor-map-controls button {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet.realtor-v3 .realtor-map-hint {
+  background: var(--vt-surface);
+  backdrop-filter: none;
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet.realtor-v3 .realtor-map-tooltip {
+  background: rgba(0, 0, 0, 0.85);
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet.realtor-v3 .realtor-map-empty {
+  background: var(--vt-surface);
+  backdrop-filter: none;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet.realtor-v3 .realtor-card {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet.realtor-v3 .realtor-card:hover {
+  border-color: transparent;
+}
+
+.vt-tablet.realtor-v3 .realtor-card-status.free {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+}
+
+.vt-tablet.realtor-v3 .realtor-card-status.rented {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+}
+
+.vt-tablet.realtor-v3 .realtor-card-foot .rcf-gps {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet.realtor-v3 .realtor-history {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet.realtor-v3 .realtor-history th {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet.realtor-v3 .realtor-history td {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet.realtor-v3 .hbadge.rent {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+}
+
+.vt-tablet.realtor-v3 .hbadge.sell {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+}
+
+.vt-tablet.realtor-v3 .realtor-modal-overlay {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet.realtor-v3 .realtor-modal {
+  background: rgba(0, 0, 0, 0.85);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.vt-tablet.realtor-v3 .realtor-modal-close {
+  background: rgba(0, 0, 0, 0.85);
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet.realtor-v3 .realtor-modal-close:hover {
+  background: rgba(0, 0, 0, 0.85);
+}
+
+.vt-tablet.realtor-v3 .realtor-carousel-arrow {
+  background: var(--vt-surface);
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet.realtor-v3 .realtor-stat {
+  border-color: transparent;
+}
+
+.vt-tablet.realtor-v3 .rmb-form-row input {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet.realtor-v3 .rmb-form-row input:focus {
+  border-color: transparent;
+}
+
+.vt-tablet.realtor-v3 .rmb-segmented button {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet.realtor-v3 .rmb-actions .rmb-secondary {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet.realtor-v3 .rmb-actions .rmb-primary {
+  background: var(--vt-surface);
+  box-shadow: none;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet.realtor-v3 .rmb-info-pill {
+  border-color: transparent;
+  color: var(--vt-text);
+  background: var(--vt-surface);
+}
+
+.vt-tablet.realtor-v3 .realtor-wallet-head {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet.realtor-v3 .realtor-wallet-head .rwh-icon {
+  box-shadow: none;
+}
+
+.vt-tablet.realtor-v3 .rwallet-quick button {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet.realtor-v3 .rct-header {
+  background: var(--vt-surface);
+  border-color: transparent;
+}
+
+.vt-tablet.realtor-v3 .rct-launch-btn {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet.realtor-v3 .rct-item {
+  border-color: transparent;
+}
+
+.vt-tablet.realtor-v3 .rct-item:hover {
+  border-color: transparent;
+}
+
+.vt-tablet.realtor-v3 .realtor-construct-head {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet.realtor-v3 .realtor-construct-head .rch-icon {
+  box-shadow: none;
+}
+
+.vt-tablet.realtor-v3 .rct-type-btn {
+  border-color: transparent;
+  font-family: var(--vt-font);
+  color: var(--vt-text);
+}
+
+.vt-tablet.realtor-v3 .rct-type-btn:hover {
+  border-color: transparent;
+  background: var(--vt-surface-hover);
+}
+
+.vt-tablet.realtor-v3 .rct-type-btn strong {
+  color: var(--vt-text);
+}

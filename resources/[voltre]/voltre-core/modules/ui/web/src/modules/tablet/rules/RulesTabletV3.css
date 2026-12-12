@@ -1,0 +1,113 @@
+/* Règlement v3 — dans le cadre commun (kit/TabletShell). DA du 11/12/2026.
+   RulesTabletV3.gen.css est produit par refonte-ui/outils/neutralise.py (ne pas le retoucher) ;
+   les retouches à la main sont ici. */
+
+/* ---- Recherche, à droite du titre (hors du contenu zoomé : en --vt-u) ---- */
+.vt-tablet .rules-search {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--vt-u) * 8);
+  min-width: calc(var(--vt-u) * 280);
+  padding: calc(var(--vt-u) * 10) calc(var(--vt-u) * 16);
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface);
+  box-shadow: none;
+}
+.vt-tablet .rules-search:focus-within { background: var(--vt-surface-hover); box-shadow: none; }
+.vt-tablet .rules-search > .vt-icon { font-size: calc(var(--vt-u) * 18); color: var(--vt-text-3); }
+/* (sélecteur renforcé : le cadre pose déjà un fond sur tous ses champs) */
+.vt-tablet .rules-search input:not([type='checkbox']):not([type='radio']):not([type='range']),
+.vt-tablet .rules-search input:not([type='checkbox']):not([type='radio']):not([type='range']):focus {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  background: transparent;
+  font-size: var(--vt-fs-body);
+}
+.vt-tablet .rules-search input::placeholder { color: var(--vt-text-3); }
+.vt-tablet .rules-search-clear {
+  width: calc(var(--vt-u) * 22);
+  height: calc(var(--vt-u) * 22);
+  background: var(--vt-surface-hover);
+  color: var(--vt-text-2);
+}
+.vt-tablet .rules-search-clear .vt-icon { font-size: calc(var(--vt-u) * 14); }
+
+/* ---- Onglets des sections de la catégorie : pilules, la choisie en accent ---- */
+.vt-tablet .rules-v3-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.vt-tablet .rules-v3-tab {
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--vt-surface);
+  color: var(--vt-text-2);
+  font-family: var(--vt-font);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background var(--vt-t-hover) ease-in-out;
+}
+.vt-tablet .rules-v3-tab:hover { background: var(--vt-surface-hover); color: var(--vt-text); }
+.vt-tablet .rules-v3-tab.active { background: var(--vt-accent); color: var(--vt-on-accent); }
+
+/* ---- Contenu : c'est le cadre qui défile ; lignes à longueur lisible, le jeu reste visible à droite ---- */
+.vt-tablet .rules-v3-legacy { max-width: 1000px; }
+.vt-tablet .rules-content-body { padding: 0; overflow: visible; }
+.vt-tablet .rules-section-intro {
+  border: 0;
+  border-radius: 16px;
+  background: var(--vt-surface);
+  color: var(--vt-text-2);
+}
+.vt-tablet .rules-subsection { margin-top: 26px; padding-top: 0; border: 0; }
+.vt-tablet .rules-subsection-title { color: var(--vt-text-3); font-size: 12px; font-weight: 700; padding-left: 0; }
+.vt-tablet .rules-subsection-intro { background: var(--vt-surface); border-radius: 12px; color: var(--vt-text-3); }
+
+/* Règles : la nature (interdit, exemple, note…) se lit à l'icône, sans couleur */
+.vt-tablet .rule-item { border: 0; border-radius: 12px; }
+.vt-tablet .rule-item:hover { background: var(--vt-surface); }
+.vt-tablet .rule-text { color: var(--vt-text-2); }
+.vt-tablet .rule-icon { color: var(--vt-text-3); font-size: 16px; }
+.vt-tablet .rule-bullet { background: var(--vt-text-4); }
+.vt-tablet .rule-type-forbidden,
+.vt-tablet .rule-type-allowed,
+.vt-tablet .rule-type-warning,
+.vt-tablet .rule-type-sanction,
+.vt-tablet .rule-type-example,
+.vt-tablet .rule-type-note { background: var(--vt-surface); border: 0; color: inherit; }
+.vt-tablet .rule-type-forbidden:hover,
+.vt-tablet .rule-type-allowed:hover,
+.vt-tablet .rule-type-warning:hover,
+.vt-tablet .rule-type-sanction:hover,
+.vt-tablet .rule-type-example:hover,
+.vt-tablet .rule-type-note:hover { background: var(--vt-surface-hover); color: inherit; }
+.vt-tablet .rule-type-example .rule-text,
+.vt-tablet .rule-type-note .rule-text,
+.vt-tablet .rule-type-sub .rule-text { color: var(--vt-text-3); }
+
+/* ---- Recherche : résultats groupés par section ---- */
+.vt-tablet .rules-search-count { border: 0; color: var(--vt-text-3); padding-bottom: 0; }
+.vt-tablet .rules-search-group { border: 0; border-radius: 16px; background: var(--vt-surface); }
+.vt-tablet .rules-search-group-header { border: 0; background: transparent; }
+.vt-tablet .rules-search-group-header:hover { background: var(--vt-surface-hover); }
+.vt-tablet .rules-search-group-badge { background: var(--vt-surface); color: var(--vt-text); border-radius: 10px; }
+.vt-tablet .rules-search-group-cat { text-transform: none; letter-spacing: 0; font-size: 11px; color: var(--vt-text-3); }
+.vt-tablet .rules-search-group-title { font-weight: 700; color: var(--vt-text); }
+.vt-tablet .rules-search-group-header > .vt-icon { color: var(--vt-text-3); }
+/* Mot trouvé : souligné en blanc, pas de fond coloré */
+.vt-tablet .rules-highlight {
+  background: var(--vt-surface-sel);
+  color: var(--vt-text);
+  border-radius: 4px;
+  padding: 0;
+}
+.vt-tablet .rules-no-results { color: var(--vt-text-3); }
+
+/* Interdits et sanctions : le rouge des vraies alertes (retour Voltre, 11/12/2026) */
+.vt-tablet .rule-type-forbidden .rule-icon,
+.vt-tablet .rule-type-sanction .rule-icon,
+.vt-tablet .rule-icon-forbidden,
+.vt-tablet .rule-icon-sanction { color: var(--vt-danger); }
+.vt-tablet .rule-type-forbidden .rule-text,
+.vt-tablet .rule-type-sanction .rule-text { color: var(--vt-danger); }

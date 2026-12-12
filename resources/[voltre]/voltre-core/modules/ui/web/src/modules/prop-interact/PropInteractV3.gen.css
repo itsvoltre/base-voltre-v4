@@ -1,0 +1,167 @@
+/* Généré par refonte-ui/outils/neutralise.py depuis PropInteract.css — surcharge DA Voltre (11/12/2026). Retouches à la main en bas du fichier. */
+
+#root .pi-container {
+  font-family: var(--vt-font);
+}
+
+#root .pi-header-title {
+  text-shadow: none;
+}
+
+#root .pi-header-subtitle {
+  text-shadow: none;
+}
+
+#root .pi-close-btn {
+  border-color: transparent;
+}
+
+#root .pi-close-btn:hover {
+  background: var(--vt-surface-hover);
+  border-color: transparent;
+  color: var(--vt-text);
+}
+
+#root .pi-keybind-hint {
+  border-color: transparent;
+}
+
+#root .pi-keybind-key {
+  border-color: transparent;
+}
+
+#root .pi-tool-btn {
+  border-color: transparent;
+}
+
+#root .pi-tool-btn:hover {
+  border-color: transparent;
+}
+
+#root .pi-tool-btn.pi-tool-active {
+  background: var(--vt-accent);
+  border-color: transparent;
+  color: var(--vt-text);
+  box-shadow: none;
+}
+
+#root .pi-tool-tooltip {
+  background: rgba(0, 0, 0, 0.85);
+  border-color: transparent;
+}
+
+#root .pi-item-card {
+  border-color: transparent;
+}
+
+#root .pi-item-card:hover {
+  border-color: transparent;
+}
+
+#root .pi-item-count {
+  color: var(--vt-text);
+  text-shadow: none;
+}
+
+#root .pi-item-tooltip {
+  background: rgba(0, 0, 0, 0.85);
+  border-color: transparent;
+}
+
+#root .pi-result-item {
+  background: var(--vt-surface);
+  border-color: transparent;
+}
+
+#root .pi-result-item svg {
+  color: var(--vt-text);
+}
+
+#root .pi-result-item-count {
+  color: var(--vt-text);
+}
+
+#root .pi-zone-marker {
+  border-color: transparent;
+}
+
+#root .pi-zone:hover .pi-zone-marker {
+  background: var(--vt-surface-hover);
+  border-color: transparent;
+  color: var(--vt-text);
+  box-shadow: none;
+}
+
+#root .pi-zone-marker.pi-zone-active {
+  background: var(--vt-accent);
+  border-color: transparent;
+  color: var(--vt-text);
+  box-shadow: none;
+}
+
+#root .pi-zone-marker.pi-zone-completed {
+  background: var(--vt-surface);
+  border-color: transparent;
+  color: var(--vt-text);
+}
+
+#root .pi-zone-marker.pi-zone-disabled {
+  background: var(--vt-surface);
+  border-color: transparent;
+}
+
+#root .pi-zone-marker.pi-zone-highlight {
+  border-color: transparent;
+  color: var(--vt-text);
+}
+
+#root .pi-zone-pulse {
+  border-color: transparent;
+}
+
+#root .pi-zone-label {
+  background: var(--vt-surface);
+  border-color: transparent;
+}
+
+#root .pi-zone-action-hint {
+  background: var(--vt-surface);
+  border-color: transparent;
+  color: var(--vt-text);
+}
+
+#root .pi-zone-held {
+  color: var(--vt-on-accent);
+}
+
+#root .pi-zone-marker.pi-zone-drop-target {
+  background: var(--vt-surface);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#root .pi-drag-ghost {
+  background: var(--vt-surface);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#root .pi-drag-ghost svg {
+  color: var(--vt-text);
+}
+
+#root .pi-notification.pi-notif-success {
+  background: var(--vt-surface);
+  border-color: transparent;
+  color: var(--vt-text);
+}
+
+#root .pi-notification.pi-notif-error {
+  border-color: transparent;
+}
+
+#root .pi-notification.pi-notif-info {
+  background: var(--vt-surface);
+  border-color: transparent;
+  color: var(--vt-text);
+}

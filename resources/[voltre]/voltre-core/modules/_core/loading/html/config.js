@@ -6,7 +6,7 @@
  */
 window.LOADING_CONFIG = {
     // Couleur d'accent par défaut (peut être override par le convar `hexcolor` côté Lua)
-    accent: '#C300F0',
+    accent: '#6CB8FF', // bleu Voltre (DA du 11/12/2026)
 
     // Identité serveur (peut être override par les convars `serverName` / `serverCHAR`)
     serverName: 'VOLTRE V4',

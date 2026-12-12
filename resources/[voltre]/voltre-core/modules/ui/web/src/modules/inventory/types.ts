@@ -1,4 +1,3 @@
-import { LayoutGrid, Crosshair, Shirt, Package, type LucideIcon } from 'lucide-react';
 
 export interface InventoryItem {
   name: string;
@@ -41,7 +40,7 @@ export interface InventoryData {
 }
 
 /* ---- Hub types (right panel default) ---- */
-export type HubPage = 'home' | 'settings' | 'craft' | 'outfits' | 'backpack' | 'allitems' | 'chest' | 'entreprises' | 'metabolism';
+export type HubPage = 'home' | 'settings' | 'craft' | 'outfits' | 'backpack' | 'allitems' | 'chest' | 'entreprises' | 'metabolism' | 'give';
 
 /* ---- Metabolism (nutrition) types ---- */
 export interface MetabolismData {
@@ -156,16 +155,16 @@ export type FilterType = 'all' | 'weapon' | 'clothes' | 'food';
 
 export interface FilterDef {
   key: FilterType;
-  /** Icône représentant la catégorie */
-  icon: LucideIcon;
+  /** Icône Material Symbols représentant la catégorie */
+  icon: string;
   tip: string;
 }
 
 export const INVENTORY_FILTERS: FilterDef[] = [
-  { key: 'all',     icon: LayoutGrid, tip: 'Tout' },
-  { key: 'weapon',  icon: Crosshair,  tip: 'Armes' },
-  { key: 'clothes', icon: Shirt,      tip: 'Vetements' },
-  { key: 'food',    icon: Package,    tip: 'Items' },
+  { key: 'all',     icon: 'grid_view',    tip: 'Tout' },
+  { key: 'weapon',  icon: 'swords',       tip: 'Armes' },
+  { key: 'clothes', icon: 'apparel',      tip: 'Vêtements' },
+  { key: 'food',    icon: 'deployed_code', tip: 'Objets' },
 ];
 
 /* ---- Outfit System types ---- */

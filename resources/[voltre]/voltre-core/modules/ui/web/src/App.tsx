@@ -22,8 +22,6 @@ import Speedometer from '@modules/hud/Speedometer';
 import AmmoHud from '@modules/hud/AmmoHud';
 import ProgressBar from '@modules/hud/ProgressBar';
 import PlayerInfo from '@modules/hud/PlayerInfo';
-import PlayerInfoModern from '@modules/hud/PlayerInfoModern';
-import PlayerInfoModernMinimal from '@modules/hud/PlayerInfoModernMinimal';
 import HelpNotification from '@modules/hud/HelpNotification';
 import Indicator from '@modules/hud/Indicator';
 import InventoryNotifications from '@modules/hud/InventoryNotifications';
@@ -139,7 +137,6 @@ function App() {
   const [speedVariant, setSpeedVariant] = useState<'hologram' | '2d'>('hologram');
   const [ammoVariant, setAmmoVariant] = useState<'hologram' | '2d'>('hologram');
   const [ammoEnabled, setAmmoEnabled] = useState<boolean>(true);
-  const [playerInfoVariant, setPlayerInfoVariant] = useState<'modern' | 'compact' | 'minimal'>('modern');
 
   const [serverConfig, setServerConfig] = useState<ServerConfig>({
     serverName: 'Server Name',
@@ -197,9 +194,6 @@ function App() {
         setAmmoVariant(av === '2d' ? '2d' : 'hologram');
         if (typeof ammoModule?.enabled === 'boolean') setAmmoEnabled(ammoModule.enabled);
 
-        const playerInfoModule = layout.find((m: any) => m.id === 'player_info');
-        const piv = playerInfoModule?.colors?.variant;
-        setPlayerInfoVariant(piv === 'compact' ? 'compact' : (piv === 'minimal' ? 'minimal' : 'modern'));
       } catch (error) {
         console.error('[App] Error loading layout from localStorage:', error);
       }
@@ -965,10 +959,6 @@ function App() {
           if (speedometerModule?.colors) {
             setSpeedometerColors(speedometerModule.colors);
           }
-          const playerInfoModule = data.layout.find((m: any) => m.id === 'player_info');
-          if (playerInfoModule?.colors?.variant) {
-            setPlayerInfoVariant(playerInfoModule.colors.variant === 'compact' ? 'compact' : (playerInfoModule.colors.variant === 'minimal' ? 'minimal' : 'modern'));
-          }
           localStorage.setItem('hudLayout', JSON.stringify(data.layout));
         }
         break;
@@ -1080,28 +1070,13 @@ function App() {
             hudEditorOpen={hudEditorVisible}
             globalConfig={globalConfig}
           />
-          {playerInfoVariant === 'minimal' ? (
-            <PlayerInfoModernMinimal
-              serverConfig={serverConfig}
-              primaryColor={globalConfig.primaryColor}
-              hudEditorOpen={hudEditorVisible}
-              globalConfig={globalConfig}
-            />
-          ) : playerInfoVariant === 'modern' ? (
-            <PlayerInfoModern
-              serverConfig={serverConfig}
-              primaryColor={globalConfig.primaryColor}
-              hudEditorOpen={hudEditorVisible}
-              globalConfig={globalConfig}
-            />
-          ) : (
-            <PlayerInfo
-              serverConfig={serverConfig}
-              primaryColor={globalConfig.primaryColor}
-              hudEditorOpen={hudEditorVisible}
-              globalConfig={globalConfig}
-            />
-          )}
+          {/* Infos joueur : bandeau, seule présentation (Voltre, 11/12/2026) */}
+          <PlayerInfo
+            serverConfig={serverConfig}
+            primaryColor={globalConfig.primaryColor}
+            hudEditorOpen={hudEditorVisible}
+            globalConfig={globalConfig}
+          />
           <HelpNotification
             hudEditorOpen={hudEditorVisible}
             primaryColor={globalConfig.primaryColor}

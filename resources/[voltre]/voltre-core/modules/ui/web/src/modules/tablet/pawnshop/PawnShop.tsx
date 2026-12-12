@@ -1,12 +1,11 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { generateAccentVars } from '@/utils/accentColors';
-import {
-  X, Store, Search, Package, Banknote, CreditCard, ChevronRight,
-  Plus, Minus, Tag, ShoppingBag, ListOrdered, DollarSign,
-  Check, AlertCircle, Trash2, Send, User, Clock
-} from 'lucide-react';
+import { Icon, useScreenScale } from '@/kit';
+import TabletShell from '@/kit/TabletShell';
 import { PawnShopProps, PawnShopData, PawnShopListing, PawnShopInventoryItem, PawnShopPendingSale } from './types';
 import './PawnShop.css';
+import './PawnShopV3.gen.css';
+import './PawnShopV3.css';
 import { cacheImg } from '@shared/cacheVersion';
 
 const GetParentResourceName = () => 'voltre-core';
@@ -29,7 +28,7 @@ const ItemImage: React.FC<{ name: string; label?: string; size?: number }> = ({ 
         }
       }}
     />
-    <div className="pawnshop-item-image-fallback"><Package size={size ? Math.floor(size * 0.5) : 28} /></div>
+    <div className="pawnshop-item-image-fallback"><Icon name="package_2" size={size ? Math.floor(size * 0.5) : 28} /></div>
   </div>
 );
 
@@ -47,8 +46,9 @@ const PawnShop: React.FC<PawnShopProps> = ({ visible, onClose, primaryColor }) =
   const [sellCount, setSellCount] = useState('1');
   const [processing, setProcessing] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
+  const screenScale = useScreenScale();
 
-  const accentColor = primaryColor || '#e67e22';
+  const accentColor = primaryColor || '#6CB8FF';
   const pawnshopAccentVars = useMemo(() => generateAccentVars('--pawnshop-accent', accentColor), [accentColor]);
 
   useEffect(() => {
@@ -66,22 +66,22 @@ const PawnShop: React.FC<PawnShopProps> = ({ visible, onClose, primaryColor }) =
           break;
         case 'pawnshop:buyResult':
           setProcessing(false);
-          if (d?.success) { showNotification(d.message || 'Achat effectue !', 'success'); setBuyQuantity({}); }
+          if (d?.success) { showNotification(d.message || 'Achat effectué !', 'success'); setBuyQuantity({}); }
           else { showNotification(d?.message || 'Erreur lors de l\'achat', 'error'); }
           break;
         case 'pawnshop:sellResult':
           setProcessing(false);
-          if (d?.success) { showNotification(d.message || 'Annonce creee !', 'success'); setSellItem(null); setSellPrice(''); setSellCount('1'); }
+          if (d?.success) { showNotification(d.message || 'Annonce créée !', 'success'); setSellItem(null); setSellPrice(''); setSellCount('1'); }
           else { showNotification(d?.message || 'Erreur lors de la mise en vente', 'error'); }
           break;
         case 'pawnshop:cancelResult':
           setProcessing(false);
-          if (d?.success) showNotification(d.message || 'Annonce supprimee', 'success');
+          if (d?.success) showNotification(d.message || 'Annonce supprimée', 'success');
           else showNotification(d?.message || 'Erreur', 'error');
           break;
         case 'pawnshop:collectResult':
           setProcessing(false);
-          if (d?.success) showNotification(d.message || 'Gains encaisses !', 'success');
+          if (d?.success) showNotification(d.message || 'Gains encaissés !', 'success');
           else showNotification(d?.message || 'Erreur', 'error');
           break;
       }
@@ -121,8 +121,8 @@ const PawnShop: React.FC<PawnShopProps> = ({ visible, onClose, primaryColor }) =
     if (processing || !sellItem) return;
     const price = parseInt(sellPrice);
     const count = parseInt(sellCount);
-    if (!price || price <= 0 || !count || count <= 0) { showNotification('Prix et quantite invalides', 'error'); return; }
-    if (count > sellItem.count) { showNotification('Vous n\'avez pas assez de cet item', 'error'); return; }
+    if (!price || price <= 0 || !count || count <= 0) { showNotification('Prix ou quantité invalide', 'error'); return; }
+    if (count > sellItem.count) { showNotification('Vous n\'en avez pas assez', 'error'); return; }
     setProcessing(true);
     try { await fetch(`https://${GetParentResourceName()}/pawnshop:sell`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ itemName: sellItem.name, itemLabel: sellItem.label, count, pricePerUnit: price }) }); } catch { setProcessing(false); }
   };
@@ -154,63 +154,44 @@ const PawnShop: React.FC<PawnShopProps> = ({ visible, onClose, primaryColor }) =
 
   if (!visible || !data) return null;
 
-  const TABS: { key: TabType; label: string; icon: React.ReactNode; badge?: number }[] = [
-    { key: 'browse', label: 'Marche', icon: <Store size={16} /> },
-    { key: 'sell', label: 'Vendre', icon: <Tag size={16} /> },
-    { key: 'mylistings', label: 'Mes Annonces', icon: <ListOrdered size={16} />, badge: data.myListings.length },
-    { key: 'revenue', label: 'Revenus', icon: <DollarSign size={16} />, badge: data.pendingSales.length },
+  // Sections de la barre (libellés courts) et titre complet de chaque page
+  const TABS: { key: TabType; label: string; title: string; icon: string }[] = [
+    { key: 'browse', label: 'Marché', title: 'Marché aux puces', icon: 'storefront' },
+    { key: 'sell', label: 'Vendre', title: 'Mettre en vente', icon: 'sell' },
+    { key: 'mylistings', label: 'Annonces', title: 'Mes annonces', icon: 'format_list_numbered' },
+    { key: 'revenue', label: 'Revenus', title: 'Revenus', icon: 'payments' },
   ];
+  const tabTitle = TABS.find(t => t.key === activeTab)?.title || 'Marché aux puces';
 
   return (
-    <div className={`pawnshop-overlay ${hiding ? 'pawnshop-hiding' : ''}`}>
-      <div className="pawnshop-container" style={pawnshopAccentVars as React.CSSProperties}>
-
-        <div className="pawnshop-sidebar">
-          <div className="pawnshop-sidebar-header">
-            <div className="pawnshop-sidebar-icon" style={{ background: `linear-gradient(135deg, ${accentColor}, ${accentColor}88)` }}>
-              <ShoppingBag size={20} />
-            </div>
-            <div className="pawnshop-sidebar-title">
-              <h1>Marche aux Puces</h1>
-              <p>Achetez & Vendez</p>
-            </div>
+    <>
+      <TabletShell
+        className="pawnshop-v3"
+        apps={TABS.map(t => ({ id: t.key, label: t.label, icon: t.icon, count: t.key === 'mylistings' ? data.myListings.length : t.key === 'revenue' ? data.pendingSales.length : 0 }))}
+        active={activeTab}
+        onSelect={(id) => setActiveTab(id as TabType)}
+        eyebrow={<>Marché aux puces · Taxe de vente {data.saleTax} %</>}
+        title={tabTitle}
+        headerRight={
+          <div className="pawnshop-v3-money">
+            <span><Icon name="payments" />${data.money.cash.toLocaleString()}</span>
+            <span><Icon name="credit_card" />${data.money.bank.toLocaleString()}</span>
           </div>
-
-          <div className="pawnshop-money-section">
-            <div className="pawnshop-money-item"><Banknote size={14} /><span>${data.money.cash.toLocaleString()}</span></div>
-            <div className="pawnshop-money-item"><CreditCard size={14} /><span>${data.money.bank.toLocaleString()}</span></div>
-          </div>
-
-          <nav className="pawnshop-sidebar-nav">
-            {TABS.map(tab => (
-              <button key={tab.key} className={`pawnshop-sidebar-item ${activeTab === tab.key ? 'active' : ''}`} onClick={() => setActiveTab(tab.key)} style={activeTab === tab.key ? { backgroundColor: accentColor } : {}}>
-                {tab.icon}
-                <span>{tab.label}</span>
-                {tab.badge !== undefined && tab.badge > 0 && <span className="pawnshop-tab-badge" style={{ backgroundColor: accentColor }}>{tab.badge}</span>}
-                <ChevronRight size={14} className="pawnshop-sidebar-arrow" />
-              </button>
-            ))}
-          </nav>
-
-          <div className="pawnshop-sidebar-footer">
-            <div className="pawnshop-tax-info">
-              <AlertCircle size={12} />
-              <span>Taxe de vente: {data.saleTax}%</span>
-            </div>
-            <button className="pawnshop-close-btn" onClick={handleClose}><X size={16} /><span>Fermer</span></button>
-          </div>
-        </div>
-
+        }
+        hiding={hiding}
+        accent={accentColor}
+      >
+        <div className="pawnshop-v3-legacy" style={{ zoom: screenScale, ...pawnshopAccentVars } as React.CSSProperties}>
         <div className="pawnshop-content">
           {activeTab === 'browse' && (
             <>
               <div className="pawnshop-content-header">
                 <div className="pawnshop-content-header-info">
-                  <h2>Parcourir le marche</h2>
-                  <p>Items NPC et annonces de joueurs</p>
+                  <h2>Parcourir le marché</h2>
+                  <p>Articles de la boutique et annonces des joueurs</p>
                 </div>
                 <div className="pawnshop-search">
-                  <Search size={16} />
+                  <Icon name="search" size={16} />
                   <input ref={searchRef} type="text" placeholder="Rechercher un article..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} />
                 </div>
               </div>
@@ -218,7 +199,7 @@ const PawnShop: React.FC<PawnShopProps> = ({ visible, onClose, primaryColor }) =
               <div className="pawnshop-browse-content">
                 {npcListings.length > 0 && (
                   <div className="pawnshop-section">
-                    <h3 className="pawnshop-section-title"><Store size={16} /> Boutique</h3>
+                    <h3 className="pawnshop-section-title"><Icon name="storefront" size={16} /> Boutique</h3>
                     <div className="pawnshop-items-grid">
                       {npcListings.map(listing => {
                         const qty = buyQuantity[listing.id] || 1;
@@ -228,17 +209,17 @@ const PawnShop: React.FC<PawnShopProps> = ({ visible, onClose, primaryColor }) =
                             <ItemImage name={listing.itemName} label={listing.itemLabel} />
                             <div className="pawnshop-item-info">
                               <span className="pawnshop-item-label">{listing.itemLabel}</span>
-                              <span className="pawnshop-item-price" style={{ color: accentColor }}>${listing.pricePerUnit.toLocaleString()}</span>
+                              <span className="pawnshop-item-price">${listing.pricePerUnit.toLocaleString()}</span>
                             </div>
                             <div className="pawnshop-item-bottom">
                               <div className="pawnshop-qty-control">
-                                <button onClick={() => updateBuyQty(listing.id, -1, listing.count > 0 ? listing.count : 99)}><Minus size={12} /></button>
+                                <button onClick={() => updateBuyQty(listing.id, -1, listing.count > 0 ? listing.count : 99)}><Icon name="remove" size={12} /></button>
                                 <span>{qty}</span>
-                                <button onClick={() => updateBuyQty(listing.id, 1, listing.count > 0 ? listing.count : 99)}><Plus size={12} /></button>
+                                <button onClick={() => updateBuyQty(listing.id, 1, listing.count > 0 ? listing.count : 99)}><Icon name="add" size={12} /></button>
                               </div>
                               <div className="pawnshop-buy-buttons">
-                                <button className="pawnshop-buy-btn" onClick={() => handleBuy(listing, 'cash')} disabled={processing || data.money.cash < total} title="Especes" style={{ borderColor: accentColor, color: accentColor }}><Banknote size={13} /></button>
-                                <button className="pawnshop-buy-btn" onClick={() => handleBuy(listing, 'bank')} disabled={processing || data.money.bank < total} title="Carte" style={{ borderColor: accentColor, color: accentColor }}><CreditCard size={13} /></button>
+                                <button className="pawnshop-buy-btn" onClick={() => handleBuy(listing, 'cash')} disabled={processing || data.money.cash < total} title="Espèces"><Icon name="payments" size={13} /></button>
+                                <button className="pawnshop-buy-btn" onClick={() => handleBuy(listing, 'bank')} disabled={processing || data.money.bank < total} title="Carte"><Icon name="credit_card" size={13} /></button>
                               </div>
                             </div>
                           </div>
@@ -250,7 +231,7 @@ const PawnShop: React.FC<PawnShopProps> = ({ visible, onClose, primaryColor }) =
 
                 {playerListings.length > 0 && (
                   <div className="pawnshop-section">
-                    <h3 className="pawnshop-section-title"><User size={16} /> Annonces Joueurs</h3>
+                    <h3 className="pawnshop-section-title"><Icon name="person" size={16} /> Annonces des joueurs</h3>
                     <div className="pawnshop-items-grid">
                       {playerListings.map(listing => {
                         const qty = buyQuantity[listing.id] || 1;
@@ -260,18 +241,18 @@ const PawnShop: React.FC<PawnShopProps> = ({ visible, onClose, primaryColor }) =
                             <ItemImage name={listing.itemName} label={listing.itemLabel} />
                             <div className="pawnshop-item-info">
                               <span className="pawnshop-item-label">{listing.itemLabel}</span>
-                              <span className="pawnshop-item-price" style={{ color: accentColor }}>${listing.pricePerUnit.toLocaleString()}</span>
-                              <span className="pawnshop-item-seller"><User size={10} /> {listing.sellerName} &middot; x{listing.count}</span>
+                              <span className="pawnshop-item-price">${listing.pricePerUnit.toLocaleString()}</span>
+                              <span className="pawnshop-item-seller"><Icon name="person" size={10} /> {listing.sellerName} &middot; x{listing.count}</span>
                             </div>
                             <div className="pawnshop-item-bottom">
                               <div className="pawnshop-qty-control">
-                                <button onClick={() => updateBuyQty(listing.id, -1, listing.count)}><Minus size={12} /></button>
+                                <button onClick={() => updateBuyQty(listing.id, -1, listing.count)}><Icon name="remove" size={12} /></button>
                                 <span>{qty}</span>
-                                <button onClick={() => updateBuyQty(listing.id, 1, listing.count)}><Plus size={12} /></button>
+                                <button onClick={() => updateBuyQty(listing.id, 1, listing.count)}><Icon name="add" size={12} /></button>
                               </div>
                               <div className="pawnshop-buy-buttons">
-                                <button className="pawnshop-buy-btn" onClick={() => handleBuy(listing, 'cash')} disabled={processing || data.money.cash < total} title="Especes" style={{ borderColor: accentColor, color: accentColor }}><Banknote size={13} /></button>
-                                <button className="pawnshop-buy-btn" onClick={() => handleBuy(listing, 'bank')} disabled={processing || data.money.bank < total} title="Carte" style={{ borderColor: accentColor, color: accentColor }}><CreditCard size={13} /></button>
+                                <button className="pawnshop-buy-btn" onClick={() => handleBuy(listing, 'cash')} disabled={processing || data.money.cash < total} title="Espèces"><Icon name="payments" size={13} /></button>
+                                <button className="pawnshop-buy-btn" onClick={() => handleBuy(listing, 'bank')} disabled={processing || data.money.bank < total} title="Carte"><Icon name="credit_card" size={13} /></button>
                               </div>
                             </div>
                           </div>
@@ -282,7 +263,7 @@ const PawnShop: React.FC<PawnShopProps> = ({ visible, onClose, primaryColor }) =
                 )}
 
                 {filteredListings.length === 0 && (
-                  <div className="pawnshop-empty"><Search size={48} /><p>Aucun article trouve</p></div>
+                  <div className="pawnshop-empty"><Icon name="search" size={48} /><p>Aucun article trouvé</p></div>
                 )}
               </div>
             </>
@@ -293,14 +274,14 @@ const PawnShop: React.FC<PawnShopProps> = ({ visible, onClose, primaryColor }) =
               <div className="pawnshop-content-header">
                 <div className="pawnshop-content-header-info">
                   <h2>Mettre en vente</h2>
-                  <p>Annonces: {data.myListings.length}/{data.maxListings}</p>
+                  <p>Annonces : {data.myListings.length}/{data.maxListings}</p>
                 </div>
               </div>
 
               <div className="pawnshop-sell-content">
                 {!sellItem ? (
                   <>
-                    <h3 className="pawnshop-section-title"><Package size={16} /> Choisir un item</h3>
+                    <h3 className="pawnshop-section-title"><Icon name="package_2" size={16} /> Choisir un objet</h3>
                     {sellableItems.length > 0 ? (
                       <div className="pawnshop-inventory-grid">
                         {sellableItems.map(item => (
@@ -312,45 +293,45 @@ const PawnShop: React.FC<PawnShopProps> = ({ visible, onClose, primaryColor }) =
                         ))}
                       </div>
                     ) : (
-                      <div className="pawnshop-empty"><Package size={48} /><p>Aucun item vendable</p></div>
+                      <div className="pawnshop-empty"><Icon name="package_2" size={48} /><p>Aucun objet à vendre</p></div>
                     )}
                   </>
                 ) : (
                   <div className="pawnshop-sell-form">
-                    <button className="pawnshop-back-btn" onClick={() => setSellItem(null)}><ChevronRight size={14} style={{ transform: 'rotate(180deg)' }} /> Retour</button>
+                    <button className="pawnshop-back-btn" onClick={() => setSellItem(null)}><Icon name="chevron_right" size={14} style={{ transform: 'rotate(180deg)' }} /> Retour</button>
 
                     <div className="pawnshop-sell-item-preview">
                       <ItemImage name={sellItem.name} label={sellItem.label} size={52} />
                       <div>
                         <h3>{sellItem.label}</h3>
-                        <p>Vous en possedez: x{sellItem.count}</p>
+                        <p>Vous en possédez : x{sellItem.count}</p>
                       </div>
                     </div>
 
                     <div className="pawnshop-sell-fields">
                       <div className="pawnshop-field">
-                        <label>Quantite a vendre</label>
+                        <label>Quantité à vendre</label>
                         <input type="number" min="1" max={sellItem.count} value={sellCount} onChange={e => setSellCount(e.target.value)} placeholder="1" />
                       </div>
                       <div className="pawnshop-field">
-                        <label>Prix par unite ($)</label>
+                        <label>Prix à l'unité ($)</label>
                         <input type="number" min="1" value={sellPrice} onChange={e => setSellPrice(e.target.value)} placeholder="100" />
                       </div>
                     </div>
 
                     {sellPrice && sellCount && parseInt(sellPrice) > 0 && parseInt(sellCount) > 0 && (
                       <div className="pawnshop-sell-summary">
-                        <div className="pawnshop-sell-summary-row"><span>Total brut:</span><span>${(parseInt(sellPrice) * parseInt(sellCount)).toLocaleString()}</span></div>
-                        <div className="pawnshop-sell-summary-row tax"><span>Taxe ({data.saleTax}%):</span><span>-${Math.floor(parseInt(sellPrice) * parseInt(sellCount) * data.saleTax / 100).toLocaleString()}</span></div>
-                        <div className="pawnshop-sell-summary-row total"><span>Vous recevrez:</span><span style={{ color: accentColor }}>${Math.floor(parseInt(sellPrice) * parseInt(sellCount) * (100 - data.saleTax) / 100).toLocaleString()}</span></div>
+                        <div className="pawnshop-sell-summary-row"><span>Total brut</span><span>${(parseInt(sellPrice) * parseInt(sellCount)).toLocaleString()}</span></div>
+                        <div className="pawnshop-sell-summary-row tax"><span>Taxe ({data.saleTax} %)</span><span>-${Math.floor(parseInt(sellPrice) * parseInt(sellCount) * data.saleTax / 100).toLocaleString()}</span></div>
+                        <div className="pawnshop-sell-summary-row total"><span>Vous recevrez</span><span>${Math.floor(parseInt(sellPrice) * parseInt(sellCount) * (100 - data.saleTax) / 100).toLocaleString()}</span></div>
                       </div>
                     )}
 
-                    <button className="pawnshop-sell-submit" onClick={handleSell} disabled={processing || data.myListings.length >= data.maxListings} style={{ backgroundColor: accentColor }}>
-                      <Send size={16} /> Mettre en vente
+                    <button className="pawnshop-sell-submit" onClick={handleSell} disabled={processing || data.myListings.length >= data.maxListings}>
+                      <Icon name="send" size={16} /> Mettre en vente
                     </button>
                     {data.myListings.length >= data.maxListings && (
-                      <p className="pawnshop-sell-warning"><AlertCircle size={14} /> Nombre max d'annonces atteint</p>
+                      <p className="pawnshop-sell-warning"><Icon name="error" size={14} /> Nombre maximum d'annonces atteint</p>
                     )}
                   </div>
                 )}
@@ -375,15 +356,15 @@ const PawnShop: React.FC<PawnShopProps> = ({ visible, onClose, primaryColor }) =
                         <ItemImage name={listing.itemName} label={listing.itemLabel} size={36} />
                         <div className="pawnshop-listing-info">
                           <span className="pawnshop-listing-label">{listing.itemLabel}</span>
-                          <span className="pawnshop-listing-detail">x{listing.count} @ ${listing.pricePerUnit.toLocaleString()}/u</span>
+                          <span className="pawnshop-listing-detail">x{listing.count} · ${listing.pricePerUnit.toLocaleString()} l'unité</span>
                         </div>
-                        <span className="pawnshop-listing-total" style={{ color: accentColor }}>${(listing.pricePerUnit * listing.count).toLocaleString()}</span>
-                        <button className="pawnshop-listing-cancel" onClick={() => handleCancel(listing.id)} disabled={processing}><Trash2 size={14} /> Annuler</button>
+                        <span className="pawnshop-listing-total">${(listing.pricePerUnit * listing.count).toLocaleString()}</span>
+                        <button className="pawnshop-listing-cancel" onClick={() => handleCancel(listing.id)} disabled={processing}><Icon name="delete" size={14} /> Annuler</button>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <div className="pawnshop-empty"><ListOrdered size={48} /><p>Aucune annonce active</p></div>
+                  <div className="pawnshop-empty"><Icon name="format_list_numbered" size={48} /><p>Aucune annonce active</p></div>
                 )}
               </div>
             </>
@@ -394,48 +375,49 @@ const PawnShop: React.FC<PawnShopProps> = ({ visible, onClose, primaryColor }) =
               <div className="pawnshop-content-header">
                 <div className="pawnshop-content-header-info">
                   <h2>Revenus</h2>
-                  <p>Recuperez vos gains de ventes</p>
+                  <p>Récupérez l'argent de vos ventes</p>
                 </div>
               </div>
 
               <div className="pawnshop-revenue-content">
                 {data.pendingSales.length > 0 ? (
                   <>
-                    <div className="pawnshop-revenue-total-card" style={{ borderColor: accentColor }}>
-                      <DollarSign size={24} style={{ color: accentColor }} />
+                    <div className="pawnshop-revenue-total-card">
+                      <Icon name="payments" size={24} />
                       <div>
-                        <span className="pawnshop-revenue-total-label">Total a encaisser</span>
-                        <span className="pawnshop-revenue-total-amount" style={{ color: accentColor }}>${data.pendingSalesTotal.toLocaleString()}</span>
+                        <span className="pawnshop-revenue-total-label">Total à encaisser</span>
+                        <span className="pawnshop-revenue-total-amount">${data.pendingSalesTotal.toLocaleString()}</span>
                       </div>
-                      <button className="pawnshop-collect-all-btn" onClick={handleCollectAll} disabled={processing} style={{ backgroundColor: accentColor }}>
-                        <DollarSign size={14} /> Tout encaisser
+                      <button className="pawnshop-collect-all-btn" onClick={handleCollectAll} disabled={processing}>
+                        <Icon name="payments" size={14} /> Tout encaisser
                       </button>
                     </div>
                     <div className="pawnshop-revenue-list">
                       {data.pendingSales.map(sale => (
                         <div key={sale.id} className="pawnshop-revenue-row">
-                          <DollarSign size={16} style={{ color: accentColor }} />
+                          <Icon name="payments" size={16} />
                           <span className="pawnshop-revenue-amount">${sale.amount.toLocaleString()}</span>
                         </div>
                       ))}
                     </div>
                   </>
                 ) : (
-                  <div className="pawnshop-empty"><DollarSign size={48} /><p>Aucun revenu en attente</p></div>
+                  <div className="pawnshop-empty"><Icon name="payments" size={48} /><p>Aucun revenu en attente</p></div>
                 )}
               </div>
             </>
           )}
         </div>
 
-        {notification && (
-          <div className={`pawnshop-notification ${notification.type}`}>
-            {notification.type === 'success' ? <Check size={16} /> : <AlertCircle size={16} />}
-            <span>{notification.message}</span>
-          </div>
-        )}
-      </div>
-    </div>
+        </div>
+      </TabletShell>
+      {notification && (
+        <div className={`pawnshop-notification ${notification.type} vt-tablet-toast`}>
+          {notification.type === 'success' ? <Icon name="check" size={16} /> : <Icon name="error" size={16} />}
+          <span>{notification.message}</span>
+        </div>
+      )}
+    </>
   );
 };
 

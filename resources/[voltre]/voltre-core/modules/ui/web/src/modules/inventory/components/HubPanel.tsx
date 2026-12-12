@@ -1,13 +1,5 @@
 import React, { useState, useCallback, useEffect, useMemo, MutableRefObject } from 'react';
 import {
-  Home, Settings, Hammer, BookOpen, Monitor, ShoppingBag,
-  Smartphone, Drama, ChevronRight, ChevronLeft, ToggleLeft, ToggleRight,
-  Clock, Package, Check, X, AlertCircle, Footprints, MapPin,
-  Swords, Eye, Car, MoreHorizontal, Search, Shirt, Backpack,
-  Sword, Grid3X3, Box, Coins, Building2,
-  ArrowRightLeft, Weight, Crown, Loader2, HeartPulse
-} from 'lucide-react';
-import {
   HubPage, CraftRecipe, SettingDef, OptionsData, OptionsCategory, SocietyInfo,
   OutfitHubData, BackpackData, InventoryItem, MetabolismData,
   OUTFIT_SLOT_LABELS, ACCESSORY_SLOTS,
@@ -17,6 +9,7 @@ import { cacheImg } from '@shared/cacheVersion';
 import DragSlot from './DragSlot';
 import ItemGrid from './ItemGrid';
 import MetabolismTab from './MetabolismTab';
+import { Icon } from '@/kit';
 
 interface HubPanelProps {
   serverIcon?: string;
@@ -69,25 +62,65 @@ interface HubPanelProps {
   bagMode: boolean;
   onCloseBag: () => void;
   metabolismData: MetabolismData | null;
+  /** Coffre à cases fixes (RightPanel) affiché dans l'onglet Coffre */
+  chestNode?: React.ReactNode;
+  /** Don rapide (GivePanel) affiché dans l'onglet Donner, si des joueurs sont proches */
+  giveNode?: React.ReactNode;
+  giveCount?: number;
 }
 
 /* ---- Quick Links config ---- */
+const SOCIETY_ICONS: [RegExp, string][] = [
+  [/police|lspd|bcso|sheriff/, "local_police"],
+  [/ems|lsmc|ambulance|hopital|hôpital|medic/, "medical_services"],
+  [/burger|restaurant|food|pizza|cafe|café|bar\b/, "restaurant"],
+  [/taxi/, "local_taxi"],
+  [/bateau|boat/, "directions_boat"],
+  [/moto/, "two_wheeler"],
+  [/concession|dealer/, "directions_car"],
+  [/benny|mecano|méca|garage|motorworks|repair/, "car_repair"],
+  [/immobilier|realtor|realestate|agent/, "real_estate_agent"],
+  [/gouv|government|mairie/, "account_balance"],
+  [/journal|news|weazel/, "newspaper"],
+];
+
+const societyIcon = (s: SocietyInfo) => {
+  const text = `${s.name} ${s.label} ${s.type} ${s.description || ""}`.toLowerCase();
+  return SOCIETY_ICONS.find(([pattern]) => pattern.test(text))?.[1] || "storefront";
+};
+
+const sortSocieties = (list: SocietyInfo[]) =>
+  [...list].sort((a, b) => Number(b.state) - Number(a.state) || (a.label || a.name).localeCompare(b.label || b.name, "fr"));
+
+const SocietyLogo: React.FC<{ society: SocietyInfo }> = ({ society }) => {
+  const [failed, setFailed] = useState(false);
+  return (
+    <span className="ni-soc-logo">
+      {society.logo && !failed ? (
+        <img src={cacheImg(society.logo)} alt="" draggable={false} onError={() => setFailed(true)} />
+      ) : (
+        <Icon name={societyIcon(society)} size={20} />
+      )}
+    </span>
+  );
+};
+
 const QUICK_LINKS = [
-  { id: 'reglement', label: 'Reglement', icon: BookOpen, action: 'hub:openReglement' },
-  { id: 'hud', label: 'HUD Editor', icon: Monitor, action: 'hub:openHudEditor' },
-  { id: 'boutique', label: 'Boutique', icon: ShoppingBag, action: 'hub:openBoutique' },
-  { id: 'tablet', label: 'Tablette', icon: Smartphone, action: 'hub:openTablet' },
-  { id: 'animations', label: 'Animations', icon: Drama, action: 'hub:openAnimations' },
+  { id: 'reglement', label: 'Reglement', icon: 'menu_book', action: 'hub:openReglement' },
+  { id: 'hud', label: 'HUD Editor', icon: 'desktop_windows', action: 'hub:openHudEditor' },
+  { id: 'boutique', label: 'Boutique', icon: 'shopping_bag', action: 'hub:openBoutique' },
+  { id: 'tablet', label: 'Tablette', icon: 'mobile', action: 'hub:openTablet' },
+  { id: 'animations', label: 'Animations', icon: 'theater_comedy', action: 'hub:openAnimations' },
 ];
 
 /* ---- Options categories config ---- */
-const OPTIONS_CATEGORIES: { key: OptionsCategory; label: string; icon: React.FC<any> }[] = [
-  { key: 'demarche', label: 'Démarche', icon: Footprints },
-  { key: 'blips', label: 'Blips', icon: MapPin },
-  { key: 'combat', label: 'Combat', icon: Swords },
-  { key: 'affichage', label: 'Affichage', icon: Eye },
-  { key: 'vehicules', label: 'Véhicules', icon: Car },
-  { key: 'autre', label: 'Autre', icon: MoreHorizontal },
+const OPTIONS_CATEGORIES: { key: OptionsCategory; label: string; icon: string }[] = [
+  { key: 'demarche', label: 'Démarche', icon: 'footprint' },
+  { key: 'blips', label: 'Blips', icon: 'location_on' },
+  { key: 'combat', label: 'Combat', icon: 'swords' },
+  { key: 'affichage', label: 'Affichage', icon: 'visibility' },
+  { key: 'vehicules', label: 'Véhicules', icon: 'directions_car' },
+  { key: 'autre', label: 'Autre', icon: 'more_horiz' },
 ];
 
 const HubPanel: React.FC<HubPanelProps> = ({
@@ -104,7 +137,7 @@ const HubPanel: React.FC<HubPanelProps> = ({
   onOutfitAssemble, onOutfitDisassemble,
   hideWeight = false, onHideWeightChange,
   chestVisible, chestInventory, chestTitle, chestWeight, chestMaxWeight, bagMode, onCloseBag,
-  metabolismData,
+  metabolismData, chestNode, giveNode, giveCount = 0,
 }) => {
   const [page, setPage] = useState<HubPage>('home');
   const [selectedRecipe, setSelectedRecipe] = useState<CraftRecipe | null>(null);
@@ -115,62 +148,40 @@ const HubPanel: React.FC<HubPanelProps> = ({
 
   /* ---- Society card renderer (shared by home preview & entreprises tab) ---- */
   const HOME_SOCIETY_PREVIEW = 4;
-  const renderSocietyCard = useCallback((s: SocietyInfo) => {
-    const accent = s.brandColor || '#3498db';
-    const logoUrl = s.logo ? cacheImg(s.logo) : null;
-    return (
-      <button
-        key={s.name}
-        className={`ni-hub-society-card ${s.state ? 'ni-open' : 'ni-closed'}`}
-        style={{ ['--society-accent' as any]: accent }}
-        onClick={() => {
-          if (s.hasPosition) nuiCallback('newInventory:societyWaypoint', { name: s.name });
-        }}
-        disabled={!s.hasPosition}
-        title={s.hasPosition ? 'Définir un GPS vers cette entreprise' : ''}
-      >
-        <div className="ni-hub-society-logo">
-          {logoUrl ? (
-            <img
-              src={logoUrl}
-              alt={s.label}
-              draggable={false}
-              onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
-            />
-          ) : (
-            <span className="ni-hub-society-logo-fallback">
-              {(s.label || s.name).slice(0, 2).toUpperCase()}
-            </span>
-          )}
-        </div>
-        <div className="ni-hub-society-info">
-          <div className="ni-hub-society-name">{s.label}</div>
-          {s.description ? (
-            <div className="ni-hub-society-desc">{s.description}</div>
-          ) : (
-            <div className="ni-hub-society-desc ni-hub-society-desc-empty">{s.type || 'Entreprise'}</div>
-          )}
-        </div>
-        <div className={`ni-hub-society-status ${s.state ? 'open' : 'closed'}`}>
-          <span className="ni-hub-society-dot" />
-          {s.state ? 'Ouvert' : 'Fermé'}
-        </div>
-      </button>
-    );
-  }, []);
+  const renderSocietyCard = useCallback((s: SocietyInfo) => (
+    <button
+      key={s.name}
+      className={`ni-soc ${s.state ? "is-open" : ""}`}
+      onClick={() => {
+        if (s.hasPosition) nuiCallback("newInventory:societyWaypoint", { name: s.name });
+      }}
+      disabled={!s.hasPosition}
+    >
+      <SocietyLogo society={s} />
+      <span className="ni-soc-text">
+        <span className="ni-soc-name">{s.label}</span>
+        <span className="ni-soc-sub">{s.description || s.type || "Entreprise"}</span>
+      </span>
+      <span className="ni-soc-state">{s.state ? "Ouverte" : "Fermée"}</span>
+      {s.hasPosition && (
+        <span className="ni-soc-gps">
+          <Icon name="location_on" size={14} />
+          GPS
+        </span>
+      )}
+    </button>
+  ), []);
 
   /* Minimalist home preview: prioritize open entreprises, capped, with "Voir plus" */
   const homeSocietiesPreview = useMemo(() => {
-    const open = societies.filter(s => s.state);
-    const closed = societies.filter(s => !s.state);
-    return [...open, ...closed].slice(0, HOME_SOCIETY_PREVIEW);
+    return sortSocieties(societies).slice(0, HOME_SOCIETY_PREVIEW);
   }, [societies]);
 
   /* Full list for the entreprises tab, with optional search filter */
   const filteredSocieties = useMemo(() => {
     const q = societySearch.trim().toLowerCase();
-    if (!q) return societies;
-    return societies.filter(s =>
+    if (!q) return sortSocieties(societies);
+    return sortSocieties(societies).filter(s =>
       (s.label || '').toLowerCase().includes(q) ||
       (s.name || '').toLowerCase().includes(q) ||
       (s.type || '').toLowerCase().includes(q) ||
@@ -206,6 +217,11 @@ const HubPanel: React.FC<HubPanelProps> = ({
     }
     prevChestVisibleRef.current = chestVisible;
   }, [chestVisible]);
+
+  /* Plus personne à portée : l'onglet Donner disparaît, on revient à l'accueil */
+  useEffect(() => {
+    if (!giveNode && page === 'give') setPage('home');
+  }, [giveNode, page]);
 
 
   const handleQuickLink = useCallback((action: string) => {
@@ -293,23 +309,23 @@ const HubPanel: React.FC<HubPanelProps> = ({
       <div className="ni-hub-backpack-inventory">
         <div className="ni-panel-header">
           <div className="ni-panel-title">
-            <div className="ni-panel-title-icon"><Crown size={16} /></div>
+            <div className="ni-panel-title-icon"><Icon name="crown" size={16} /></div>
             <h2>Tous les items</h2>
           </div>
           <div className="ni-panel-header-right">
             <div className="ni-weight-info">
-              <Package size={14} />
+              <Icon name="package_2" size={14} />
               <span>{allItemsFiltered.length}/{allItems.length}</span>
             </div>
             <button className="ni-bag-close-btn" onClick={fetchAllItems} disabled={allItemsLoading} title="Rafraîchir">
-              {allItemsLoading ? <Loader2 size={14} className="ni-spin" /> : <ArrowRightLeft size={14} />}
+              {allItemsLoading ? <Icon name="progress_activity" size={14} className="ni-spin" /> : <Icon name="swap_horiz" size={14} />}
             </button>
           </div>
         </div>
 
         <div className="ni-search-row">
           <div className="ni-search-input">
-            <Search size={14} />
+            <Icon name="search" size={14} />
             <input
               type="text"
               placeholder="Rechercher un item..."
@@ -319,10 +335,10 @@ const HubPanel: React.FC<HubPanelProps> = ({
           </div>
           <div className="ni-filters">
             {([
-              { key: 'all' as const, icon: <Grid3X3 size={14} />, tip: 'Tout' },
-              { key: 'weapon' as const, icon: <Sword size={14} />, tip: 'Armes' },
-              { key: 'item' as const, icon: <Box size={14} />, tip: 'Items' },
-              { key: 'account' as const, icon: <Coins size={14} />, tip: 'Argent' },
+              { key: 'all' as const, icon: <Icon name="grid_view" size={14} />, tip: 'Tout' },
+              { key: 'weapon' as const, icon: <Icon name="swords" size={14} />, tip: 'Armes' },
+              { key: 'item' as const, icon: <Icon name="package_2" size={14} />, tip: 'Items' },
+              { key: 'account' as const, icon: <Icon name="paid" size={14} />, tip: 'Argent' },
             ]).map(f => (
               <button
                 key={f.key}
@@ -338,7 +354,7 @@ const HubPanel: React.FC<HubPanelProps> = ({
 
         {allItemsLoading && allItems.length === 0 ? (
           <div className="ni-hub-admin-loading">
-            <Loader2 size={24} className="ni-spin" />
+            <Icon name="progress_activity" size={24} className="ni-spin" />
             <span>Chargement...</span>
           </div>
         ) : (
@@ -390,17 +406,17 @@ const HubPanel: React.FC<HubPanelProps> = ({
       <div className="ni-hub-backpack-inventory">
         <div className="ni-panel-header">
           <div className="ni-panel-title">
-            <div className="ni-panel-title-icon">{bagMode ? <Backpack size={16} /> : <Package size={16} />}</div>
+            <div className="ni-panel-title-icon">{bagMode ? <Icon name="backpack" size={16} /> : <Icon name="package_2" size={16} />}</div>
             <h2>{chestTitle || 'Coffre'}</h2>
           </div>
           <div className="ni-panel-header-right">
             <div className="ni-weight-info">
-              <Weight size={14} />
+              <Icon name="weight" size={14} />
               <span>{chestWeight.toFixed(1)}/{chestMaxWeight.toFixed(1)} kg</span>
             </div>
             {bagMode && (
               <button className="ni-bag-close-btn" onClick={onCloseBag} title="Fermer le sac">
-                <X size={14} />
+                <Icon name="close" size={14} />
               </button>
             )}
           </div>
@@ -408,7 +424,7 @@ const HubPanel: React.FC<HubPanelProps> = ({
 
         <div className="ni-search-row">
           <div className="ni-search-input">
-            <Search size={14} />
+            <Icon name="search" size={14} />
             <input
               type="text"
               placeholder="Rechercher un item..."
@@ -418,10 +434,10 @@ const HubPanel: React.FC<HubPanelProps> = ({
           </div>
           <div className="ni-filters">
             {([
-              { key: 'all' as const, icon: <Grid3X3 size={14} />, tip: 'Tout' },
-              { key: 'weapon' as const, icon: <Sword size={14} />, tip: 'Armes' },
-              { key: 'clothes' as const, icon: <Shirt size={14} />, tip: 'Vetements' },
-              { key: 'food' as const, icon: <Box size={14} />, tip: 'Items' },
+              { key: 'all' as const, icon: <Icon name="grid_view" size={14} />, tip: 'Tout' },
+              { key: 'weapon' as const, icon: <Icon name="swords" size={14} />, tip: 'Armes' },
+              { key: 'clothes' as const, icon: <Icon name="apparel" size={14} />, tip: 'Vetements' },
+              { key: 'food' as const, icon: <Icon name="package_2" size={14} />, tip: 'Items' },
             ]).map(f => (
               <button
                 key={f.key}
@@ -498,7 +514,6 @@ const HubPanel: React.FC<HubPanelProps> = ({
       <div className="ni-hub-section-title">Acces rapide</div>
       <div className="ni-hub-grid">
         {QUICK_LINKS.map(link => {
-          const Icon = link.icon;
           return (
             <button
               key={link.id}
@@ -506,7 +521,7 @@ const HubPanel: React.FC<HubPanelProps> = ({
               onClick={() => handleQuickLink(link.action)}
             >
               <div className="ni-hub-grid-icon">
-                <Icon size={20} />
+                <Icon name={link.icon} size={20} />
               </div>
               <span className="ni-hub-grid-label">{link.label}</span>
             </button>
@@ -524,7 +539,7 @@ const HubPanel: React.FC<HubPanelProps> = ({
                 className="ni-hub-section-link"
                 onClick={() => { setSocietySearch(''); setPage('entreprises'); }}
               >
-                Voir toutes <ChevronRight size={11} />
+                Voir toutes <Icon name="chevron_right" size={11} />
               </button>
             ) : (
               <span className="ni-hub-section-count">
@@ -532,7 +547,7 @@ const HubPanel: React.FC<HubPanelProps> = ({
               </span>
             )}
           </div>
-          <div className="ni-hub-society-compact">
+          <div className="ni-soc-grid ni-soc-compact">
             {homeSocietiesPreview.map(renderSocietyCard)}
           </div>
         </>
@@ -590,7 +605,7 @@ const HubPanel: React.FC<HubPanelProps> = ({
             onMouseEnter={() => setAssemblerTooltip(true)}
             onMouseLeave={() => setAssemblerTooltip(false)}
           >
-            <ArrowRightLeft size={16} />
+            <Icon name="swap_horiz" size={16} />
           </button>
           {assemblerTooltip && (
             <div className="ni-oa-tooltip">
@@ -619,7 +634,7 @@ const HubPanel: React.FC<HubPanelProps> = ({
           title={outfitResultSlot ? `${outfitResultSlot.label || 'Tenue'}` : 'Tenue assemblée'}
           placeholder={
             <>
-              <Shirt size={16} style={{ opacity: 0.3 }} />
+              <Icon name="apparel" size={16} style={{ opacity: 0.3 }} />
               <span className="ni-oa-slot-label">Tenue</span>
             </>
           }
@@ -633,7 +648,7 @@ const HubPanel: React.FC<HubPanelProps> = ({
     if (!optionsData) {
       return (
         <div className="ni-hub-empty">
-          <Settings size={24} />
+          <Icon name="settings" size={24} />
           <span>Chargement des options...</span>
         </div>
       );
@@ -646,7 +661,6 @@ const HubPanel: React.FC<HubPanelProps> = ({
           <div className="ni-hub-section-title">Options</div>
           <div className="ni-opt-cat-list">
             {OPTIONS_CATEGORIES.map(cat => {
-              const Icon = cat.icon;
               return (
                 <button
                   key={cat.key}
@@ -654,10 +668,10 @@ const HubPanel: React.FC<HubPanelProps> = ({
                   onClick={() => { setOptionsCategory(cat.key); setWalkSearch(''); }}
                 >
                   <div className="ni-opt-cat-icon">
-                    <Icon size={16} />
+                    <Icon name={cat.icon} size={16} />
                   </div>
                   <span className="ni-opt-cat-label">{cat.label}</span>
-                  <ChevronRight size={14} className="ni-opt-cat-arrow" />
+                  <Icon name="chevron_right" size={14} className="ni-opt-cat-arrow" />
                 </button>
               );
             })}
@@ -672,7 +686,7 @@ const HubPanel: React.FC<HubPanelProps> = ({
     return (
       <div className="ni-hub-options">
         <button className="ni-hub-back-btn" onClick={() => setOptionsCategory(null)}>
-          <ChevronLeft size={16} /> Retour
+          <Icon name="chevron_left" size={16} /> Retour
         </button>
         <div className="ni-hub-section-title">
           {catDef.label}
@@ -699,12 +713,12 @@ const HubPanel: React.FC<HubPanelProps> = ({
     return (
       <div className="ni-opt-demarche">
         <div className="ni-opt-current-walk">
-          <Footprints size={14} />
+          <Icon name="footprint" size={14} />
           <span>Démarche actuelle :</span>
           <strong>{optionsData.currentWalk || 'Par défaut'}</strong>
         </div>
         <div className="ni-opt-search">
-          <Search size={14} />
+          <Icon name="search" size={14} />
           <input
             type="text"
             placeholder="Rechercher une démarche..."
@@ -720,7 +734,7 @@ const HubPanel: React.FC<HubPanelProps> = ({
               onClick={() => handleSetWalkStyle(walk.name)}
             >
               <span className="ni-opt-walk-name">{walk.name}</span>
-              {optionsData.currentWalk === walk.name && <Check size={14} />}
+              {optionsData.currentWalk === walk.name && <Icon name="check" size={14} />}
             </button>
           ))}
           {filtered.length === 0 && (
@@ -745,7 +759,7 @@ const HubPanel: React.FC<HubPanelProps> = ({
               className={`ni-hub-toggle ${blip.enabled ? 'active' : ''}`}
               onClick={() => handleToggleBlip(blip.kvpName, blip.enabled)}
             >
-              {blip.enabled ? <ToggleRight size={24} /> : <ToggleLeft size={24} />}
+              {blip.enabled ? <Icon name="toggle_on" size={24} /> : <Icon name="toggle_off" size={24} />}
             </button>
           </div>
         ))}
@@ -772,7 +786,7 @@ const HubPanel: React.FC<HubPanelProps> = ({
               className={`ni-hub-toggle ${pref.enabled ? 'active' : ''}`}
               onClick={() => handleTogglePreference(pref.id, pref.enabled)}
             >
-              {pref.enabled ? <ToggleRight size={24} /> : <ToggleLeft size={24} />}
+              {pref.enabled ? <Icon name="toggle_on" size={24} /> : <Icon name="toggle_off" size={24} />}
             </button>
           </div>
         ))}
@@ -797,7 +811,7 @@ const HubPanel: React.FC<HubPanelProps> = ({
               className={`ni-hub-toggle ${pref.enabled ? 'active' : ''}`}
               onClick={() => handleTogglePreference(pref.id, pref.enabled)}
             >
-              {pref.enabled ? <ToggleRight size={24} /> : <ToggleLeft size={24} />}
+              {pref.enabled ? <Icon name="toggle_on" size={24} /> : <Icon name="toggle_off" size={24} />}
             </button>
           </div>
         ))}
@@ -811,7 +825,7 @@ const HubPanel: React.FC<HubPanelProps> = ({
             className={`ni-hub-toggle ${hideWeight ? 'active' : ''}`}
             onClick={() => onHideWeightChange?.(!hideWeight)}
           >
-            {hideWeight ? <ToggleRight size={24} /> : <ToggleLeft size={24} />}
+            {hideWeight ? <Icon name="toggle_on" size={24} /> : <Icon name="toggle_off" size={24} />}
           </button>
         </div>
       </div>
@@ -834,7 +848,7 @@ const HubPanel: React.FC<HubPanelProps> = ({
               className={`ni-hub-toggle ${pref.enabled ? 'active' : ''}`}
               onClick={() => handleTogglePreference(pref.id, pref.enabled)}
             >
-              {pref.enabled ? <ToggleRight size={24} /> : <ToggleLeft size={24} />}
+              {pref.enabled ? <Icon name="toggle_on" size={24} /> : <Icon name="toggle_off" size={24} />}
             </button>
           </div>
         ))}
@@ -870,7 +884,7 @@ const HubPanel: React.FC<HubPanelProps> = ({
       return (
         <div className="ni-hub-backpack">
           <div className="ni-hub-empty">
-            <Backpack size={24} />
+            <Icon name="backpack" size={24} />
             <span>Aucun sac équipé</span>
             <span className="ni-hub-empty-sub">Équipez un sac pour accéder à son inventaire</span>
           </div>
@@ -897,18 +911,18 @@ const HubPanel: React.FC<HubPanelProps> = ({
       <div className="ni-hub-backpack-inventory">
         <div className="ni-hub-backpack-header">
           <div className="ni-hub-backpack-title">
-            <Backpack size={16} />
+            <Icon name="backpack" size={16} />
             <span>{backpackData.bagName || 'Sac à dos'}</span>
           </div>
           <div className="ni-weight-info">
-            <Weight size={14} />
+            <Icon name="weight" size={14} />
             <span>{weight.toFixed(1)}/{maxWeight.toFixed(1)} kg</span>
           </div>
         </div>
 
         <div className="ni-search-row">
           <div className="ni-search-input">
-            <Search size={14} />
+            <Icon name="search" size={14} />
             <input
               type="text"
               placeholder="Rechercher un item..."
@@ -918,10 +932,10 @@ const HubPanel: React.FC<HubPanelProps> = ({
           </div>
           <div className="ni-filters">
             {([
-              { key: 'all' as const, icon: <Grid3X3 size={14} />, tip: 'Tout' },
-              { key: 'weapon' as const, icon: <Sword size={14} />, tip: 'Armes' },
-              { key: 'clothes' as const, icon: <Shirt size={14} />, tip: 'Vetements' },
-              { key: 'food' as const, icon: <Box size={14} />, tip: 'Items' },
+              { key: 'all' as const, icon: <Icon name="grid_view" size={14} />, tip: 'Tout' },
+              { key: 'weapon' as const, icon: <Icon name="swords" size={14} />, tip: 'Armes' },
+              { key: 'clothes' as const, icon: <Icon name="apparel" size={14} />, tip: 'Vetements' },
+              { key: 'food' as const, icon: <Icon name="package_2" size={14} />, tip: 'Items' },
             ]).map(f => (
               <button
                 key={f.key}
@@ -953,52 +967,66 @@ const HubPanel: React.FC<HubPanelProps> = ({
   };
 
   /* ---- Entreprises Page (full list with search, GPS on click) ---- */
-  const renderEntreprises = () => (
-    <div className="ni-hub-societies">
-      <div className="ni-panel-header">
-        <div className="ni-panel-title">
-          <div className="ni-panel-title-icon"><Building2 size={16} /></div>
-          <h2>Status des entreprises</h2>
-        </div>
-        <div className="ni-weight-info">
-          <Building2 size={14} />
-          <span>
-            {societies.filter(s => s.state).length}/{societies.length}
-          </span>
-        </div>
-      </div>
-
-      {societies.length > 0 && (
-        <div className="ni-search-row">
-          <div className="ni-search-input">
-            <Search size={14} />
-            <input
-              type="text"
-              placeholder="Rechercher une entreprise..."
-              value={societySearch}
-              onChange={(e) => setSocietySearch(e.target.value)}
-            />
+  const renderEntreprises = () => {
+    const openCount = societies.filter(s => s.state).length;
+    const openList = filteredSocieties.filter(s => s.state);
+    const closedList = filteredSocieties.filter(s => !s.state);
+    return (
+      <div className="ni-hub-societies ni-soc-page">
+        <div className="ni-panel-header">
+          <div className="ni-panel-title">
+            <h2>Statut des entreprises</h2>
           </div>
+          {societies.length > 0 && (
+            <div className="ni-soc-count">
+              <strong>{openCount}</strong> ouverte{openCount > 1 ? "s" : ""} sur {societies.length}
+            </div>
+          )}
         </div>
-      )}
 
-      {societies.length === 0 ? (
-        <div className="ni-hub-empty">
-          <Building2 size={24} />
-          <span>Aucune entreprise disponible</span>
-        </div>
-      ) : filteredSocieties.length === 0 ? (
-        <div className="ni-hub-empty">
-          <Search size={24} />
-          <span>Aucun résultat</span>
-        </div>
-      ) : (
-        <div className="ni-hub-society-grid">
-          {filteredSocieties.map(renderSocietyCard)}
-        </div>
-      )}
-    </div>
-  );
+        {societies.length > 0 && (
+          <div className="ni-search-row">
+            <div className="ni-search-input">
+              <Icon name="search" size={14} />
+              <input
+                type="text"
+                placeholder="Rechercher une entreprise..."
+                value={societySearch}
+                onChange={(e) => setSocietySearch(e.target.value)}
+              />
+            </div>
+          </div>
+        )}
+
+        {societies.length === 0 ? (
+          <div className="ni-hub-empty">
+            <Icon name="apartment" size={24} />
+            <span>Aucune entreprise disponible</span>
+          </div>
+        ) : filteredSocieties.length === 0 ? (
+          <div className="ni-hub-empty">
+            <Icon name="search" size={24} />
+            <span>Aucun résultat</span>
+          </div>
+        ) : (
+          <div className="ni-soc-scroll">
+            {openList.length > 0 && (
+              <>
+                <div className="ni-soc-group">Ouvertes · {openList.length}</div>
+                <div className="ni-soc-grid">{openList.map(renderSocietyCard)}</div>
+              </>
+            )}
+            {closedList.length > 0 && (
+              <>
+                <div className="ni-soc-group">Fermées · {closedList.length}</div>
+                <div className="ni-soc-grid">{closedList.map(renderSocietyCard)}</div>
+              </>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  };
 
   /* ---- Craft Page ---- */
   const renderCraft = () => (
@@ -1006,14 +1034,14 @@ const HubPanel: React.FC<HubPanelProps> = ({
       {selectedRecipe ? (
         <div className="ni-hub-craft-detail">
           <button className="ni-hub-back-btn" onClick={() => setSelectedRecipe(null)}>
-            <ChevronLeft size={16} /> Retour
+            <Icon name="chevron_left" size={16} /> Retour
           </button>
           <div className="ni-hub-craft-header">
             <div className="ni-hub-craft-icon">
               {selectedRecipe.icon ? (
                 <img src={selectedRecipe.icon} alt="" draggable={false} />
               ) : (
-                <Package size={28} />
+                <Icon name="package_2" size={28} />
               )}
             </div>
             <div>
@@ -1022,7 +1050,7 @@ const HubPanel: React.FC<HubPanelProps> = ({
                 <div className="ni-hub-craft-desc">{selectedRecipe.description}</div>
               )}
               <div className="ni-hub-craft-time">
-                <Clock size={12} /> {selectedRecipe.time}s
+                <Icon name="schedule" size={12} /> {selectedRecipe.time}s
               </div>
             </div>
           </div>
@@ -1037,7 +1065,7 @@ const HubPanel: React.FC<HubPanelProps> = ({
                     <img className="ni-hub-craft-req-icon" src={req.icon} alt="" draggable={false} />
                   ) : (
                     <div className="ni-hub-craft-req-icon ni-hub-craft-req-placeholder">
-                      <Package size={16} />
+                      <Icon name="package_2" size={16} />
                     </div>
                   )}
                   <div className="ni-hub-craft-req-info">
@@ -1046,7 +1074,7 @@ const HubPanel: React.FC<HubPanelProps> = ({
                       {req.have ?? 0}/{req.amount}
                     </span>
                   </div>
-                  {hasEnough ? <Check size={14} className="ni-hub-craft-req-check" /> : <X size={14} className="ni-hub-craft-req-x" />}
+                  {hasEnough ? <Icon name="check" size={14} className="ni-hub-craft-req-check" /> : <Icon name="close" size={14} className="ni-hub-craft-req-x" />}
                 </div>
               );
             })}
@@ -1069,9 +1097,9 @@ const HubPanel: React.FC<HubPanelProps> = ({
               disabled={!canCraft(selectedRecipe)}
             >
               {canCraft(selectedRecipe) ? (
-                <><Hammer size={15} /> Fabriquer</>
+                <><Icon name="construction" size={15} /> Fabriquer</>
               ) : (
-                <><AlertCircle size={15} /> Ingredients manquants</>
+                <><Icon name="error" size={15} /> Ingredients manquants</>
               )}
             </button>
           )}
@@ -1080,11 +1108,11 @@ const HubPanel: React.FC<HubPanelProps> = ({
         <div className="ni-hub-craft-inventory">
           <div className="ni-panel-header">
             <div className="ni-panel-title">
-              <div className="ni-panel-title-icon"><Hammer size={16} /></div>
+              <div className="ni-panel-title-icon"><Icon name="construction" size={16} /></div>
               <h2>Fabrication</h2>
             </div>
             <div className="ni-weight-info">
-              <Package size={14} />
+              <Icon name="package_2" size={14} />
               <span>{filteredRecipes.length}/{craftRecipes.length}</span>
             </div>
           </div>
@@ -1092,7 +1120,7 @@ const HubPanel: React.FC<HubPanelProps> = ({
           {craftRecipes.length > 0 && (
             <div className="ni-search-row">
               <div className="ni-search-input">
-                <Search size={14} />
+                <Icon name="search" size={14} />
                 <input
                   type="text"
                   placeholder="Rechercher une recette..."
@@ -1102,10 +1130,10 @@ const HubPanel: React.FC<HubPanelProps> = ({
               </div>
               <div className="ni-filters">
                 {([
-                  { key: 'all' as const, icon: <Grid3X3 size={14} />, tip: 'Tout' },
-                  { key: 'weapon' as const, icon: <Sword size={14} />, tip: 'Armes' },
-                  { key: 'item' as const, icon: <Box size={14} />, tip: 'Items' },
-                  { key: 'ready' as const, icon: <Check size={14} />, tip: 'Disponibles' },
+                  { key: 'all' as const, icon: <Icon name="grid_view" size={14} />, tip: 'Tout' },
+                  { key: 'weapon' as const, icon: <Icon name="swords" size={14} />, tip: 'Armes' },
+                  { key: 'item' as const, icon: <Icon name="package_2" size={14} />, tip: 'Items' },
+                  { key: 'ready' as const, icon: <Icon name="check" size={14} />, tip: 'Disponibles' },
                 ]).map(f => (
                   <button
                     key={f.key}
@@ -1122,13 +1150,13 @@ const HubPanel: React.FC<HubPanelProps> = ({
 
           {craftRecipes.length === 0 ? (
             <div className="ni-hub-empty">
-              <Hammer size={24} />
+              <Icon name="construction" size={24} />
               <span>Aucune recette disponible</span>
               <span className="ni-hub-empty-sub">Approchez-vous d'un atelier de craft</span>
             </div>
           ) : filteredRecipes.length === 0 ? (
             <div className="ni-hub-empty">
-              <Search size={24} />
+              <Icon name="search" size={24} />
               <span>Aucun résultat</span>
             </div>
           ) : (
@@ -1150,14 +1178,14 @@ const HubPanel: React.FC<HubPanelProps> = ({
                         {recipe.icon ? (
                           <img src={recipe.icon} alt={recipe.label} draggable={false} />
                         ) : (
-                          <Package size={32} style={{ opacity: 0.35 }} />
+                          <Icon name="package_2" size={32} style={{ opacity: 0.35 }} />
                         )}
                         <div className={`ni-bag-badge ni-craft-badge ${ready ? 'ni-craft-badge-ready' : 'ni-craft-badge-missing'}`}>
-                          {ready ? <Check size={10} /> : <AlertCircle size={10} />}
+                          {ready ? <Icon name="check" size={10} /> : <Icon name="error" size={10} />}
                         </div>
                         <span className="ni-item-label">{recipe.label}</span>
                         <span className="ni-item-weight">
-                          <Clock size={9} style={{ marginRight: 3, verticalAlign: '-1px' }} />
+                          <Icon name="schedule" size={9} style={{ marginRight: 3, verticalAlign: '-1px' }} />
                           {recipe.time}s
                         </span>
                       </div>
@@ -1178,35 +1206,37 @@ const HubPanel: React.FC<HubPanelProps> = ({
   );
 
   return (
-    <div className="ni-panel ni-hub">
-      {/* Tab Navigation */}
-      <div className="ni-hub-tabs">
+    <div className={`ni-panel ni-hub ${page === 'give' ? 'ni-hub-clear' : ''}`}>
+      {/* Onglets — seul l'onglet actif prend l'accent. Au-delà de six, les
+          onglets non choisis n'affichent que leur icône (nom au survol). */}
+      <div className={`ni-hub-tabs ${5 + (chestVisible ? 1 : 0) + (giveNode ? 1 : 0) + (metabolismData !== null ? 1 : 0) + (isFounder ? 1 : 0) > 6 ? 'ni-hub-tabs-compact' : ''}`}>
         {([
-          ...(chestVisible ? [{ key: 'chest' as HubPage, icon: bagMode ? Backpack : Package, label: bagMode ? 'Sac' : 'Coffre', highlight: true }] : []),
-          { key: 'home' as HubPage, icon: Home, label: 'Accueil' },
-          { key: 'backpack' as HubPage, icon: Backpack, label: 'Sac' },
-          { key: 'entreprises' as HubPage, icon: Building2, label: 'Entreprises' },
-          { key: 'craft' as HubPage, icon: Hammer, label: 'Craft' },
-          ...(metabolismData !== null ? [{ key: 'metabolism' as HubPage, icon: HeartPulse, label: 'Métabolisme' }] : []),
-          { key: 'settings' as HubPage, icon: Settings, label: 'Options' },
-          ...(isFounder ? [{ key: 'allitems' as HubPage, icon: Crown, label: 'All Items' }] : []),
-        ]).map(tab => {
-          const Icon = tab.icon;
-          return (
-            <button
-              key={tab.key}
-              className={`ni-hub-tab ${page === tab.key ? 'active' : ''} ${(tab as any).highlight ? 'ni-hub-tab-chest' : ''}`}
-              onClick={() => {
-                setPage(tab.key);
-                setSelectedRecipe(null);
-                setOptionsCategory(null);
-              }}
-            >
-              <Icon size={16} />
-              <span>{tab.label}</span>
-            </button>
-          );
-        })}
+          ...(chestVisible ? [{ key: 'chest' as HubPage, icon: bagMode ? 'backpack' : 'deployed_code', label: bagMode ? 'Sac' : 'Coffre' }] : []),
+          ...(giveNode ? [{ key: 'give' as HubPage, icon: 'volunteer_activism', label: 'Donner', count: giveCount }] : []),
+          { key: 'home' as HubPage, icon: 'home', label: 'Accueil' },
+          { key: 'backpack' as HubPage, icon: 'backpack', label: 'Sac' },
+          { key: 'entreprises' as HubPage, icon: 'store', label: 'Entreprises' },
+          { key: 'craft' as HubPage, icon: 'construction', label: 'Craft' },
+          ...(metabolismData !== null ? [{ key: 'metabolism' as HubPage, icon: 'favorite', label: 'Métabolisme' }] : []),
+          { key: 'settings' as HubPage, icon: 'settings', label: 'Options' },
+          ...(isFounder ? [{ key: 'allitems' as HubPage, icon: 'inventory_2', label: 'Items' }] : []),
+        ] as { key: HubPage; icon: string; label: string; count?: number }[]).map(tab => (
+          <button
+            key={tab.key}
+            type="button"
+            className={`ni-hub-tab ${page === tab.key ? 'active' : ''}`}
+            title={tab.label}
+            onClick={() => {
+              setPage(tab.key);
+              setSelectedRecipe(null);
+              setOptionsCategory(null);
+            }}
+          >
+            <Icon name={tab.icon} />
+            <span>{tab.label}</span>
+            {!!tab.count && <span className="ni-hub-tab-count">{tab.count}</span>}
+          </button>
+        ))}
       </div>
 
       {/* Page Content */}
@@ -1218,7 +1248,13 @@ const HubPanel: React.FC<HubPanelProps> = ({
         {page === 'craft' && renderCraft()}
         {page === 'metabolism' && <MetabolismTab data={metabolismData} />}
         {page === 'allitems' && isFounder && renderAllItems()}
-        {page === 'chest' && chestVisible && renderChest()}
+        {page === 'chest' && chestVisible && (chestNode ?? renderChest())}
+        {page === 'give' && giveNode && (
+          <div className="ni-hub-give">
+            <div className="ni-hub-give-hint">Glissez un objet sur un joueur pour le lui donner.</div>
+            {giveNode}
+          </div>
+        )}
       </div>
 
       {/* Craft Recipe Tooltip - follows mouse */}
@@ -1236,7 +1272,7 @@ const HubPanel: React.FC<HubPanelProps> = ({
           <div className="ni-craft-tooltip-header">
             <span className="ni-craft-tooltip-name">{craftTooltip.recipe.label}</span>
             <span className="ni-craft-tooltip-time">
-              <Clock size={10} /> {craftTooltip.recipe.time}s
+              <Icon name="schedule" size={10} /> {craftTooltip.recipe.time}s
             </span>
           </div>
           <div className="ni-craft-tooltip-ingredients">
@@ -1248,14 +1284,14 @@ const HubPanel: React.FC<HubPanelProps> = ({
                     <img src={req.icon} alt="" className="ni-craft-tooltip-icon" />
                   ) : (
                     <div className="ni-craft-tooltip-icon ni-craft-tooltip-icon-fallback">
-                      <Package size={14} />
+                      <Icon name="package_2" size={14} />
                     </div>
                   )}
                   <span className="ni-craft-tooltip-ingredient-name">{req.label}</span>
                   <span className="ni-craft-tooltip-ingredient-count">
                     {req.have ?? 0}/{req.amount}
                   </span>
-                  {hasEnough ? <Check size={12} className="ni-craft-tooltip-check" /> : <X size={12} className="ni-craft-tooltip-x" />}
+                  {hasEnough ? <Icon name="check" size={12} className="ni-craft-tooltip-check" /> : <Icon name="close" size={12} className="ni-craft-tooltip-x" />}
                 </div>
               );
             })}

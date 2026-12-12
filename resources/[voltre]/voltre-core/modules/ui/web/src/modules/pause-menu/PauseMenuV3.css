@@ -1,0 +1,217 @@
+/* ============================================================================
+   MENU PAUSE v3 — DA du 11/12/2026 (refonte-ui/DA-VOLTRE.md)
+
+   Chargé après PauseMenu.css. Même découpage : à gauche le personnage (le jeu
+   reste visible), à droite les informations et les raccourcis.
+   - Plein écran : fondu et léger zoom 1,04 → 1, jamais de glissement.
+   - Le jeu reste visible : ombre noire depuis le bord droit, pas de fond plein.
+   - Cases en surface blanche translucide, aucune bordure ni teinte d'accent.
+   - Tailles en --vt-u.
+   ============================================================================ */
+
+.pm-overlay.pm-v3 {
+  /* Une seule ombre continue depuis le bord droit : le jeu reste visible à gauche */
+  background: linear-gradient(to left, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.62) 52%, rgba(0, 0, 0, 0.18) 80%, rgba(0, 0, 0, 0.1) 100%);
+  font-family: var(--vt-font);
+  color: var(--vt-text);
+  transform: scale(1.04);
+  transition: opacity var(--vt-t-in) var(--vt-ease), transform var(--vt-t-in) var(--vt-ease);
+}
+.pm-overlay.pm-v3.pm-visible { transform: none; }
+
+/* ---- Gauche : le personnage, sur le jeu ---- */
+.pm-v3 .pm-left { padding: calc(var(--vt-u) * 56) 0 calc(var(--vt-u) * 56) calc(var(--vt-u) * 56); }
+/* Les fondus du cadre (prévus pour un personnage rendu à part) ne gardent que
+   l'ombre du bas, sous le nom */
+.pm-v3 .pm-left-gradient-top { display: none; }
+.pm-v3 .pm-left-gradient-bottom {
+  height: 34%;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.55), transparent);
+  /* s'efface vers la droite pour rejoindre l'ombre du panneau sans arête */
+  -webkit-mask-image: linear-gradient(to right, #000 45%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 45%, transparent 100%);
+}
+.pm-v3 .pm-left-gradient-left { display: none; }
+.pm-v3 .pm-left-gradient-right { display: none; }
+
+.pm-v3 .pm-ped-info { padding-right: calc(var(--vt-u) * 56); }
+.pm-v3 .pm-ped-name {
+  font-size: var(--vt-fs-big);
+  font-weight: 800;
+  letter-spacing: 0;
+  line-height: 1.05;
+  text-shadow: none;
+}
+.pm-v3 .pm-ped-subtitle {
+  margin-top: calc(var(--vt-u) * 8);
+  gap: calc(var(--vt-u) * 6);
+  font-size: calc(var(--vt-u) * 14);
+  font-weight: 500;
+  color: var(--vt-text-3);
+}
+.pm-v3 .pm-ped-subtitle span { font-weight: 700; color: var(--vt-text-2); }
+
+/* ---- Droite : panneau ---- */
+.pm-v3 .pm-right {
+  padding: calc(var(--vt-u) * 48) calc(var(--vt-u) * 56) calc(var(--vt-u) * 40) calc(var(--vt-u) * 24);
+  background: none;
+}
+.pm-v3 .pm-right::-webkit-scrollbar { width: calc(var(--vt-u) * 4); }
+.pm-v3 .pm-right::-webkit-scrollbar-thumb { background: var(--vt-surface-sel); }
+
+/* En-tête : logo et nom du serveur, joueurs connectés, touche pour fermer */
+.pm-v3 .pm-header { margin-bottom: calc(var(--vt-u) * 28); }
+.pm-v3 .pm-header-left { gap: calc(var(--vt-u) * 12); }
+.pm-v3 .pm-server-logo,
+.pm-v3 .pm-server-logo-placeholder {
+  width: calc(var(--vt-u) * 38);
+  height: calc(var(--vt-u) * 38);
+  border-radius: calc(var(--vt-u) * 10);
+}
+.pm-v3 .pm-server-logo-placeholder { background: var(--vt-surface-hover); color: var(--vt-text-3); }
+.pm-v3 .pm-server-name {
+  font-size: var(--vt-fs-title);
+  font-weight: 800;
+  letter-spacing: 0;
+  color: var(--vt-text);
+}
+.pm-v3 .pm-header-right { gap: calc(var(--vt-u) * 22); }
+.pm-v3 .pm-player-count {
+  gap: calc(var(--vt-u) * 6);
+  font-size: calc(var(--vt-u) * 13);
+  font-weight: 600;
+  color: var(--vt-text-2);
+  font-variant-numeric: tabular-nums;
+}
+.pm-v3 .pm-player-count .vt-icon { color: var(--vt-text-3); }
+.pm-v3 .pm-close-hint {
+  gap: calc(var(--vt-u) * 8);
+  font-size: calc(var(--vt-u) * 13);
+  font-weight: 600;
+  color: var(--vt-text-2);
+}
+
+/* Sections */
+.pm-v3 .pm-section { margin-bottom: calc(var(--vt-u) * 22); }
+.pm-v3 .pm-section-label {
+  margin-bottom: calc(var(--vt-u) * 10);
+  font-size: var(--vt-fs-label);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--vt-text-3);
+}
+
+/* Informations */
+.pm-v3 .pm-info-grid { gap: calc(var(--vt-u) * 10); }
+.pm-v3 .pm-info-item {
+  gap: calc(var(--vt-u) * 12);
+  padding: calc(var(--vt-u) * 12) calc(var(--vt-u) * 14);
+  border: 0;
+  border-radius: var(--vt-r-case);
+  background: var(--vt-surface);
+}
+.pm-v3 .pm-info-icon {
+  width: calc(var(--vt-u) * 34);
+  height: calc(var(--vt-u) * 34);
+  border-radius: calc(var(--vt-u) * 10);
+  background: var(--vt-surface-hover);
+  color: var(--vt-text);
+}
+.pm-v3 .pm-info-text { gap: calc(var(--vt-u) * 2); }
+.pm-v3 .pm-info-label {
+  font-size: var(--vt-fs-small);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--vt-text-3);
+}
+.pm-v3 .pm-info-value { font-size: var(--vt-fs-value); font-weight: 700; color: var(--vt-text); }
+
+/* Finances : valeur grande et grasse */
+.pm-v3 .pm-money-row { gap: calc(var(--vt-u) * 10); }
+.pm-v3 .pm-money-pill {
+  padding: calc(var(--vt-u) * 12) calc(var(--vt-u) * 18);
+  border: 0;
+  border-radius: var(--vt-r-case);
+  background: var(--vt-surface);
+}
+.pm-v3 .pm-money-label {
+  font-size: var(--vt-fs-small);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--vt-text-3);
+}
+.pm-v3 .pm-money-value {
+  margin-top: calc(var(--vt-u) * 2);
+  font-size: calc(var(--vt-u) * 20);
+  font-weight: 800;
+  color: var(--vt-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Actions : lignes pleine largeur */
+.pm-v3 .pm-actions-list { gap: calc(var(--vt-u) * 4); }
+.pm-v3 .pm-action-item {
+  gap: calc(var(--vt-u) * 12);
+  height: calc(var(--vt-u) * 42);
+  padding: 0 calc(var(--vt-u) * 16);
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface);
+  color: var(--vt-text);
+  font-size: calc(var(--vt-u) * 14);
+  font-weight: 600;
+  transition: background var(--vt-t-hover) ease-in-out;
+}
+.pm-v3 .pm-action-item:hover { border: 0; background: var(--vt-surface-hover); color: var(--vt-text); }
+.pm-v3 .pm-action-item:active { transform: none; background: var(--vt-surface-sel); }
+.pm-v3 .pm-action-item .vt-icon { opacity: 1; font-size: calc(var(--vt-u) * 19); color: var(--vt-text-2); }
+.pm-v3 .pm-action-item:hover .vt-icon { opacity: 1; color: var(--vt-text); }
+.pm-v3 .pm-action-item-label { text-align: left; }
+.pm-v3 .pm-action-item .pm-action-item-arrow { opacity: 1; font-size: calc(var(--vt-u) * 18); color: var(--vt-text-4); }
+
+/* Raccourcis */
+.pm-v3 .pm-modules-grid {
+  /* une seule rangée, quel que soit le nombre de raccourcis */
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: calc(var(--vt-u) * 10);
+}
+.pm-v3 .pm-module-card {
+  gap: calc(var(--vt-u) * 8);
+  padding: calc(var(--vt-u) * 14) calc(var(--vt-u) * 8);
+  border: 0;
+  border-radius: var(--vt-r-case);
+  background: var(--vt-surface);
+  color: var(--vt-text);
+  font-size: calc(var(--vt-u) * 13);
+  font-weight: 600;
+  transition: background var(--vt-t-hover) ease-in-out;
+}
+.pm-v3 .pm-module-card:hover { border: 0; background: var(--vt-surface-hover); color: var(--vt-text); }
+.pm-v3 .pm-module-card:active { transform: none; background: var(--vt-surface-sel); }
+.pm-v3 .pm-module-card .vt-icon,
+.pm-v3 .pm-module-card:hover .vt-icon { opacity: 1; font-size: calc(var(--vt-u) * 24); color: var(--vt-text); }
+
+/* Quitter : bouton secondaire, à sa taille */
+.pm-v3 .pm-footer { padding-top: calc(var(--vt-u) * 20); }
+.pm-v3 .pm-quit-btn {
+  gap: calc(var(--vt-u) * 8);
+  width: auto;
+  height: calc(var(--vt-u) * 44);
+  padding: 0 calc(var(--vt-u) * 18);
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface-hover);
+  color: var(--vt-text);
+  font-size: calc(var(--vt-u) * 14);
+  font-weight: 600;
+  transition: background var(--vt-t-hover) ease-in-out;
+}
+.pm-v3 .pm-quit-btn .vt-icon { font-size: calc(var(--vt-u) * 18); }
+.pm-v3 .pm-quit-btn:hover { border: 0; background: var(--vt-surface-sel); color: var(--vt-text); }
+.pm-v3 .pm-quit-btn:active { transform: none; }

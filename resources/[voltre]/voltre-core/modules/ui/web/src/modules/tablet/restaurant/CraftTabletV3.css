@@ -1,0 +1,98 @@
+/* Tablette cuisine v3 — dans le cadre commun (kit/TabletShell). DA du 11/12/2026.
+   CraftTabletV3.gen.css est produit par refonte-ui/outils/neutralise.py (ne pas le retoucher) ;
+   les retouches à la main sont ici. */
+
+.vt-tablet.ct-v3 {
+  --bg-secondary: var(--vt-surface);
+  --bg-tertiary: var(--vt-surface-hover);
+  --text-primary: var(--vt-text);
+  --text-secondary: var(--vt-text-2);
+  --text-tertiary: var(--vt-text-3);
+}
+
+/* Le contenu remplit la zone du cadre : la liste défile à gauche, la fiche reste à droite */
+.ct-v3 .vt-tablet-content { overflow: hidden; }
+.ct-v3 .ct-v3-legacy { height: 100%; font-family: var(--vt-font); color: var(--vt-text); }
+.ct-v3 .ct-container {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.ct-v3 .ct-toolbar { padding: 0 0 14px; border-bottom: 0; }
+.ct-v3 .ct-content { gap: 18px; }
+.ct-v3 .ct-orders-panel { padding: 0 6px 0 0; }
+
+/* Recherche et filtres : pilules, la catégorie choisie en accent */
+.ct-v3 .ct-search { background: var(--vt-surface); border: 0; border-radius: 12px; }
+.ct-v3 .ct-search input { background: transparent !important; }
+.ct-v3 .ct-cat-btn { border: 0; border-radius: 999px; padding: 6px 14px; background: var(--vt-surface); color: var(--vt-text-2); }
+.ct-v3 .ct-cat-btn:hover { background: var(--vt-surface-hover); color: var(--vt-text); }
+.ct-v3 .ct-cat-btn.ct-cat-active,
+.ct-v3 .ct-cat-btn.ct-cat-active:hover { background: var(--vt-accent); color: var(--vt-on-accent); font-weight: 700; }
+
+/* Liste des recettes */
+.ct-v3 .ct-recipe-list { width: 400px; padding: 0 6px 0 0; border-right: 0; }
+.ct-v3 .ct-recipe-row { margin-bottom: 6px; border: 0; border-radius: 14px; background: var(--vt-surface); }
+.ct-v3 .ct-recipe-row:hover { background: var(--vt-surface-hover); }
+.ct-v3 .ct-recipe-row.ct-recipe-selected { background: var(--vt-surface-sel); }
+.ct-v3 :is(.ct-recipe-img, .ct-detail-img, .ct-ing-img, .ct-order-item-img) { background: transparent; border: 0; }
+.ct-v3 .ct-recipe-meta { color: var(--vt-text-3); }
+.ct-v3 .ct-status-ok { color: var(--vt-text); }
+.ct-v3 .ct-status-miss { color: var(--vt-text-4); }
+
+/* Fiche de la recette : panneau */
+.ct-v3 .ct-detail { border-radius: 22px; background: var(--vt-panel); }
+.ct-v3 .ct-detail-empty { color: var(--vt-text-4); }
+.ct-v3 .ct-ingredients { border: 0; border-radius: 16px; background: var(--vt-surface); }
+.ct-v3 .ct-ingredients h4 { text-transform: none; letter-spacing: 0; color: var(--vt-text-3); }
+.ct-v3 .ct-ingredient,
+.ct-v3 .ct-ing-ok,
+.ct-v3 .ct-ing-miss { background: transparent; }
+.ct-v3 .ct-ing-ok .ct-ing-count { color: var(--vt-text); }
+/* Ingrédient manquant : la seule alerte, en rouge */
+.ct-v3 .ct-ing-miss .ct-ing-count { color: var(--vt-danger); }
+
+/* Lancer le craft : l'action de la page, en accent, à sa taille */
+.ct-v3 .ct-craft-btn {
+  align-self: flex-start;
+  padding: 12px 20px;
+  background: var(--vt-accent);
+  color: var(--vt-on-accent);
+  font-weight: 700;
+  box-shadow: none;
+}
+.ct-v3 .ct-craft-btn:hover { filter: none; opacity: 0.88; }
+.ct-v3 .ct-craft-btn.ct-craft-disabled { background: var(--vt-surface); color: var(--vt-text-3); opacity: 1; }
+.ct-v3 .ct-crafting-bar { border: 0; background: var(--vt-surface); }
+.ct-v3 .ct-progress-track { background: var(--vt-track); }
+.ct-v3 .ct-progress-fill { background: var(--vt-accent); }
+
+/* Commandes : surfaces blanches, statut écrit */
+.ct-v3 .ct-order-card,
+.ct-v3 :is(.ct-order-pending, .ct-order-preparing, .ct-order-ready, .ct-order-delivered) {
+  border: 0;
+  border-radius: 16px;
+  background: var(--vt-surface);
+}
+.ct-v3 .ct-order-total { color: var(--vt-text); }
+.ct-v3 .ct-order-items { border: 0; }
+.ct-v3 .ct-order-item-qty { color: var(--vt-text-3); }
+.ct-v3 :is(.ct-order-status-tag, .ct-order-status-ready, .ct-order-status-done) {
+  border: 0;
+  background: var(--vt-surface-hover);
+  color: var(--vt-text);
+}
+.ct-v3 .ct-order-btn { flex: 0 0 auto; border: 0; border-radius: 10px; }
+.ct-v3 .ct-order-btn-primary,
+.ct-v3 .ct-order-btn-primary:hover { background: var(--vt-accent); color: var(--vt-on-accent); font-weight: 700; filter: none; }
+.ct-v3 .ct-order-btn-danger { background: var(--vt-surface-hover); color: var(--vt-danger); border: 0; }
+.ct-v3 .ct-order-btn-danger:hover { background: var(--vt-surface-sel); }
+.ct-v3 .ct-orders-empty { color: var(--vt-text-3); }
+
+/* Message de retour */
+.ct-notif.vt-tablet-toast.ct-notif-success,
+.ct-notif.vt-tablet-toast.ct-notif-error { background: rgba(0, 0, 0, 0.85); border: 0; color: var(--vt-text); }
+.ct-notif.vt-tablet-toast.ct-notif-error .vt-icon { color: var(--vt-danger); }

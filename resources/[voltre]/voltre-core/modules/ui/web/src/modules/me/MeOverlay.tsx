@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import './MeOverlay.css';
+import './MeOverlayV3.gen.css';
+import './MeOverlayV3.css';
 
 type MeEntry = {
   id: string | number;
@@ -78,8 +80,7 @@ const MeBubble: React.FC<{ entry: RenderedMeEntry; onExitDone: (id: MeEntry['id'
       className={`me-bubble ${shinePhase === 'in' ? 'me-bubble-shine-in' : ''} ${shinePhase === 'out' ? 'me-bubble-shine-out me-bubble-exiting' : ''} ${entry.kind === 'admin' ? 'me-bubble-admin' : ''}`}
       style={{
         left: `${clamp(entry.x, 0, 1) * 100}%`,
-        top: `${clamp(entry.y, 0, 1) * 100}%`,
-      }}
+        top: `${clamp(entry.y, 0, 1) * 100}%` }}
     >
       <span>{displayText}</span>
     </div>

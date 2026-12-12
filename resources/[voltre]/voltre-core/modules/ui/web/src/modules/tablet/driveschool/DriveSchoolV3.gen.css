@@ -1,0 +1,377 @@
+/* Généré par refonte-ui/outils/neutralise.py depuis DriveSchool.css — surcharge DA Voltre (11/12/2026). Retouches à la main en bas du fichier. */
+
+.vt-tablet .ds-container {
+  background: var(--vt-surface);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.vt-tablet .ds-sidebar {
+  background: var(--vt-surface);
+  border-right-color: transparent;
+}
+
+.vt-tablet .ds-brand-hero {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .ds-brand-hero.is-light {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .ds-brand-text h1 {
+  text-shadow: none;
+}
+
+.vt-tablet .ds-money-section {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .ds-sidebar-item {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .ds-sidebar-indicator {
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .ds-sidebar-trophy {
+  color: var(--vt-text);
+}
+
+.vt-tablet .ds-sidebar-footer {
+  border-top-color: transparent;
+}
+
+.vt-tablet .ds-close-btn {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .ds-close-btn:hover {
+  background: var(--vt-surface-hover);
+}
+
+.vt-tablet .ds-welcome-hero {
+  border-color: transparent;
+}
+
+.vt-tablet .ds-welcome-icon {
+  border-color: transparent;
+}
+
+.vt-tablet .ds-welcome-stat {
+  background: var(--vt-surface);
+  border-color: transparent;
+}
+
+.vt-tablet .ds-welcome-stat:hover {
+  border-color: transparent;
+}
+
+.vt-tablet .ds-welcome-process {
+  background: var(--vt-surface);
+  border-color: transparent;
+}
+
+.vt-tablet .ds-welcome-process-icon {
+  border-color: transparent;
+}
+
+.vt-tablet .ds-welcome-process-item:last-of-type .ds-welcome-process-icon {
+  background: var(--vt-surface);
+  border-color: transparent;
+  color: var(--vt-text);
+}
+
+.vt-tablet .ds-welcome-license {
+  background: var(--vt-surface);
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .ds-welcome-license:hover {
+  border-color: transparent;
+}
+
+.vt-tablet .ds-welcome-license.done {
+  border-color: transparent;
+  background: var(--vt-surface);
+}
+
+.vt-tablet .ds-welcome-license-icon {
+  border-color: transparent;
+}
+
+.vt-tablet .ds-welcome-license.done .ds-welcome-license-icon {
+  background: var(--vt-surface);
+  border-color: transparent;
+  color: var(--vt-text);
+}
+
+.vt-tablet .ds-welcome-license-badge.new {
+  border-color: transparent;
+}
+
+.vt-tablet .ds-welcome-license-badge.progress {
+  background: var(--vt-accent);
+  color: var(--vt-text);
+  border-color: transparent;
+}
+
+.vt-tablet .ds-welcome-license-badge.done {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+  border-color: transparent;
+}
+
+.vt-tablet .ds-detail-trophy {
+  background: var(--vt-surface);
+  border-color: transparent;
+  color: var(--vt-text);
+}
+
+.vt-tablet .ds-detail-progress {
+  border-color: transparent;
+}
+
+.vt-tablet .ds-step.done {
+  color: var(--vt-text);
+}
+
+.vt-tablet .ds-step-dot {
+  border-color: transparent;
+}
+
+.vt-tablet .ds-step.active .ds-step-dot {
+  background: var(--vt-accent);
+  border-color: transparent;
+  color: var(--vt-text);
+}
+
+.vt-tablet .ds-step.done .ds-step-dot {
+  background: var(--vt-surface);
+  border-color: transparent;
+  color: var(--vt-text);
+}
+
+.vt-tablet .ds-step-line.done {
+  background: var(--vt-surface);
+}
+
+.vt-tablet .ds-stage-card {
+  border-color: transparent;
+  background: var(--vt-surface);
+}
+
+.vt-tablet .ds-stage-card:hover {
+  border-color: transparent;
+}
+
+.vt-tablet .ds-stage-card.ds-stage-done {
+  border-color: transparent;
+}
+
+.vt-tablet .ds-stage-card-icon {
+  border-color: transparent;
+}
+
+.vt-tablet .ds-stage-badge.active {
+  background: var(--vt-accent);
+  color: var(--vt-text);
+  border-color: transparent;
+}
+
+.vt-tablet .ds-stage-badge.done {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+  border-color: transparent;
+}
+
+.vt-tablet .ds-stage-badge.locked {
+  border-color: transparent;
+}
+
+.vt-tablet .ds-stage-card-stats {
+  border-top-color: transparent;
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .ds-stage-card-cta {
+  border-color: transparent;
+  color: var(--vt-text);
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .ds-stage-card-cta:hover:not(:disabled) {
+  border-color: transparent;
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .ds-stage-card-cta:disabled {
+  border-color: transparent;
+}
+
+.vt-tablet .ds-stage-card.ds-stage-done .ds-stage-card-cta {
+  border-color: transparent;
+  color: var(--vt-text);
+}
+
+.vt-tablet .ds-stage-card.ds-stage-done .ds-stage-card-cta:hover:not(:disabled) {
+  background: var(--vt-surface-hover);
+  color: var(--vt-text);
+}
+
+.vt-tablet .ds-back-btn {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .ds-theory-score {
+  color: var(--vt-text);
+  background: var(--vt-surface);
+  border-color: transparent;
+}
+
+.vt-tablet .ds-theory-progress-fill {
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .ds-theory-question {
+  background: var(--vt-surface);
+  border-color: transparent;
+}
+
+.vt-tablet .ds-theory-option {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .ds-theory-option:hover {
+  border-color: transparent;
+}
+
+.vt-tablet .ds-theory-option.selected {
+  background: var(--vt-accent);
+  border-color: transparent;
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .ds-theory-radio {
+  border-color: transparent;
+}
+
+.vt-tablet .ds-theory-option.selected .ds-theory-radio {
+  border-color: transparent;
+}
+
+.vt-tablet .ds-theory-radio-inner {
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .ds-theory-validate {
+  font-family: var(--vt-font);
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .ds-result-icon.success {
+  background: var(--vt-surface);
+  border-color: transparent;
+  color: var(--vt-text);
+}
+
+.vt-tablet .ds-result-icon.fail {
+  background: var(--vt-surface);
+  border-color: transparent;
+  color: var(--vt-text);
+}
+
+.vt-tablet .ds-result-btn {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .ds-result-btn:hover {
+  border-color: transparent;
+}
+
+.vt-tablet .ds-practice-hud {
+  border-color: transparent;
+  box-shadow: none;
+  font-family: var(--vt-font);
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .ds-practice-hud-errors {
+  color: var(--vt-text);
+}
+
+.vt-tablet .ds-route-overlay {
+  border-color: transparent;
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .ds-route-checkpoint.completed {
+  background: var(--vt-surface);
+  box-shadow: none;
+}
+
+.vt-tablet .ds-route-checkpoint.active {
+  box-shadow: none;
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .ds-payment-overlay {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .ds-payment-modal {
+  background: rgba(0, 0, 0, 0.85);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.vt-tablet .ds-payment-amount {
+  color: var(--vt-text);
+}
+
+.vt-tablet .ds-payment-btn {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .ds-payment-btn:hover:not(:disabled) {
+  border-color: transparent;
+}
+
+.vt-tablet .ds-payment-cash:hover:not(:disabled) {
+  border-color: transparent;
+}
+
+.vt-tablet .ds-payment-bank:hover:not(:disabled) {
+  border-color: transparent;
+}
+
+.vt-tablet .ds-payment-cancel {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .ds-license-overview {
+  border-color: transparent;
+}
+
+.vt-tablet .ds-license-status-badge.done {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+  border-color: transparent;
+}
+
+.vt-tablet .ds-license-status-badge.progress {
+  background: var(--vt-accent);
+  color: var(--vt-text);
+  border-color: transparent;
+}
+
+.vt-tablet .ds-license-status-badge.pending {
+  border-color: transparent;
+}

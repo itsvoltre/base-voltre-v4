@@ -1,0 +1,48 @@
+/* Généré par refonte-ui/outils/neutralise.py depuis DoorCodePad.css — surcharge DA Voltre (11/12/2026). Retouches à la main en bas du fichier. */
+
+#root .dcp-overlay {
+  font-family: var(--vt-font);
+}
+
+#root .dcp-pad {
+  background: var(--vt-surface);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#root .dcp-header {
+  border-bottom-color: transparent;
+}
+
+#root .dcp-header-icon {
+  background: var(--vt-surface);
+  border-color: transparent;
+  color: var(--vt-text);
+}
+
+#root .dcp-close {
+  border-color: transparent;
+}
+
+#root .dcp-dot.filled {
+  box-shadow: none;
+  color: var(--vt-on-accent);
+}
+
+#root .dcp-key {
+  border-color: transparent;
+}
+
+#root .dcp-key:active {
+  background: var(--vt-accent);
+  color: var(--vt-on-accent);
+}
+
+#root .dcp-key-confirm {
+  box-shadow: none;
+  color: var(--vt-on-accent);
+}
+
+#root .dcp-key-confirm:hover {
+  color: var(--vt-on-accent);
+}

@@ -1,0 +1,199 @@
+/* Généré par refonte-ui/outils/neutralise.py depuis CharacterCreator.css — surcharge DA Voltre (11/12/2026). Retouches à la main en bas du fichier. */
+
+#root .cc-vignette {
+  background: var(--vt-surface);
+}
+
+#root .cc-container {
+  background: var(--vt-surface);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#root .cc-banner-close:hover {
+  background: var(--vt-surface-hover);
+}
+
+#root .cc-brand-sep {
+  background: var(--vt-surface);
+  box-shadow: none;
+}
+
+#root .cc-back-btn {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+#root .cc-step-dot.done {
+  background: var(--vt-surface);
+}
+
+#root .cc-step-dot.active {
+  background: var(--vt-accent);
+  box-shadow: none;
+  color: var(--vt-on-accent);
+}
+
+#root .cc-icon-btn {
+  border-color: transparent;
+}
+
+#root .cc-icon-btn.cc-reset:hover {
+  background: var(--vt-surface-hover);
+  color: var(--vt-text);
+}
+
+#root .cc-cam-btn {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+#root .cc-cam-btn.active {
+  background: var(--vt-accent);
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--vt-on-accent);
+}
+
+#root .cc-bento-card {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+#root .cc-bento-card:hover {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#root .cc-bento-icon {
+  color: var(--vt-text);
+}
+
+#root .cc-form-input {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+#root .cc-form-input:focus {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#root .cc-gender-btn {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+#root .cc-gender-btn.active {
+  background: var(--vt-accent);
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--vt-on-accent);
+}
+
+#root .cc-slider-value {
+  color: var(--vt-text);
+}
+
+#root .cc-slider {
+  background: var(--vt-surface);
+}
+
+#root .cc-slider::-webkit-slider-thumb {
+  background: var(--vt-surface);
+  border-color: transparent;
+}
+
+#root .cc-stepper-btn {
+  border-color: transparent;
+}
+
+#root .cc-stepper-btn:hover {
+  background: var(--vt-surface-hover);
+  border-color: transparent;
+}
+
+#root .cc-stepper-display {
+  border-color: transparent;
+}
+
+#root .cc-subtab {
+  font-family: var(--vt-font);
+}
+
+#root .cc-subtab.active .cc-subtab-bar {
+  background: var(--vt-accent);
+  box-shadow: none;
+  color: var(--vt-on-accent);
+}
+
+#root .cc-style-grid {
+  border-color: transparent;
+}
+
+#root .cc-style-item {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+#root .cc-style-item:hover {
+  border-color: transparent;
+}
+
+#root .cc-style-item.active {
+  border-color: transparent;
+  background: var(--vt-accent);
+  box-shadow: none;
+  color: var(--vt-on-accent);
+}
+
+#root .cc-style-check {
+  background: var(--vt-surface);
+  box-shadow: none;
+}
+
+#root .cc-outfits-grid {
+  border-color: transparent;
+}
+
+#root .cc-outfit-item {
+  border-color: transparent;
+}
+
+#root .cc-outfit-item:hover {
+  border-color: transparent;
+}
+
+#root .cc-outfit-item.active {
+  border-color: transparent;
+  background: var(--vt-accent);
+  box-shadow: none;
+  color: var(--vt-on-accent);
+}
+
+#root .cc-add-bar {
+  border-top-color: transparent;
+}
+
+#root .cc-add-btn {
+  border-color: transparent;
+  background: var(--vt-surface);
+  font-family: var(--vt-font);
+}
+
+#root .cc-add-btn:hover {
+  background: var(--vt-surface-hover);
+  box-shadow: none;
+}
+
+#root .cc-rotation-hint {
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--vt-on-accent);
+}
+
+#root .cc-notification {
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--vt-on-accent);
+}

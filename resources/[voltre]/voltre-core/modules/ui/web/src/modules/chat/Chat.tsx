@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { hudPositionManager } from '../../utils/hudPositionManager';
 import { getAnchorTransform } from '../../utils/anchorPositioning';
+import { Icon } from '@/kit';
+import './ChatV3.css';
 
 function GetParentResourceName(): string {
   return 'voltre-core';
@@ -27,7 +29,7 @@ interface ChatProps {
   previewPosition?: { x: number; y: number } | null;
 }
 
-const Chat: React.FC<ChatProps> = ({ hudEditorOpen, primaryColor, previewMode = false, previewPosition = null }) => {
+const Chat: React.FC<ChatProps> = ({ hudEditorOpen, previewMode = false, previewPosition = null }) => {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [inputVisible, setInputVisible] = useState(false);
   const [inputValue, setInputValue] = useState('');
@@ -217,7 +219,7 @@ const Chat: React.FC<ChatProps> = ({ hudEditorOpen, primaryColor, previewMode = 
         currentColor = colorMap[part];
       } else if (part && !part.match(regex)) {
         elements.push(
-          <span key={index} style={{ color: currentColor }}>
+          <span key={index}>
             {part}
           </span>
         );
@@ -236,7 +238,8 @@ const Chat: React.FC<ChatProps> = ({ hudEditorOpen, primaryColor, previewMode = 
 
     let rendered = template;
     msg.args.forEach((arg, i) => {
-      rendered = rendered.replace(`{${i}}`, arg);
+      // Les codes couleur GTA (^0 à ^9) ne s'affichent pas : le chat reste en blanc
+      rendered = rendered.replace(`{${i}}`, String(arg ?? '').replace(/\^[0-9]/g, ''));
     });
 
     // Parse HTML tags
@@ -247,10 +250,7 @@ const Chat: React.FC<ChatProps> = ({ hudEditorOpen, primaryColor, previewMode = 
     return (
       <div
         key={index}
-        className="mb-0.5 text-[0.85rem] leading-[1.3] break-words text-white"
-        style={{
-          fontFamily: 'Outfit, sans-serif',
-        }}
+        className="vt-chat-msg"
         dangerouslySetInnerHTML={{ __html: htmlParsed }}
       />
     );
@@ -369,21 +369,19 @@ const Chat: React.FC<ChatProps> = ({ hudEditorOpen, primaryColor, previewMode = 
 
   return (
     <div
-      className={`fixed z-[100] ${previewMode ? '' : 'w-[38%] max-w-[600px]'}`}
+      className={`vt-chat fixed z-[100] ${previewMode ? '' : 'w-[38%] max-w-[600px]'}`}
       style={{
         ...positionStyle,
         pointerEvents: previewMode ? 'none' : (inputVisible ? 'auto' : 'none'),
-        ...(previewMode ? { position: 'relative', left: 0, top: 0, width: '38vw', maxWidth: '600px' } : {})
-      }}
+        ...(previewMode ? { position: 'relative', left: 0, top: 0, width: '38vw', maxWidth: '600px' } : {}) }}
     >
       {/* Messages Container - No background, minimalist */}
       {(showMessages || inputVisible) && (
         <div
           ref={messagesRef}
-          className="chat-scrollbar max-h-[22vh] overflow-y-auto overflow-x-hidden mb-2 pr-2 transition-opacity duration-300"
+          className="vt-chat-list overflow-y-auto overflow-x-hidden transition-opacity duration-300"
           style={{
-            opacity: showMessages ? 1 : 0,
-          }}
+            opacity: showMessages ? 1 : 0 }}
         >
           {messages.map((msg, index) => renderMessage(msg, index))}
         </div>
@@ -393,34 +391,21 @@ const Chat: React.FC<ChatProps> = ({ hudEditorOpen, primaryColor, previewMode = 
       {inputVisible && (
         <div>
           <div
-            className="flex items-center bg-black/40 rounded-md px-2.5 py-1.5 shadow-lg"
-            style={{
-              border: `1px solid ${primaryColor}30`,
-            }}
+            className="vt-chat-input"
             onClick={() => {
               if (inputRef.current) {
                 inputRef.current.focus();
               }
             }}
           >
-            <span
-              className="text-xl mr-2 font-bold"
-              style={{
-                color: primaryColor,
-              }}
-            >
-              ➤
-            </span>
+            <Icon name="chat" />
             <textarea
               ref={inputRef}
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder="Message ou /commande..."
-              className="flex-1 bg-transparent border-none outline-none text-white text-sm resize-none min-h-[24px] max-h-[120px] overflow-auto"
-              style={{
-                fontFamily: 'Outfit, sans-serif',
-              }}
+              className="overflow-auto"
               rows={1}
               tabIndex={previewMode ? -1 : 0}
               disabled={previewMode}
@@ -429,30 +414,19 @@ const Chat: React.FC<ChatProps> = ({ hudEditorOpen, primaryColor, previewMode = 
 
           {/* Suggestions */}
           {filteredSuggestions.length > 0 && (
-            <div
-              className="mt-1 bg-black/70 rounded-md p-1.5"
-              style={{
-                border: `1px solid ${primaryColor}20`,
-              }}
-            >
+            <div className="vt-chat-suggs">
               {filteredSuggestions.map((suggestion, index) => (
-                <div
-                  key={index}
-                  className="px-2 py-1.5 rounded bg-white/5"
-                  style={{
-                    marginBottom: index < filteredSuggestions.length - 1 ? '4px' : 0,
-                  }}
-                >
-                  <div className="text-[0.85rem] text-white" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                    <span className="font-bold" style={{ color: primaryColor }}>{suggestion.name}</span>
+                <div key={index} className="vt-chat-sugg">
+                  <div>
+                    <span className="vt-chat-sugg-name">{suggestion.name}</span>
                     {suggestion.params && suggestion.params.map((param, i) => (
-                      <span key={i} className="text-gray-400 ml-1">
+                      <span key={i} className="vt-chat-sugg-param">
                         [{param.name}]
                       </span>
                     ))}
                   </div>
                   {suggestion.help && (
-                    <div className="text-xs text-gray-400 mt-0.5" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                    <div className="vt-chat-sugg-help">
                       {suggestion.help}
                     </div>
                   )}
@@ -463,21 +437,6 @@ const Chat: React.FC<ChatProps> = ({ hudEditorOpen, primaryColor, previewMode = 
         </div>
       )}
 
-      <style>{`
-        .chat-scrollbar::-webkit-scrollbar {
-          width: 4px;
-        }
-        .chat-scrollbar::-webkit-scrollbar-track {
-          background: transparent;
-        }
-        .chat-scrollbar::-webkit-scrollbar-thumb {
-          background: ${primaryColor}40;
-          border-radius: 2px;
-        }
-        .chat-scrollbar::-webkit-scrollbar-thumb:hover {
-          background: ${primaryColor}60;
-        }
-      `}</style>
     </div>
   );
 };

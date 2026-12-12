@@ -1,0 +1,58 @@
+/* ============================================================================
+   Objets reçus / perdus — DA Voltre (refonte-ui/DA-VOLTRE.md)
+
+   Mêmes cases et même place, habillées comme les cases de l'inventaire v3 :
+   noir translucide + surface blanche, coins arrondis, sans bordure ni ombre.
+   Le signe (+ / −) dit si l'objet arrive ou part : plus de vert ni de rouge.
+   Un objet perdu est simplement plus pâle.
+   ============================================================================ */
+
+#root .invn-wrapper { font-family: var(--vt-font); gap: 8px; }
+
+#root .invn-item {
+  background: linear-gradient(var(--vt-surface), var(--vt-surface)), var(--vt-panel);
+  border: 0;
+  border-radius: 16px;
+  box-shadow: none;
+  animation: invnV3In 0.35s var(--vt-ease) both;
+  transition: opacity 220ms var(--vt-ease), transform 220ms var(--vt-ease);
+}
+#root .invn-item.invn-leaving { opacity: 0; transform: scale(0.94); }
+@keyframes invnV3In {
+  from { opacity: 0; transform: scale(0.9); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+#root .invn-content { border-radius: 16px; padding: 6px; }
+#root .invn-img {
+  width: 52%;
+  height: 52%;
+  margin-bottom: 16%;
+  filter: none;
+}
+#root .invn-remove .invn-img { opacity: 0.45; }
+
+/* Quantité : texte nu en haut à droite, comme dans l'inventaire */
+#root .invn-count {
+  top: 8px;
+  right: 10px;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+#root .invn-count-add { color: var(--vt-text); text-shadow: none; }
+#root .invn-count-remove { color: var(--vt-text-3); text-shadow: none; }
+
+#root .invn-label {
+  padding: 0 8px 10px;
+  background: none;
+  border-radius: 0 0 16px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vt-text);
+}
+#root .invn-remove .invn-label { color: var(--vt-text-3); }

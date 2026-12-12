@@ -1,10 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { generateAccentVars, hexToRgba } from '@/utils/accentColors';
-import {
-  User, Users, Scissors, ScanFace, Sparkles, Shirt,
-  Camera, ChevronLeft, ChevronRight, RotateCcw, Check,
-  X, Eye, Palette, MousePointer, Move
-} from 'lucide-react';
+import { Icon } from '@/kit';
 import { cacheImg, thumbImg, useCacheVersion } from '@shared/cacheVersion';
 import {
   CharacterCreatorProps, CreatorCategory, CreatorData, MaxValues,
@@ -12,6 +8,8 @@ import {
   FACE_SLIDERS, FaceSliderDef
 } from './types';
 import './CharacterCreator.css';
+import './CharacterCreatorV3.gen.css';
+import './CharacterCreatorV3.css';
 
 const GetParentResourceName = () => 'voltre-core';
 
@@ -70,12 +68,12 @@ const isValidBirthdate = (birthdate: string): boolean => {
 };
 
 const CATEGORIES: { key: CreatorCategory; image: string; label: string; desc: string; icon: React.ReactNode }[] = [
-  { key: 'identity', image: 'identity', label: 'Identité', desc: 'Sexe et état civil de votre personnage', icon: <User size={16} /> },
-  { key: 'heritage', image: 'heritage', label: 'Héritage', desc: 'Choisissez vos parents et la ressemblance', icon: <Users size={16} /> },
-  { key: 'hair', image: 'cheveux', label: 'Cheveux', desc: 'Coiffure, barbe, sourcils et couleurs', icon: <Scissors size={16} /> },
-  { key: 'face', image: 'visage', label: 'Visage', desc: 'Ajustez les traits de votre visage', icon: <ScanFace size={16} /> },
-  { key: 'appearance', image: 'appareance', label: 'Apparence', desc: 'Maquillage, pilosité et imperfections', icon: <Sparkles size={16} /> },
-  { key: 'outfits', image: 'outfits', label: 'Tenues', desc: 'Sélectionnez une tenue de départ', icon: <Shirt size={16} /> },
+  { key: 'identity', image: 'identity', label: 'Identité', desc: 'Sexe et état civil de votre personnage', icon: <Icon name="person" size={16} /> },
+  { key: 'heritage', image: 'heritage', label: 'Héritage', desc: 'Choisissez vos parents et la ressemblance', icon: <Icon name="group" size={16} /> },
+  { key: 'hair', image: 'cheveux', label: 'Cheveux', desc: 'Coiffure, barbe, sourcils et couleurs', icon: <Icon name="content_cut" size={16} /> },
+  { key: 'face', image: 'visage', label: 'Visage', desc: 'Ajustez les traits de votre visage', icon: <Icon name="face" size={16} /> },
+  { key: 'appearance', image: 'appareance', label: 'Apparence', desc: 'Maquillage, pilosité et imperfections', icon: <Icon name="auto_awesome" size={16} /> },
+  { key: 'outfits', image: 'outfits', label: 'Tenues', desc: 'Sélectionnez une tenue de départ', icon: <Icon name="apparel" size={16} /> },
 ];
 
 const CAMERA_VIEWS = [
@@ -189,7 +187,7 @@ const StyleGrid: React.FC<StyleGridProps> = ({ type, label, gender, value, max, 
               />
             </div>
             <span className="cc-style-index">{i}</span>
-            {value === i && <span className="cc-style-check"><Check size={11} /></span>}
+            {value === i && <span className="cc-style-check"><Icon name="check" size={11} /></span>}
           </button>
           );
         })}
@@ -267,11 +265,11 @@ const Stepper: React.FC<StepperProps> = ({ label, value, max, onChange }) => (
 const StepperRow: React.FC<{ value: number; max: number; onChange: (v: number) => void }> = ({ value, max, onChange }) => (
   <div className="cc-stepper">
     <button className="cc-stepper-btn" onClick={() => onChange(value <= 0 ? max : value - 1)}>
-      <ChevronLeft size={14} />
+      <Icon name="chevron_left" size={14} />
     </button>
     <div className="cc-stepper-display">{value}</div>
     <button className="cc-stepper-btn" onClick={() => onChange(value >= max ? 0 : value + 1)}>
-      <ChevronRight size={14} />
+      <Icon name="chevron_right" size={14} />
     </button>
   </div>
 );
@@ -348,6 +346,13 @@ const LOOK_TABS: SubTabDef[] = [
   { key: 'chesthair', label: 'Pilosité', maleOnly: true },
   { key: 'blemishes', label: 'Imperfections' },
 ];
+
+// Remplissage d'un curseur à deux sens (traits du visage) : la part en accent
+// va du milieu de la piste jusqu'à la poignée.
+const faceFill = (value: number, min: number, max: number): React.CSSProperties => {
+  const pos = ((value - min) / Math.max(max - min, 1)) * 100;
+  return { ['--cc-from' as any]: `${Math.min(50, pos)}%`, ['--cc-fill' as any]: `${Math.max(50, pos)}%` };
+};
 
 const CharacterCreator: React.FC<CharacterCreatorProps> = ({ visible, onClose, primaryColor, serverConfig }) => {
   const accent = primaryColor || '#646464';
@@ -796,10 +801,10 @@ const CharacterCreator: React.FC<CharacterCreatorProps> = ({ visible, onClose, p
         <div className="cc-section-title">Sexe</div>
         <div className="cc-gender-selector">
           <button className={`cc-gender-btn${gender === 'm' ? ' active' : ''}`} onClick={() => changeGender('m')}>
-            <User size={18} /> Homme
+            <Icon name="man" size={18} /> Homme
           </button>
           <button className={`cc-gender-btn${gender === 'f' ? ' active' : ''}`} onClick={() => changeGender('f')}>
-            <User size={18} /> Femme
+            <Icon name="woman" size={18} /> Femme
           </button>
         </div>
       </div>
@@ -867,7 +872,7 @@ const CharacterCreator: React.FC<CharacterCreatorProps> = ({ visible, onClose, p
             />
           </div>
           <span className="cc-style-index">{name}</span>
-          {selected === i && <span className="cc-style-check"><Check size={11} /></span>}
+          {selected === i && <span className="cc-style-check"><Icon name="check" size={11} /></span>}
         </button>
       ))}
     </div>
@@ -892,6 +897,7 @@ const CharacterCreator: React.FC<CharacterCreatorProps> = ({ visible, onClose, p
           </div>
           <input
             type="range" className="cc-slider" min={0} max={100} value={faceMix}
+            style={{ ['--cc-fill' as any]: `${faceMix}%` }}
             onChange={e => changeFaceMix(Number(e.target.value))}
           />
         </div>
@@ -902,6 +908,7 @@ const CharacterCreator: React.FC<CharacterCreatorProps> = ({ visible, onClose, p
           </div>
           <input
             type="range" className="cc-slider" min={0} max={45} value={skinMix}
+            style={{ ['--cc-fill' as any]: `${(skinMix / 45) * 100}%` }}
             onChange={e => changeSkinMix(Number(e.target.value))}
           />
         </div>
@@ -966,6 +973,7 @@ const CharacterCreator: React.FC<CharacterCreatorProps> = ({ visible, onClose, p
             type="range" className="cc-slider"
             min={0} max={maxValues.eyeColor} step={1}
             value={eyeColor}
+            style={{ ['--cc-fill' as any]: `${(eyeColor / Math.max(maxValues.eyeColor, 1)) * 100}%` }}
             onChange={e => changeEyeColor(Number(e.target.value))}
           />
         </div>
@@ -979,6 +987,7 @@ const CharacterCreator: React.FC<CharacterCreatorProps> = ({ visible, onClose, p
               type="range" className="cc-slider"
               min={slider.min} max={slider.max} step={slider.step}
               value={faceValues[slider.key] ?? 0}
+              style={faceFill(faceValues[slider.key] ?? 0, slider.min, slider.max)}
               onChange={e => changeFaceSlider(slider.key, Number(e.target.value))}
             />
           </div>
@@ -1105,7 +1114,7 @@ const CharacterCreator: React.FC<CharacterCreatorProps> = ({ visible, onClose, p
       <div className="cc-content-header">
         <div className="cc-content-header-left">
           <button className="cc-back-btn" onClick={goPreviousStep} title="Retour" disabled={isFirstStep}>
-            <ChevronLeft size={16} />
+            <Icon name="chevron_left" size={16} />
             <span>Retour</span>
           </button>
           <div className="cc-content-header-info">
@@ -1126,7 +1135,7 @@ const CharacterCreator: React.FC<CharacterCreatorProps> = ({ visible, onClose, p
             ))}
           </div>
           <button className="cc-icon-btn cc-reset" title="Réinitialiser" onClick={handleReset}>
-            <RotateCcw size={14} />
+            <Icon name="undo" size={14} />
           </button>
         </div>
       </div>
@@ -1157,7 +1166,7 @@ const CharacterCreator: React.FC<CharacterCreatorProps> = ({ visible, onClose, p
 
       <div className="cc-add-bar">
         <button className="cc-add-btn" onClick={goNextStep}>
-          {isLastStep ? <Check size={16} /> : <ChevronRight size={16} />}
+          {isLastStep ? <Icon name="check" size={16} /> : <Icon name="chevron_right" size={16} />}
           {isLastStep ? 'Valider le personnage' : 'Suivant'}
         </button>
       </div>
@@ -1167,7 +1176,7 @@ const CharacterCreator: React.FC<CharacterCreatorProps> = ({ visible, onClose, p
   return (
     <div
       className={overlayClass}
-      style={{ ...ccAccentVars, ...ccBrandVars } as React.CSSProperties}
+      style={{ ...ccAccentVars, ...ccBrandVars, '--vt-accent': accent } as React.CSSProperties}
       onMouseDown={handleMouseDown}
       onMouseMove={handleMouseMove}
       onMouseUp={handleMouseUp}
@@ -1184,7 +1193,7 @@ const CharacterCreator: React.FC<CharacterCreatorProps> = ({ visible, onClose, p
 
       {/* Rotation Hint */}
       <div className={`cc-rotation-hint${!rotationHintVisible ? ' cc-hint-hidden' : ''}`}>
-        <Move size={16} />
+        <Icon name="open_with" size={16} />
         Cliquez et glissez pour tourner votre personnage
       </div>
 

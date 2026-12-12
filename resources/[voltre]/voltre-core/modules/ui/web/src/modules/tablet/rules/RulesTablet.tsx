@@ -1,16 +1,11 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
-import {
-  X, Search, BookOpen, ShoppingBag, Monitor, Theater,
-  Shield, Siren, HeartPulse, Building2, Skull, Banknote,
-  FlaskConical, Users, ChevronRight,
-  AlertTriangle, CheckCircle2, XCircle, Info, FileText,
-  Scroll, Video, HeartHandshake, Sword, MapPin
-} from 'lucide-react';
+import { Icon, useScreenScale } from '@/kit';
+import TabletShell from '@/kit/TabletShell';
 import { generateAccentVars } from '@/utils/accentColors';
 import { RulesCategory, RuleSection, RuleItem, RuleSubsection } from './types';
 import './RulesTablet.css';
-
-
+import './RulesTabletV3.gen.css';
+import './RulesTabletV3.css';
 
 const GetParentResourceName = () => 'voltre-core';
 
@@ -313,23 +308,31 @@ interface RulesTabletProps {
 }
 
 const iconMap: Record<string, React.ReactNode> = {
-  scroll: <Scroll size={18} />,
-  book: <BookOpen size={18} />,
-  shopping: <ShoppingBag size={18} />,
-  monitor: <Monitor size={18} />,
-  theater: <Theater size={18} />,
-  video: <Video size={18} />,
-  skull: <Skull size={18} />,
-  building: <Building2 size={18} />,
-  shield: <Shield size={18} />,
-  siren: <Siren size={18} />,
-  ambulance: <HeartPulse size={18} />,
-  sword: <Sword size={18} />,
-  users: <Users size={18} />,
-  banknote: <Banknote size={18} />,
-  flask: <FlaskConical size={18} />,
-  handshake: <HeartHandshake size={18} />,
-  map: <MapPin size={18} />,
+  scroll: <Icon name="history_edu" size={18} />,
+  book: <Icon name="menu_book" size={18} />,
+  shopping: <Icon name="shopping_bag" size={18} />,
+  monitor: <Icon name="desktop_windows" size={18} />,
+  theater: <Icon name="theater_comedy" size={18} />,
+  video: <Icon name="videocam" size={18} />,
+  skull: <Icon name="skull" size={18} />,
+  building: <Icon name="apartment" size={18} />,
+  shield: <Icon name="shield" size={18} />,
+  siren: <Icon name="e911_emergency" size={18} />,
+  ambulance: <Icon name="monitor_heart" size={18} />,
+  sword: <Icon name="swords" size={18} />,
+  users: <Icon name="group" size={18} />,
+  banknote: <Icon name="payments" size={18} />,
+  flask: <Icon name="science" size={18} />,
+  handshake: <Icon name="volunteer_activism" size={18} />,
+  map: <Icon name="location_on" size={18} />,
+};
+
+// Barre du cadre : une app par catégorie (libellé de 10 caractères au plus)
+const CATEGORY_APPS: Record<string, { court: string; icon: string }> = {
+  global: { court: 'Global', icon: 'history_edu' },
+  roleplay: { court: 'Roleplay', icon: 'theater_comedy' },
+  entreprises: { court: 'Entreprise', icon: 'apartment' },
+  illegal: { court: 'Illégal', icon: 'skull' },
 };
 
 const allSections = RULES_DATA.flatMap(cat =>
@@ -350,6 +353,7 @@ const RulesTablet: React.FC<RulesTabletProps> = ({ visible, onClose, primaryColo
   const [hiding, setHiding] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const screenScale = useScreenScale();
 
   useEffect(() => {
     if (!visible) {
@@ -428,7 +432,9 @@ const RulesTablet: React.FC<RulesTabletProps> = ({ visible, onClose, primaryColo
   const navigateToSection = (sectionId: string) => {
     setActiveSectionId(sectionId);
     setSearchQuery('');
-    if (contentRef.current) contentRef.current.scrollTop = 0;
+    // Le contenu défile dans le cadre : on remonte en haut
+    const scroller = contentRef.current?.closest('.vt-tablet-content');
+    if (scroller) scroller.scrollTop = 0;
   };
 
   const highlightText = (text: string, query: string) => {
@@ -442,13 +448,13 @@ const RulesTablet: React.FC<RulesTabletProps> = ({ visible, onClose, primaryColo
 
   const renderRuleIcon = (type: RuleItem['type']) => {
     switch (type) {
-      case 'forbidden': return <XCircle size={14} className="rule-icon rule-icon-forbidden" />;
-      case 'allowed': return <CheckCircle2 size={14} className="rule-icon rule-icon-allowed" />;
-      case 'warning': return <AlertTriangle size={14} className="rule-icon rule-icon-warning" />;
-      case 'sanction': return <AlertTriangle size={14} className="rule-icon rule-icon-sanction" />;
-      case 'example': return <FileText size={14} className="rule-icon rule-icon-example" />;
-      case 'note': return <Info size={14} className="rule-icon rule-icon-note" />;
-      case 'sub': return <ChevronRight size={14} className="rule-icon rule-icon-sub" />;
+      case 'forbidden': return <Icon name="cancel" size={14} className="rule-icon rule-icon-forbidden" />;
+      case 'allowed': return <Icon name="check_circle" size={14} className="rule-icon rule-icon-allowed" />;
+      case 'warning': return <Icon name="warning" size={14} className="rule-icon rule-icon-warning" />;
+      case 'sanction': return <Icon name="warning" size={14} className="rule-icon rule-icon-sanction" />;
+      case 'example': return <Icon name="description" size={14} className="rule-icon rule-icon-example" />;
+      case 'note': return <Icon name="info" size={14} className="rule-icon rule-icon-note" />;
+      case 'sub': return <Icon name="chevron_right" size={14} className="rule-icon rule-icon-sub" />;
       default: return <div className="rule-bullet" />;
     }
   };
@@ -497,7 +503,7 @@ const RulesTablet: React.FC<RulesTabletProps> = ({ visible, onClose, primaryColo
     if (searchResults.length === 0) {
       return (
         <div className="rules-no-results">
-          <Search size={48} strokeWidth={1} />
+          <Icon name="search" size={48} />
           <p>Aucun résultat pour "<strong>{searchQuery}</strong>"</p>
           <span>Essayez avec d'autres termes</span>
         </div>
@@ -524,14 +530,14 @@ const RulesTablet: React.FC<RulesTabletProps> = ({ visible, onClose, primaryColo
               className="rules-search-group-header"
               onClick={() => navigateToSection(group.section.id)}
             >
-              <div className="rules-search-group-badge" style={{ background: group.section.color }}>
-                {iconMap[group.section.icon] || <BookOpen size={14} />}
+              <div className="rules-search-group-badge">
+                {iconMap[group.section.icon] || <Icon name="menu_book" size={14} />}
               </div>
               <div className="rules-search-group-info">
                 <span className="rules-search-group-cat">{group.category.label}</span>
                 <span className="rules-search-group-title">{group.section.title}</span>
               </div>
-              <ChevronRight size={16} />
+              <Icon name="chevron_right" size={16} />
             </div>
             <div className="rules-search-group-rules">
               {group.rules.map((rule, j) => renderRule(rule, j, searchQuery))}
@@ -544,99 +550,69 @@ const RulesTablet: React.FC<RulesTabletProps> = ({ visible, onClose, primaryColo
 
   if (!visible) return null;
 
+  const currentCategory = RULES_DATA.find(c => c.id === currentSection?.categoryId) || RULES_DATA[0];
+
   return (
-    <div className={`rules-overlay ${hiding ? 'rules-hiding' : ''}`}>
-      <div className="rules-container" style={{ ...rulesAccentVars, ...rulesBrandVars } as React.CSSProperties}>
-        {/* Sidebar */}
-        <div className="rules-sidebar">
-          {/* Brand Hero Header */}
-          <div className="rules-brand-hero">
-            <div className="rules-brand-hero-inner">
-              {brandLogo && (
-                <img src={brandLogo} alt="" className="rules-brand-logo" />
-              )}
-              <div className="rules-brand-hero-text">
-                <h1>{serverConfig?.serverName || 'Voltre'}</h1>
-                <p>Règlement</p>
-              </div>
-            </div>
-          </div>
-
-          <nav className="rules-sidebar-nav">
-            {RULES_DATA.map(cat => (
-              <div key={cat.id} className="rules-nav-category">
-                {cat.sections.map(sec => (
-                  <button
-                    key={sec.id}
-                    className={`rules-sidebar-item ${activeSectionId === sec.id && !searchQuery ? 'active' : ''}`}
-                    onClick={() => navigateToSection(sec.id)}
-                  >
-                    {activeSectionId === sec.id && !searchQuery && <div className="rules-sidebar-indicator" style={{ background: accentColor }} />}
-                    {iconMap[sec.icon] || <BookOpen size={16} />}
-                    <span>{sec.title.replace(/^[IVX]+\.\s*/, '')}</span>
-                    <ChevronRight size={14} className="rules-sidebar-arrow" />
-                  </button>
-                ))}
-              </div>
-            ))}
-          </nav>
-
-          <div className="rules-sidebar-footer">
-            <button className="rules-close-sidebar-btn" onClick={handleClose}>
-              <X size={16} />
-              <span>Fermer</span>
+    <TabletShell
+      className="rules-v3"
+      apps={RULES_DATA.map(cat => ({ id: cat.id, label: CATEGORY_APPS[cat.id]?.court || cat.label, icon: CATEGORY_APPS[cat.id]?.icon || 'menu_book' }))}
+      active={currentCategory.id}
+      onSelect={(id) => {
+        const cat = RULES_DATA.find(c => c.id === id);
+        if (cat?.sections[0]) navigateToSection(cat.sections[0].id);
+      }}
+      logo={brandLogo || undefined}
+      eyebrow={<>{serverConfig?.serverName || 'Voltre'} · {currentCategory.label}</>}
+      title={searchQuery ? 'Recherche' : (currentSection?.title.replace(/^[IVX]+\.\s*/, '') || 'Règlement')}
+      headerRight={
+        <div className="rules-search">
+          <Icon name="search" />
+          <input
+            ref={searchInputRef}
+            type="text"
+            placeholder="Rechercher (Ctrl+F)"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+          {searchQuery && (
+            <button className="rules-search-clear" onClick={() => setSearchQuery('')}>
+              <Icon name="close" />
             </button>
-          </div>
+          )}
         </div>
-
-        {/* Content */}
-        <div className="rules-content" ref={contentRef}>
-          {/* Ambient gradient tint */}
-          {/* <div
-            className="rules-brand-ambient"
-            style={{
-              background: `radial-gradient(circle at 0% 0%, ${accentColor}44 0%, transparent 55%)`,
-            }}
-            aria-hidden
-          /> */}
-          <div className="rules-content-header">
-            <div className="rules-content-header-info">
-              {searchQuery ? (
-                <h2>Recherche</h2>
-              ) : currentSection ? (
-                <>
-                  <span className="rules-content-header-cat">{currentSection.categoryLabel}</span>
-                  <h2>{currentSection.title}</h2>
-                </>
-              ) : null}
-            </div>
-            <div className="rules-search">
-              <Search size={16} />
-              <input
-                ref={searchInputRef}
-                type="text"
-                placeholder="Rechercher... (Ctrl+F)"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
-              {searchQuery && (
-                <button className="rules-search-clear" onClick={() => setSearchQuery('')}>
-                  <X size={14} />
-                </button>
-              )}
-            </div>
+      }
+      hiding={hiding}
+      accent={accentColor}
+    >
+      <div
+        className="rules-v3-legacy"
+        ref={contentRef}
+        style={{ zoom: screenScale, ...rulesAccentVars, ...rulesBrandVars } as React.CSSProperties}
+      >
+        {/* Sections de la catégorie : onglets */}
+        {!searchQuery && currentCategory.sections.length > 1 && (
+          <div className="rules-v3-tabs">
+            {currentCategory.sections.map(sec => (
+              <button
+                key={sec.id}
+                className={`rules-v3-tab ${activeSectionId === sec.id ? 'active' : ''}`}
+                onClick={() => navigateToSection(sec.id)}
+              >
+                {sec.title.replace(/^[IVX]+\.\s*/, '')}
+              </button>
+            ))}
           </div>
+        )}
 
-          <div className="rules-content-body">
-            {searchQuery ? (
-              renderSearchResults()
-            ) : (
-              renderCurrentSection()
-            )}
-          </div>
+        <div className="rules-content-body">
+          {searchQuery ? (
+            renderSearchResults()
+          ) : (
+            renderCurrentSection()
+          )}
         </div>
       </div>
-    </div>
+    </TabletShell>
   );
 };
 

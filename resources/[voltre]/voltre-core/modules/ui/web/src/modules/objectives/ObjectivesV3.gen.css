@@ -1,0 +1,53 @@
+/* Généré par refonte-ui/outils/neutralise.py depuis Objectives.css — surcharge DA Voltre (11/12/2026). Retouches à la main en bas du fichier. */
+
+#root .obj-container {
+  font-family: var(--vt-font);
+}
+
+#root .obj-title {
+  text-shadow: none;
+}
+
+#root .obj-progress-text {
+  text-shadow: none;
+}
+
+#root .obj-progress-text span {
+  color: var(--vt-text);
+}
+
+#root .obj-progress-fill {
+  box-shadow: none;
+  color: var(--vt-on-accent);
+}
+
+#root .obj-step-title {
+  text-shadow: none;
+}
+
+#root .obj-step-desc {
+  text-shadow: none;
+}
+
+#root .obj-completed-icon {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+}
+
+#root .obj-completed-text {
+  color: var(--vt-text);
+  text-shadow: none;
+}
+
+#root .obj-completed-sub {
+  text-shadow: none;
+}
+
+#root .obj-skip-info {
+  border-color: transparent;
+}
+
+#root .obj-skip-command {
+  font-family: var(--vt-font);
+  color: var(--vt-text);
+}

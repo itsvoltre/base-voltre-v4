@@ -1,0 +1,309 @@
+/* Généré par refonte-ui/outils/neutralise.py depuis Tutorial.css — surcharge DA Voltre (11/12/2026). Retouches à la main en bas du fichier. */
+
+#root .tutorial-container {
+  background: var(--vt-surface);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#root .tutorial-sidebar {
+  border-right-color: transparent;
+}
+
+#root .tutorial-sidebar-header {
+  border-bottom-color: transparent;
+}
+
+#root .tutorial-sidebar-progress {
+  border-bottom-color: transparent;
+}
+
+#root .tutorial-sidebar-progress-fill {
+  color: var(--vt-on-accent);
+}
+
+#root .tutorial-sidebar-progress-text {
+  color: var(--vt-text);
+}
+
+#root .tutorial-sidebar-step.completed .tutorial-sidebar-step-icon {
+  color: var(--vt-text);
+}
+
+#root .tutorial-sidebar-footer {
+  border-top-color: transparent;
+}
+
+#root .tutorial-skip-btn {
+  font-family: var(--vt-font);
+}
+
+#root .tutorial-skip-btn:hover {
+  background: var(--vt-surface-hover);
+}
+
+#root .tutorial-content-header {
+  border-bottom-color: transparent;
+}
+
+#root .tutorial-content-header-icon {
+  color: var(--vt-text);
+}
+
+#root .tutorial-content-actions {
+  border-top-color: transparent;
+}
+
+#root .tutorial-action-btn {
+  font-family: var(--vt-font);
+}
+
+#root .tutorial-action-btn.primary {
+  box-shadow: none;
+  color: var(--vt-on-accent);
+}
+
+#root .tutorial-action-btn.primary:hover {
+  box-shadow: none;
+}
+
+#root .tutorial-action-btn.secondary {
+  border-color: transparent;
+}
+
+#root .tutorial-action-btn.danger {
+  border-color: transparent;
+}
+
+#root .tutorial-feature-card {
+  border-color: transparent;
+}
+
+#root .tutorial-feature-card:hover {
+  border-color: transparent;
+}
+
+#root .tutorial-feature-card svg {
+  color: var(--vt-text);
+}
+
+#root .tutorial-info-block {
+  border-color: transparent;
+}
+
+#root .tutorial-info-block.highlight {
+  border-color: transparent;
+  background: var(--vt-surface);
+}
+
+#root .tutorial-info-block h3 {
+  color: var(--vt-text);
+  font-family: var(--vt-font);
+}
+
+#root .tutorial-info-block h3 svg {
+  color: var(--vt-text);
+}
+
+#root .tutorial-info-block ul li::before {
+  color: var(--vt-text);
+}
+
+#root .tutorial-rules-summary {
+  background: var(--vt-surface);
+  border-color: transparent;
+}
+
+#root .tutorial-rules-summary h3 {
+  color: var(--vt-text);
+  font-family: var(--vt-font);
+}
+
+#root .tutorial-rule-card {
+  border-color: transparent;
+}
+
+#root .tutorial-rule-header svg {
+  color: var(--vt-text);
+}
+
+#root .tutorial-tip {
+  font-family: var(--vt-font);
+}
+
+#root .tutorial-tip svg {
+  color: var(--vt-text);
+}
+
+#root .tutorial-tip code,
+#root .tutorial-info-block code {
+  color: var(--vt-text);
+  font-family: var(--vt-font);
+}
+
+#root .tutorial-tip kbd,
+#root .tutorial-info-block kbd,
+#root .tutorial-content-section kbd {
+  border-color: transparent;
+  font-family: var(--vt-font);
+  box-shadow: none;
+}
+
+#root .tutorial-keybind {
+  border-color: transparent;
+}
+
+#root .tutorial-keybind strong {
+  font-family: var(--vt-font);
+}
+
+#root .tutorial-keybind span {
+  font-family: var(--vt-font);
+}
+
+#root .tutorial-path-card {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+#root .tutorial-path-card.legal::before {
+  background: var(--vt-surface);
+}
+
+#root .tutorial-path-card.illegal::before {
+  background: var(--vt-surface);
+}
+
+#root .tutorial-path-card.legal:hover {
+  border-color: transparent;
+  background: var(--vt-surface-hover);
+}
+
+#root .tutorial-path-card.illegal:hover {
+  border-color: transparent;
+  background: var(--vt-surface-hover);
+}
+
+#root .tutorial-path-card.legal .tutorial-path-card-icon {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+}
+
+#root .tutorial-path-card.illegal .tutorial-path-card-icon {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+}
+
+#root .tutorial-path-card h3 {
+  color: var(--vt-text);
+}
+
+#root .tutorial-illegal-feature {
+  border-color: transparent;
+}
+
+#root .tutorial-illegal-feature > svg {
+  color: var(--vt-text);
+}
+
+#root .tutorial-illegal-feature strong {
+  font-family: var(--vt-font);
+}
+
+#root .tutorial-discord-link svg {
+  color: var(--vt-text);
+}
+
+#root .tutorial-step-preview-item {
+  border-color: transparent;
+}
+
+#root .tutorial-step-number {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+  font-family: var(--vt-font);
+}
+
+#root .tutorial-step-preview-item strong {
+  font-family: var(--vt-font);
+}
+
+#root .tutorial-list li::before {
+  color: var(--vt-text);
+}
+
+#root .tutorial-complete-trophy-ring {
+  background: var(--vt-surface);
+  border-color: transparent;
+  color: var(--vt-text);
+}
+
+#root .tutorial-complete-trophy-glow {
+  background: var(--vt-surface);
+}
+
+#root .tutorial-complete-achievement {
+  border-color: transparent;
+}
+
+#root .tutorial-complete-achievement-icon {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+}
+
+#root .tutorial-complete-achievement-info strong {
+  font-family: var(--vt-font);
+}
+
+#root .tutorial-complete-achievement-info span {
+  font-family: var(--vt-font);
+}
+
+#root .tutorial-complete-check {
+  color: var(--vt-text);
+}
+
+#root .tutorial-complete-nextsteps h3 {
+  font-family: var(--vt-font);
+}
+
+#root .tutorial-complete-nextsteps h3 svg {
+  color: var(--vt-text);
+}
+
+#root .tutorial-complete-nextstep-card {
+  border-color: transparent;
+}
+
+#root .tutorial-complete-nextstep-card:hover {
+  border-color: transparent;
+}
+
+#root .tutorial-complete-nextstep-card > svg {
+  color: var(--vt-text);
+}
+
+#root .tutorial-complete-nextstep-card strong {
+  font-family: var(--vt-font);
+}
+
+#root .tutorial-complete-nextstep-card kbd {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+#root .tutorial-job-card {
+  border-color: transparent;
+}
+
+#root .tutorial-job-card:hover {
+  border-color: transparent;
+}
+
+#root .tutorial-job-header svg {
+  color: var(--vt-text);
+}
+
+#root .tutorial-job-header strong {
+  font-family: var(--vt-font);
+}

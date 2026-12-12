@@ -1,9 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { generateAccentVars } from '@/utils/accentColors';
 import { hudPositionManager } from '../../utils/hudPositionManager';
 import { getAnchorTransform } from '../../utils/anchorPositioning';
 import { HUD_MODULES } from '../hud-editor/HUDModulesConfig';
+import { Icon } from '@/kit';
 import './PlayerInfo.css';
+
+/*
+ * Infos joueur : bandeau de pastilles (piste B, choisie par Voltre le 11/12/2026,
+ * seule présentation disponible). Une ligne en haut de l'écran : métier, groupe,
+ * argent (liquide, banque, sale), puis l'ID et le logo du serveur au bord.
+ * Le groupe et l'argent sale n'apparaissent que si le joueur en a.
+ */
 
 interface PlayerInfoProps {
   serverConfig: {
@@ -12,7 +19,7 @@ interface PlayerInfoProps {
     serverIcon: string;
     serverDiscord: string;
   };
-  primaryColor: string;
+  primaryColor?: string;
   hudEditorOpen?: boolean;
   previewMode?: boolean;
   previewPosition?: { x: number; y: number };
@@ -27,9 +34,9 @@ interface PlayerInfoProps {
 interface PlayerData {
   firstName: string;
   lastName: string;
-  uniqueId: string;
   tempId: string;
   money: number;
+  bank: number;
   dirtyMoney: number;
   job: string;
   jobGrade: string;
@@ -37,128 +44,101 @@ interface PlayerData {
   illegalGrade: string;
 }
 
-const formatMoney = (amount: number): string => {
-  return amount.toLocaleString('en-US');
+const PREVIEW_DATA: PlayerData = {
+  firstName: 'Tony',
+  lastName: 'Vega',
+  tempId: '12',
+  money: 13757,
+  bank: 52480,
+  dirtyMoney: 80315,
+  job: 'Mécano',
+  jobGrade: "Chef d'atelier",
+  illegalGroup: 'The Families',
+  illegalGrade: 'Soldat',
 };
+
+const EMPTY_DATA: PlayerData = {
+  firstName: '',
+  lastName: '',
+  tempId: '',
+  money: 0,
+  bank: 0,
+  dirtyMoney: 0,
+  job: 'Citoyen',
+  jobGrade: '',
+  illegalGroup: '',
+  illegalGrade: '',
+};
+
+const formatMoney = (amount: number): string => `${Math.round(amount || 0).toLocaleString('fr-FR')} $`;
 
 const PlayerInfo: React.FC<PlayerInfoProps> = ({
   serverConfig,
-  primaryColor,
   hudEditorOpen = false,
   previewMode = false,
-  previewPosition,
   previewAnchor,
-  globalConfig,
 }) => {
-  const [visible, setVisible] = useState(previewMode);
-  const [show, setShow] = useState(previewMode);
+  const [visible, setVisible] = useState(true);
+  const [show, setShow] = useState(true);
   const [actualPosition, setActualPosition] = useState<{ x: number; y: number; anchor: string } | null>(null);
-  const [playerData, setPlayerData] = useState<PlayerData>(
-    previewMode
-      ? {
-        firstName: 'John',
-        lastName: 'Doe',
-        uniqueId: '1057',
-        tempId: '42',
-        money: 12500,
-        dirtyMoney: 3200,
-        job: 'Police',
-        jobGrade: 'Capitaine',
-        illegalGroup: 'Cartel',
-        illegalGrade: 'Boss',
-      }
-      : {
-        firstName: '',
-        lastName: '',
-        uniqueId: '',
-        tempId: '',
-        money: 0,
-        dirtyMoney: 0,
-        job: 'Citoyen',
-        jobGrade: '',
-        illegalGroup: '',
-        illegalGrade: '',
-      }
-  );
+  const [data, setData] = useState<PlayerData>(previewMode ? PREVIEW_DATA : EMPTY_DATA);
 
-  const effectivePrimaryColor = globalConfig?.primaryColor || primaryColor || serverConfig.serverColor || '#646464';
-
-  // Show/hide with animation delay
+  // Apparition et disparition avec le délai de l'animation
   useEffect(() => {
-    if (visible || previewMode) {
-      setShow(true);
-    } else {
-      const t = setTimeout(() => setShow(false), 350);
-      return () => clearTimeout(t);
-    }
+    if (previewMode) { setShow(true); setVisible(true); return; }
+    if (visible) { setShow(true); return; }
+    const t = setTimeout(() => setShow(false), 300);
+    return () => clearTimeout(t);
   }, [visible, previewMode]);
 
-  // Load position from HUD position manager
+  // Position enregistrée dans l'éditeur du HUD
   useEffect(() => {
     if (previewMode) return;
-
     const readPositionFromStorage = () => {
       try {
         const saved = localStorage.getItem('hudLayout');
-        if (saved) {
-          const layout = JSON.parse(saved);
-          const mod = layout.find((m: any) => m.id === 'player_info');
-          if (mod) {
-            setActualPosition({
-              x: mod.position.x,
-              y: mod.position.y,
-              anchor: mod.anchor || 'top-right',
-            });
-          }
-        }
-      } catch (e) { }
+        if (!saved) return;
+        const mod = JSON.parse(saved).find((m: any) => m.id === 'player_info');
+        if (mod) setActualPosition({ x: mod.position.x, y: mod.position.y, anchor: mod.anchor || 'top-right' });
+      } catch (e) { /* mise en page illisible : position par défaut */ }
     };
-
     hudPositionManager.onReady(() => {
       const savedPos = hudPositionManager.getPosition('player_info');
-      if (savedPos) {
-        setActualPosition(savedPos);
-      }
+      if (savedPos) setActualPosition(savedPos);
     });
-
     window.addEventListener('hudLayoutChanged', readPositionFromStorage);
     return () => window.removeEventListener('hudLayoutChanged', readPositionFromStorage);
   }, [previewMode]);
 
-  // Listen for NUI messages
+  // Messages NUI (mêmes champs qu'avant, plus `bank`)
   useEffect(() => {
     if (previewMode) return;
-
     const handleMessage = (event: MessageEvent) => {
-      const data = event.data;
-
-      switch (data.action || data.type) {
+      const d = event.data;
+      switch (d.action || d.type) {
         case 'playerInfo':
-          setPlayerData({
-            firstName: data.firstName || '',
-            lastName: data.lastName || '',
-            uniqueId: data.uniqueId || '',
-            tempId: data.tempId || '',
-            money: data.money || 0,
-            dirtyMoney: data.dirtyMoney || 0,
-            job: data.job || 'Citoyen',
-            jobGrade: data.jobGrade || '',
-            illegalGroup: data.illegalGroup || '',
-            illegalGrade: data.illegalGrade || '',
+          setData({
+            firstName: d.firstName || '',
+            lastName: d.lastName || '',
+            tempId: d.tempId || '',
+            money: d.money || 0,
+            bank: d.bank || 0,
+            dirtyMoney: d.dirtyMoney || 0,
+            job: d.job || 'Citoyen',
+            jobGrade: d.jobGrade || '',
+            illegalGroup: d.illegalGroup || '',
+            illegalGrade: d.illegalGrade || '',
           });
           setVisible(true);
           break;
-
         case 'show':
           setVisible(true);
           break;
-
         case 'pause':
           setVisible(false);
           break;
       }
     };
-
     window.addEventListener('message', handleMessage);
     return () => window.removeEventListener('message', handleMessage);
   }, [previewMode]);
@@ -167,111 +147,61 @@ const PlayerInfo: React.FC<PlayerInfoProps> = ({
   if (hudEditorOpen && !previewMode) return null;
 
   const defaultConfig = HUD_MODULES.find(m => m.id === 'player_info');
-  const positionStyle = previewMode
-    ? {
-      position: 'relative' as const,
-      left: 0,
-      top: 0,
-      transform: 'none',
-    }
+  const positionStyle: React.CSSProperties = previewMode
+    ? { position: 'relative', left: 0, top: 0, transform: 'none' }
     : actualPosition
-      ? {
-        position: 'fixed' as const,
-        left: `${actualPosition.x}%`,
-        top: `${actualPosition.y}%`,
-        transform: getAnchorTransform(actualPosition.anchor as any),
-      }
+      ? { position: 'fixed', left: `${actualPosition.x}%`, top: `${actualPosition.y}%`, transform: getAnchorTransform(actualPosition.anchor as any) }
       : defaultConfig
-        ? {
-          position: 'fixed' as const,
-          left: `${defaultConfig.defaultPosition.x}%`,
-          top: `${defaultConfig.defaultPosition.y}%`,
-          transform: getAnchorTransform(defaultConfig.anchor as any),
-        }
-        : {
-          position: 'fixed' as const,
-          right: '20px',
-          top: '20px',
-        };
+        ? { position: 'fixed', left: `${defaultConfig.defaultPosition.x}%`, top: `${defaultConfig.defaultPosition.y}%`, transform: getAnchorTransform(defaultConfig.anchor as any) }
+        : { position: 'fixed', right: '20px', top: '20px' };
 
-  const animClass = (visible || previewMode) ? 'pinfo-showing' : 'pinfo-hiding';
-
-  const fullName = `${playerData.firstName} ${playerData.lastName}`.trim() || '—';
+  const anchor = previewAnchor || actualPosition?.anchor || defaultConfig?.anchor || 'top-right';
+  const leftAnchored = anchor.includes('left');
+  const hasGroup = !!data.illegalGroup && data.illegalGroup !== 'unemployed2';
+  const job = data.jobGrade ? `${data.job} · ${data.jobGrade}` : data.job;
 
   return (
-    <div
-      style={{
-        ...positionStyle,
-        zIndex: 100,
-      }}
-    >
-      <div
-        className={`pinfo-container ${animClass}`}
-        style={{
-          ['--server-color' as any]: effectivePrimaryColor,
-          ...generateAccentVars('--pinfo-accent', effectivePrimaryColor),
-        }}
-      >
-        <div className="pinfo-panel">
-          {/* Header — server name + logo */}
-          <div className="pinfo-header">
-            {serverConfig?.serverIcon && (
-              <img
-                src={serverConfig.serverIcon}
-                alt=""
-                className="pinfo-logo"
-                onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
-              />
-            )}
-            <span className="pinfo-server-name">{serverConfig?.serverName || 'Server'}</span>
-          </div>
+    <div className="pinfo-outer" style={{ ...positionStyle, width: 'max-content', zIndex: 100 }}>
+      <div className={`pib ${visible || previewMode ? 'pib-in' : 'pib-out'} ${leftAnchored ? 'pib-left' : ''}`}>
+        <div className="pib-chip">
+          <Icon name="work" className="pib-icon" />
+          <span className="pib-text">{job}</span>
+        </div>
 
-          {/* Identity & IDs */}
-          <div className="pinfo-fixed-rows">
-            <div className="pinfo-row">
-              <span className="pinfo-row-label">IDENTITÉ</span>
-              <span className="pinfo-row-value">{fullName}</span>
-            </div>
-            <div className="pinfo-row">
-              <span className="pinfo-row-label"></span>
-              <span className="pinfo-row-value">
-                <span className="pinfo-row-label" style={{ fontSize: '9px', marginRight: '4px' }}>ID</span>
-                <span>{playerData.tempId || '—'}</span>
-                <span style={{ color: 'rgba(255,255,255,0.1)', margin: '0 6px' }}>|</span>
-                <span className="pinfo-row-label" style={{ fontSize: '9px', marginRight: '4px' }}>UNIQUE</span>
-                <span style={{ color: effectivePrimaryColor }}>{playerData.uniqueId || '—'}</span>
-              </span>
-            </div>
+        {hasGroup && (
+          <div className="pib-chip">
+            <Icon name="flag" className="pib-icon" />
+            <span className="pib-text">{data.illegalGroup}</span>
           </div>
+        )}
 
-          {/* Separator below IDs */}
-          <div className="pinfo-separator" />
+        <div className="pib-chip pib-money">
+          <span className="pib-amount">
+            <Icon name="payments" className="pib-icon" />
+            <span className="pib-value">{formatMoney(data.money)}</span>
+          </span>
+          <span className="pib-amount">
+            <Icon name="account_balance" className="pib-icon" />
+            <span className="pib-value">{formatMoney(data.bank)}</span>
+          </span>
+          {data.dirtyMoney > 0 && (
+            <span className="pib-amount">
+              <span className="pib-label">Sale</span>
+              <span className="pib-value">{formatMoney(data.dirtyMoney)}</span>
+            </span>
+          )}
+        </div>
 
-          {/* Job & Money info */}
-          <div className="pinfo-fixed-rows">
-            <div className="pinfo-row">
-              <span className="pinfo-row-label">METIER</span>
-              <span className="pinfo-row-value">{playerData.job}</span>
-            </div>
-            {playerData.illegalGroup && playerData.illegalGroup !== 'unemployed2' && (
-              <div className="pinfo-row">
-                <span className="pinfo-row-label">GROUPE</span>
-                <span className="pinfo-row-value pinfo-red">
-                  {playerData.illegalGroup}{playerData.illegalGrade ? ` - ${playerData.illegalGrade}` : ''}
-                </span>
-              </div>
-            )}
-            <div className="pinfo-row">
-              <span className="pinfo-row-label">ARGENT</span>
-              <span className="pinfo-row-value pinfo-green">${formatMoney(playerData.money)}</span>
-            </div>
-            {playerData.dirtyMoney > 0 && (
-              <div className="pinfo-row">
-                <span className="pinfo-row-label">ARGENT SALE</span>
-                <span className="pinfo-row-value pinfo-red">${formatMoney(playerData.dirtyMoney)}</span>
-              </div>
-            )}
-          </div>
+        <div className="pib-chip pib-id">
+          <span className="pib-text pib-strong">ID {data.tempId || '—'}</span>
+          {serverConfig?.serverIcon && (
+            <img
+              className="pib-logo"
+              src={serverConfig.serverIcon}
+              alt=""
+              onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
+            />
+          )}
         </div>
       </div>
     </div>

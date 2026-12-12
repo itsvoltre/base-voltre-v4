@@ -1,0 +1,288 @@
+/* Généré par refonte-ui/outils/neutralise.py depuis Dealership.css — surcharge DA Voltre (11/12/2026). Retouches à la main en bas du fichier. */
+
+.vt-tablet .dealer-overlay {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .dealer-main {
+  background: var(--vt-surface);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.vt-tablet .dealer-left {
+  border-right-color: transparent;
+}
+
+.vt-tablet .dealer-header {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .dealer-title {
+  color: var(--vt-text);
+}
+
+.vt-tablet .dealer-tabs {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .dealer-tab {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .dealer-categories {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .dealer-cat-pill {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .dealer-filters {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .dealer-search {
+  border-color: transparent;
+}
+
+.vt-tablet .dealer-search input {
+  color: var(--vt-text);
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .dealer-card {
+  border-color: transparent;
+}
+
+.vt-tablet .dealer-card:hover {
+  border-color: transparent;
+}
+
+.vt-tablet .dealer-card-name {
+  color: var(--vt-text);
+}
+
+.vt-tablet .dealer-badge-stock {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+}
+
+.vt-tablet .dealer-badge-nostock {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+}
+
+.vt-tablet .dealer-badge-auto {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+}
+
+.vt-tablet .dealer-footer {
+  border-top-color: transparent;
+}
+
+.vt-tablet .dealer-detail-title {
+  color: var(--vt-text);
+}
+
+.vt-tablet .dealer-color-btn {
+  border-color: transparent;
+}
+
+.vt-tablet .dealer-color-btn.active {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.vt-tablet .dealer-btn {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .dealer-stock-item {
+  border-color: transparent;
+}
+
+.vt-tablet .dealer-stock-item:hover {
+  border-color: transparent;
+}
+
+.vt-tablet .dealer-stock-name {
+  color: var(--vt-text);
+}
+
+.vt-tablet .dealer-history-item {
+  border-color: transparent;
+}
+
+.vt-tablet .dealer-setting-card {
+  border-color: transparent;
+}
+
+.vt-tablet .dealer-toggle.active {
+  background: var(--vt-accent);
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .dealer-society-bar {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .dealer-society-amount {
+  color: var(--vt-text);
+}
+
+.vt-tablet .dealer-toast {
+  background: rgba(0, 0, 0, 0.85);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.vt-tablet .dealer-preview-hint-box {
+  border-color: transparent;
+  backdrop-filter: none;
+  box-shadow: none;
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .dealer-preview-hint-box kbd {
+  border-color: transparent;
+  color: var(--vt-text);
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .dealer-preview-hint-box span strong {
+  color: var(--vt-text);
+}
+
+.vt-tablet .dealer-emp-row {
+  border-color: transparent;
+}
+
+.vt-tablet .dealer-emp-row:hover {
+  border-color: transparent;
+}
+
+.vt-tablet .dealer-emp-name {
+  color: var(--vt-text);
+}
+
+.vt-tablet .dealer-emp-dot.dot-online {
+  background: var(--vt-surface);
+  box-shadow: none;
+}
+
+.vt-tablet .dealer-back-btn {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .dealer-emp-detail-name {
+  color: var(--vt-text);
+}
+
+.vt-tablet .dealer-emp-online.is-online {
+  color: var(--vt-text);
+}
+
+.vt-tablet .dealer-emp-stat-card {
+  border-color: transparent;
+}
+
+.vt-tablet .dealer-emp-sale-item {
+  border-color: transparent;
+}
+
+.vt-tablet .badge-sale {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+  border-color: transparent;
+}
+
+.vt-tablet .badge-purchase {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+  border-color: transparent;
+}
+
+.vt-tablet .dealer-preview-controls {
+  background: var(--vt-surface);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.vt-tablet .dealer-preview-key-row-exit {
+  border-left-color: transparent;
+}
+
+.vt-tablet .dealer-preview-key {
+  border-color: transparent;
+}
+
+.vt-tablet .dealer-preview-arrow {
+  color: var(--vt-text);
+}
+
+.vt-tablet .dealer-gestion-subbtn {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .dealer-pay-success {
+  background: var(--vt-surface);
+  border-color: transparent;
+  color: var(--vt-text);
+}
+
+.vt-tablet .dealer-toast {
+  background: rgba(0, 0, 0, 0.85);
+  border-color: transparent;
+  color: var(--vt-text);
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+.vt-tablet .dealer-setting-card {
+  border-color: transparent;
+}
+
+.vt-tablet .dealer-showroom-header {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .dealer-showroom-slot {
+  border-color: transparent;
+}
+
+.vt-tablet .dealer-showroom-slot.slot-selected {
+  border-color: transparent;
+}
+
+.vt-tablet .dealer-showroom-clear-btn {
+  background: var(--vt-surface);
+  border-color: transparent;
+  color: var(--vt-text);
+}
+
+.vt-tablet .dealer-showroom-clear-btn:hover {
+  background: var(--vt-surface-hover);
+}
+
+.vt-tablet .dealer-showroom-plate {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .dealer-showroom-picker {
+  border-top-color: transparent;
+}
+
+.vt-tablet .dealer-showroom-pick-item {
+  border-color: transparent;
+}
+
+.vt-tablet .dealer-showroom-pick-item:hover {
+  border-color: transparent;
+}
+
+.vt-tablet .dealer-showroom-pick-plate {
+  font-family: var(--vt-font);
+}

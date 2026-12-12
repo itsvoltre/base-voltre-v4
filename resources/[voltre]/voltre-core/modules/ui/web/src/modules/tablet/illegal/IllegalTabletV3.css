@@ -1,0 +1,171 @@
+/* Tablette illégale v3 — dans le cadre commun (kit/TabletShell). DA du 11/12/2026.
+   IllegalTabletV3.gen.css est produit par refonte-ui/outils/neutralise.py (ne pas le retoucher) ;
+   les retouches à la main sont ici. Les pages restent en px, dans le div zoomé.
+   La couleur du gang remplace l'accent du serveur (passée au cadre) : elle ne colore
+   que la section choisie, les jauges et le bouton principal, jamais un fond ou un texte. */
+
+.vt-tablet.tablet-v3 {
+  --bg-secondary: var(--vt-surface);
+  --bg-tertiary: var(--vt-surface-hover);
+  --text-secondary: var(--vt-text-2);
+  --text-tertiary: var(--vt-text-3);
+}
+.vt-tablet .tablet-v3-legacy { font-family: var(--vt-font); color: var(--vt-text); transition: opacity 0.12s ease-in-out; }
+.vt-tablet .tablet-v3-legacy :is(button, input) { font-family: var(--vt-font); }
+.vt-tablet .tablet-v3-legacy.tablet-page-transition { opacity: 0; }
+
+/* Le titre de la page est dans l'en-tête du cadre */
+.vt-tablet .tablet-home-header { display: none; }
+.vt-tablet .tablet-section-header-icon,
+.vt-tablet .tablet-section-header h2 { display: none; }
+.vt-tablet .tablet-section-header { margin-bottom: 14px; padding: 0; border: 0; }
+.vt-tablet .tablet-section-header p { margin: 0; font-size: 13px; color: var(--vt-text-3); }
+
+/* Blocs : surface blanche, sans bordure ni ombre */
+.vt-tablet :is(.tablet-home-tier-section, .tablet-home-xp-section, .tablet-home-stat, .tablet-home-unlocks,
+  .tablet-home-group-stats, .tablet-home-description, .tablet-home-color-section, .tablet-members-quick-actions,
+  .tablet-member-item, .tablet-member-detail-header, .tablet-rank-item, .tablet-rank-detail-header, .tablet-perm-item,
+  .tablet-add-grade-form, .tablet-mission-card, .tablet-ranking-item, .tablet-territory-card, .tablet-action-item,
+  .tablet-bm-card, .tablet-create-group-tier-preview, .tablet-create-group-tiers-overview, .tablet-create-group-form,
+  .tablet-create-group-tier-item, .tablet-rank-boss-note, .tablet-home-next-unlock, .tablet-blackmarket-warning) {
+  background: var(--vt-surface);
+  border: 0;
+  border-radius: 16px;
+  box-shadow: none;
+}
+.vt-tablet :is(.tablet-member-item.clickable, .tablet-rank-item.clickable, .tablet-perm-item, .tablet-action-item, .tablet-bm-card):hover {
+  background: var(--vt-surface-hover);
+}
+.vt-tablet .tablet-mission-card:hover { background: var(--vt-surface); }
+.vt-tablet .tablet-home-description { background: none; padding: 0 4px; }
+.vt-tablet .tablet-home-description p { color: var(--vt-text-3); }
+.vt-tablet .tablet-mission-card.claimed { opacity: 0.45; }
+
+/* Titres de bloc : gris, sans majuscules */
+.vt-tablet :is(.tablet-home-group-stats h3, .tablet-home-unlocks h3, .tablet-members-quick-actions h3, .tablet-member-actions h4,
+  .tablet-rank-detail h4, .tablet-missions-type-title, .tablet-blackmarket-section h3, .tablet-create-group-tiers-overview h3,
+  .tablet-create-group-form h3, .tablet-home-color-header) {
+  color: var(--vt-text-3);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* Icônes et pastilles : blanches, jamais teintées */
+.vt-tablet :is(.tablet-home-stat > .vt-icon, .tablet-home-group-stat-icon, .tablet-action-icon, .tablet-bm-card-icon,
+  .tablet-member-avatar-small, .tablet-member-avatar) {
+  background: var(--vt-surface-hover);
+  color: var(--vt-text);
+  border: 0;
+}
+.vt-tablet .tablet-home-stat > .vt-icon { background: none; color: var(--vt-text-3); }
+.vt-tablet .tablet-home-group-stat-icon { background: none; color: var(--vt-text-3); }
+.vt-tablet .tablet-action-item:hover .tablet-action-icon { background: var(--vt-surface-sel); color: var(--vt-text); }
+.vt-tablet .tablet-home-tier-badge .vt-icon,
+.vt-tablet .tablet-create-group-tier-badge .vt-icon { color: var(--vt-text); }
+.vt-tablet :is(.tablet-home-tier-name, .tablet-create-group-tier-badge span, .tablet-create-group-tier-item-name) { color: var(--vt-text); }
+.vt-tablet .tablet-create-group-tier-item.locked .tablet-create-group-tier-item-name { color: var(--vt-text-3); }
+.vt-tablet .tablet-create-group-tier-dot { background: var(--vt-text-4); }
+.vt-tablet .tablet-create-group-tier-item.current .tablet-create-group-tier-dot { background: var(--vt-text); }
+.vt-tablet .tablet-create-group-tier-item.current { background: var(--vt-surface-hover); }
+.vt-tablet .tablet-home-max-level { color: var(--vt-text-2); }
+
+/* Statut en ligne : écrit et blanc, pas de vert */
+.vt-tablet .tablet-member-dot.online { background: var(--vt-text); box-shadow: none; }
+.vt-tablet .tablet-member-dot.offline { background: var(--vt-text-4); }
+.vt-tablet .tablet-member-status.online { color: var(--vt-text); }
+
+/* Jauges et barres : l'accent (couleur du gang) */
+.vt-tablet :is(.tablet-home-xp-fill, .tablet-home-group-stat-fill, .tablet-mission-progress-fill,
+  .tablet-territory-progress-fill, .tablet-territory-progress-fill.owned) {
+  background: var(--vt-accent);
+}
+.vt-tablet :is(.tablet-home-xp-bar, .tablet-home-group-stat-bar, .tablet-mission-progress-bar, .tablet-territory-progress-bar) {
+  background: var(--vt-track);
+}
+.vt-tablet .tablet-territory-progress-text.owned-text { color: var(--vt-text-2); }
+
+/* Boutons neutres : le survol éclaircit, il ne colore pas */
+.vt-tablet :is(.tablet-quick-action-btn, .tablet-grade-btn, .tablet-back-btn, .tablet-mission-accept-btn, .tablet-add-grade-btn,
+  .tablet-add-grade-cancel, .tablet-bm-buy-btn, .tablet-bm-qty-btn) {
+  background: var(--vt-surface-hover);
+  border: 0;
+  color: var(--vt-text);
+  box-shadow: none;
+  transform: none;
+  filter: none;
+  transition: background var(--vt-t-hover) ease-in-out;
+}
+.vt-tablet :is(.tablet-quick-action-btn, .tablet-quick-action-btn.recruit, .tablet-quick-action-btn.fire, .tablet-quick-action-btn.promote,
+  .tablet-quick-action-btn.demote, .tablet-grade-btn, .tablet-back-btn, .tablet-mission-accept-btn, .tablet-add-grade-btn,
+  .tablet-add-grade-cancel, .tablet-bm-buy-btn, .tablet-bm-qty-btn):hover:not(:disabled) {
+  background: var(--vt-surface-sel);
+  color: var(--vt-text);
+  transform: none;
+  filter: none;
+}
+.vt-tablet .tablet-quick-action-btn { border-radius: 12px; justify-content: flex-start; }
+.vt-tablet .tablet-add-grade-btn { width: fit-content; padding: 10px 18px; border-radius: 12px; }
+.vt-tablet .tablet-bm-card-qty { background: none; }
+
+/* Grade choisi : l'accent, comme un onglet */
+.vt-tablet .tablet-grade-btn.active { background: var(--vt-accent); color: var(--vt-on-accent); }
+.vt-tablet .tablet-perm-toggle { background: var(--vt-track); }
+.vt-tablet .tablet-perm-toggle.on { background: var(--vt-accent); }
+
+/* Bouton principal de la page : l'accent, à sa taille */
+.vt-tablet :is(.tablet-mission-claim-btn, .tablet-add-grade-confirm, .tablet-create-group-submit) {
+  background: var(--vt-accent);
+  color: var(--vt-on-accent);
+  border: 0;
+  box-shadow: none;
+}
+.vt-tablet :is(.tablet-mission-claim-btn, .tablet-add-grade-confirm, .tablet-create-group-submit):hover:not(:disabled) {
+  background: var(--vt-accent);
+  opacity: 0.88;
+  box-shadow: none;
+  transform: none;
+}
+.vt-tablet .tablet-create-group-submit { width: fit-content; padding: 12px 22px; border-radius: 12px; }
+
+/* Vraies alertes (exclure, supprimer, erreur) : le rouge, sur surface neutre */
+.vt-tablet :is(.tablet-kick-btn, .tablet-delete-grade-btn) { background: var(--vt-surface-hover); border: 0; color: var(--vt-danger); }
+.vt-tablet :is(.tablet-kick-btn, .tablet-delete-grade-btn):hover { background: var(--vt-surface-sel); }
+.vt-tablet .tablet-create-group-error { color: var(--vt-danger); }
+.vt-tablet .tablet-create-group-field.has-error input { background: var(--vt-surface); }
+
+/* Missions : catégorie et XP en neutre */
+.vt-tablet .tablet-mission-category { background: var(--vt-surface-hover); color: var(--vt-text-2); }
+.vt-tablet .tablet-mission-xp { color: var(--vt-text); }
+
+/* Classement : podium en blanc, notre groupe en surface choisie */
+.vt-tablet .tablet-ranking-item.own { background: var(--vt-surface-sel); }
+.vt-tablet .tablet-ranking-position { color: var(--vt-text-3); }
+.vt-tablet .tablet-ranking-level-number { color: var(--vt-text-4); }
+.vt-tablet .tablet-ranking-item.own .tablet-ranking-level-number { color: var(--vt-text); }
+
+/* Territoires */
+.vt-tablet .tablet-territory-card.owned { background: var(--vt-surface-hover); }
+.vt-tablet .tablet-territory-header .vt-icon { color: var(--vt-text-3); }
+.vt-tablet .tablet-territory-owned-badge { background: var(--vt-surface-hover); color: var(--vt-text); }
+
+/* Accueil : avantages débloqués en pastilles neutres */
+.vt-tablet .tablet-home-unlock-item.unlocked { background: var(--vt-surface-hover); color: var(--vt-text); border: 0; }
+
+/* Marché noir */
+.vt-tablet .tablet-blackmarket-discount-badge { background: var(--vt-surface-hover); color: var(--vt-text); }
+.vt-tablet .tablet-blackmarket-warning { color: var(--vt-text); }
+.vt-tablet .tablet-blackmarket-warning .vt-icon { color: var(--vt-danger); }
+.vt-tablet .tablet-bm-card-price { color: var(--vt-text); }
+.vt-tablet .tablet-bm-card-icon img { filter: none; }
+
+/* Création de groupe */
+.vt-tablet .tablet-create-group-price { background: var(--vt-surface); color: var(--vt-text-2); border: 0; }
+.vt-tablet .tablet-create-group-success { color: var(--vt-text-2); }
+
+/* Message de retour : hors du cadre (vt-tablet-toast), sans couleur de fond */
+.tablet-notification.vt-tablet-toast.vt-tablet-toast { background: rgba(0, 0, 0, 0.85); color: var(--vt-text); border: 0; animation: none; }
+.tablet-notification.error.vt-tablet-toast .vt-icon { color: var(--vt-danger); }
+
+/* Création de groupe : la page suit le bord du titre, le cadre défile */
+.vt-tablet .tablet-create-group { padding: 0; overflow: visible; }
+.vt-tablet .tablet-mission-category { text-transform: none; letter-spacing: 0; font-size: 11px; }

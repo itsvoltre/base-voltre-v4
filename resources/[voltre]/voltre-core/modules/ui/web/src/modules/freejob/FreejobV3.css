@@ -1,0 +1,40 @@
+/* Agence intérimaire v3 — dans le cadre commun (kit/TabletShell). DA du 11/12/2026.
+   FreejobV3.gen.css est produit par refonte-ui/outils/neutralise.py à partir de la
+   seule partie « tablette » de Freejob.css (lignes 1 à 231) : le HUD, les marqueurs
+   et le panneau d'aide freejob n'y figurent pas et ne sont jamais dans .vt-tablet.
+   Ne pas retoucher le .gen.css : les retouches à la main sont ici. */
+
+/* Les emplois en grille sur toute la largeur */
+.vt-tablet .fj-tablet-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(560px, 1fr));
+  gap: 12px;
+  padding: 0;
+  overflow: visible;
+}
+.vt-tablet .fj-tablet-card {
+  gap: 18px;
+  padding: 14px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--vt-surface);
+}
+.vt-tablet .fj-tablet-card:hover { transform: none; }
+/* Emploi choisi : blanc 16 %, pas l'accent (ce n'est pas de la navigation) */
+.vt-tablet .fj-tablet-card.fj-selected { background: var(--vt-surface-sel); color: var(--vt-text); }
+.vt-tablet .fj-tablet-card-image { width: 168px; height: 104px; border-radius: 12px; }
+.vt-tablet .fj-tablet-card-info h3 { font-size: 17px; font-weight: 700; }
+.vt-tablet .fj-tablet-card-info p { margin-top: 6px; font-size: 13px; color: var(--vt-text-3); }
+.vt-tablet .fj-tablet-card-tag {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--vt-surface);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vt-text-2);
+}
+.vt-tablet .fj-tablet-card-arrow { color: var(--vt-text-4); }
+.vt-tablet .fj-tablet-loading { color: var(--vt-text-3); }
+
+/* La note de bas de page, sous la grille */
+.vt-tablet .fj-tablet-footer { padding: 18px 2px 0; font-size: 13px; color: var(--vt-text-3); }

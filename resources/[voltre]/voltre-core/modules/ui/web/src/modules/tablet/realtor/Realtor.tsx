@@ -1,11 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import {
-  X, Home, Map as MapIcon, Building2, History, Search, MapPin,
-  ShoppingBag, ChevronLeft, ChevronRight, Image as ImageIcon, Warehouse,
-  Wallet, Plus, Minus, ZoomIn, ZoomOut, Locate,
-  ArrowDownToLine, ArrowUpFromLine, Check, AlertCircle, Banknote,
-  HardHat, Timer,
-} from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { Icon, useScreenScale } from '@/kit';
+import TabletShell from '@/kit/TabletShell';
 import { generateAccentVars } from '@/utils/accentColors';
 import { cacheImg } from '@/shared/cacheVersion';
 import {
@@ -15,6 +11,10 @@ import {
 import '../shop/ShopUI.css';
 // Realtor-specific extras (map / modals / wallet)
 import './Realtor.css';
+// Surcharges DA v3, limitées à cette tablette (.vt-tablet.realtor-v3)
+import './RealtorShopV3.gen.css';
+import './RealtorV3.gen.css';
+import './RealtorV3.css';
 
 const GetParentResourceName = () => 'voltre-core';
 
@@ -94,6 +94,13 @@ const Realtor: React.FC<RealtorProps> = ({ visible, onClose, primaryColor }) => 
   };
 
   const accentColor = primaryColor || '#3498db';
+  const screenScale = useScreenScale();
+  // Les fenêtres s'ouvrent dans le cadre entier (.vt-tablet), pas dans la zone de contenu
+  // (qui, animée, retiendrait leur position fixe) : on y accroche un portail.
+  const [modalHost, setModalHost] = useState<HTMLElement | null>(null);
+  const legacyRef = useCallback((el: HTMLDivElement | null) => {
+    setModalHost(el ? (el.closest('.vt-tablet') as HTMLElement | null) : null);
+  }, []);
   const accentVars = useMemo(
     () => generateAccentVars('--shopui-accent', accentColor),
     [accentColor]
@@ -232,462 +239,410 @@ const Realtor: React.FC<RealtorProps> = ({ visible, onClose, primaryColor }) => 
     }))
     : [];
 
+  // Sections de la barre du cadre (libellés courts) et titre complet de chacune
+  const sections: { id: Tab; label: string; icon: string; title: string }[] = [
+    { id: 'map', label: isBoss ? 'Marché' : 'Carte', icon: 'map', title: isBoss ? 'Marché immobilier' : 'Biens à vendre / louer' },
+    { id: 'owned', label: 'Mes biens', icon: 'apartment', title: 'Mes biens' },
+    ...(isBoss ? [{ id: 'history' as Tab, label: 'Historique', icon: 'history', title: 'Historique des transactions' }] : []),
+    ...(constructionCfg?.Enabled ? [{ id: 'construct' as Tab, label: 'Chantiers', icon: 'engineering', title: 'Construction' }] : []),
+  ];
+  const sectionTitle = sections.find(s => s.id === tab)?.title || '';
+
   return (
-    <div className={`shopui-overlay ${hiding ? 'shopui-hiding' : ''}`}>
-      <div className="shopui-container" style={accentVars as React.CSSProperties}>
-
-        {/* ============= Sidebar (shop layout) ============= */}
-        <div className="shopui-sidebar">
-          <div
-            className="shopui-brand-hero"
-            style={{ background: `linear-gradient(160deg, ${REALTOR_BRAND_BG} 0%, ${REALTOR_BRAND_BG}dd 60%, rgba(0,0,0,0.4) 100%)` }}
+    <>
+      <TabletShell
+        className="realtor-v3"
+        apps={sections.map(s => ({ id: s.id, label: s.label, icon: s.icon }))}
+        active={tab}
+        onSelect={(id) => switchTab(id as Tab)}
+        logo={REALTOR_BRAND_LOGO}
+        eyebrow={<>Agence immobilière · {isBoss ? 'Direction' : 'Employé'} · {data.playerName}</>}
+        title={sectionTitle}
+        headerRight={
+          // Trésorerie de l'agence (ancien bouton de la barre latérale) : ouvre le coffre
+          <button
+            className="vt-btn realtor-v3-wallet"
+            onClick={() => { setWalletOpen(true); setWalletMode('deposit'); setWalletAmount(''); }}
+            title="Gérer la trésorerie de l'agence"
           >
-            <div className="shopui-brand-hero-shine" />
-            <div className="shopui-brand-hero-inner">
-              <img
-                className="shopui-brand-logo"
-                src={REALTOR_BRAND_LOGO}
-                alt="Voltre Immo"
-                onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
-              />
-              <div className="shopui-brand-hero-text">
-                <p>{isBoss ? 'Direction' : 'Employé'}</p>
+            <Icon name="account_balance_wallet" />
+            <span>{fmt(data.societyMoney)} $</span>
+          </button>
+        }
+        hiding={hiding}
+        accent={accentColor}
+      >
+        <div ref={legacyRef} className="realtor-v3-legacy" style={{ zoom: screenScale, ...accentVars } as React.CSSProperties}>
+          <div className="shopui-content" key={tabKey}>
+            {/* Header */}
+            <div className="shopui-content-header">
+              <div className="shopui-content-header-info">
+                <h2>
+                  {tab === 'map' && (isBoss ? 'Marché immobilier' : 'Biens à vendre / louer')}
+                  {tab === 'owned' && 'Mes biens'}
+                  {tab === 'history' && 'Historique des transactions'}
+                </h2>
+                <p>
+                  {tab === 'map' && (isBoss
+                    ? `${filteredListings.length} bien(s) actuellement disponibles sur le marché`
+                    : `${employeeMapPins.length} bien(s) disponibles à placer`)}
+                  {tab === 'owned' && `${filteredOwned.length} bien(s) détenu(s) par l'agence`}
+                  {tab === 'history' && `${data.history.length} transaction(s) enregistrée(s)`}
+                </p>
               </div>
+              {tab !== 'history' && tab !== 'map' && (
+                <div className="shopui-search">
+                  <Icon name="search" size={14} />
+                  <input
+                    placeholder="Rechercher..."
+                    value={search}
+                    onChange={e => setSearch(e.target.value)}
+                  />
+                </div>
+              )}
             </div>
-          </div>
 
-          {/* Money / wallet — reuses shopui-money-section */}
-          <div className="shopui-money-section">
-            <button
-              className="shopui-money-item realtor-money-btn"
-              onClick={() => { setWalletOpen(true); setWalletMode('deposit'); setWalletAmount(''); }}
-              title="Gérer la trésorerie de l'agence"
-            >
-              <Banknote size={14} />
-              <span>${fmt(data.societyMoney)}</span>
-              <ChevronRight size={12} className="realtor-money-chevron" />
-            </button>
-          </div>
-
-          {/* Categories (tabs) */}
-          <nav className="shopui-sidebar-nav">
-            <button
-              className={`shopui-sidebar-item ${tab === 'map' ? 'active' : ''}`}
-              onClick={() => switchTab('map')}
-            >
-              {tab === 'map' && <div className="shopui-sidebar-indicator" style={{ background: accentColor }} />}
-              <MapIcon size={16} />
-              <span>{isBoss ? 'Marché' : 'Carte des biens'}</span>
-              <ChevronRight size={14} className="shopui-sidebar-arrow" />
-            </button>
-            <button
-              className={`shopui-sidebar-item ${tab === 'owned' ? 'active' : ''}`}
-              onClick={() => switchTab('owned')}
-            >
-              {tab === 'owned' && <div className="shopui-sidebar-indicator" style={{ background: accentColor }} />}
-              <Building2 size={16} />
-              <span>Mes biens ({data.owned.length})</span>
-              <ChevronRight size={14} className="shopui-sidebar-arrow" />
-            </button>
-            {isBoss && (
-              <button
-                className={`shopui-sidebar-item ${tab === 'history' ? 'active' : ''}`}
-                onClick={() => switchTab('history')}
-              >
-                {tab === 'history' && <div className="shopui-sidebar-indicator" style={{ background: accentColor }} />}
-                <History size={16} />
-                <span>Historique</span>
-                <ChevronRight size={14} className="shopui-sidebar-arrow" />
-              </button>
+            {/* Body */}
+            {tab === 'construct' && constructionCfg && (
+              <ConstructionTab
+                constructions={constructions}
+                types={constructableTypes}
+                cfg={constructionCfg}
+                accentColor={accentColor}
+                tick={constructTick}
+                onLaunch={() => { setConstructType(constructableTypes[0]?.key || ''); setConstructModal(true); }}
+              />
             )}
-            {constructionCfg?.Enabled && (
-              <button
-                className={`shopui-sidebar-item ${tab === 'construct' ? 'active' : ''}`}
-                onClick={() => switchTab('construct')}
-              >
-                {tab === 'construct' && <div className="shopui-sidebar-indicator" style={{ background: '#e67e22' }} />}
-                <HardHat size={16} />
-                <span>Construction{constructions.length > 0 ? ` (${constructions.length})` : ''}</span>
-                <ChevronRight size={14} className="shopui-sidebar-arrow" />
-              </button>
-            )}
-          </nav>
 
-          {/* Footer */}
-          <div className="shopui-sidebar-footer">
-            <button className="shopui-close-btn" onClick={handleClose}>
-              <X size={16} /> Fermer
-            </button>
+            {tab === 'map' && isBoss && (
+              <PannableMap
+                accentColor={accentColor}
+                items={filteredListings.map(l => ({
+                  key: l.id, x: l.door.x, y: l.door.y,
+                  warehouse: l.warehouse,
+                  topLabel: `${fmt(l.price)} $`,
+                  hover: { title: l.interiorLabel, sub: l.neighborhoodLabel, line: `${fmt(l.price)} $` },
+                  onPick: () => { setSelListing(l); setPhotoIdx(0); },
+                }))}
+              />
+            )}
+            {tab === 'map' && !isBoss && (
+              <PannableMap
+                accentColor={accentColor}
+                items={employeeMapPins.map(p => ({
+                  key: p.name, x: p.positions.EXIT.x, y: p.positions.EXIT.y,
+                  warehouse: p.warehouse,
+                  topLabel: p.listingMode === 'rent' ? `${fmt(p.rentPrice)} $/j` : `${fmt(p.salePrice)} $`,
+                  hover: {
+                    title: p.interiorLabel, sub: p.neighborhoodLabel,
+                    line: p.listingMode === 'rent' ? `${fmt(p.rentPrice)} $/j` : `${fmt(p.salePrice)} $`,
+                  },
+                  onPick: () => openOwnedSettings(p),
+                }))}
+                emptyMsg="Aucun bien à placer pour le moment."
+              />
+            )}
+
+            {tab === 'owned' && (
+              <OwnedTab
+                owned={filteredOwned} accentColor={accentColor}
+                onPick={openOwnedSettings} onWaypoint={handleWaypoint}
+              />
+            )}
+
+            {tab === 'history' && isBoss && (
+              <HistoryTab history={data.history} accentColor={accentColor} />
+            )}
           </div>
         </div>
 
-        {/* ============= Content ============= */}
-        <div className="shopui-content" key={tabKey}>
-          {/* Header */}
-          <div className="shopui-content-header">
-            <div className="shopui-content-header-info">
-              <h2>
-                {tab === 'map' && (isBoss ? 'Marché immobilier' : 'Biens à vendre / louer')}
-                {tab === 'owned' && 'Mes biens'}
-                {tab === 'history' && 'Historique des transactions'}
-              </h2>
-              <p>
-                {tab === 'map' && (isBoss
-                  ? `${filteredListings.length} bien(s) actuellement disponibles sur le marché`
-                  : `${employeeMapPins.length} bien(s) disponibles à placer`)}
-                {tab === 'owned' && `${filteredOwned.length} bien(s) détenu(s) par l'agence`}
-                {tab === 'history' && `${data.history.length} transaction(s) enregistrée(s)`}
-              </p>
-            </div>
-            {tab !== 'history' && tab !== 'map' && (
-              <div className="shopui-search">
-                <Search size={14} />
-                <input
-                  placeholder="Rechercher..."
-                  value={search}
-                  onChange={e => setSearch(e.target.value)}
-                />
-              </div>
-            )}
-          </div>
-
-          {/* Body */}
-          {tab === 'construct' && constructionCfg && (
-            <ConstructionTab
-              constructions={constructions}
-              types={constructableTypes}
-              cfg={constructionCfg}
-              accentColor={accentColor}
-              tick={constructTick}
-              onLaunch={() => { setConstructType(constructableTypes[0]?.key || ''); setConstructModal(true); }}
-            />
-          )}
-
-          {tab === 'map' && isBoss && (
-            <PannableMap
-              accentColor={accentColor}
-              items={filteredListings.map(l => ({
-                key: l.id, x: l.door.x, y: l.door.y,
-                warehouse: l.warehouse,
-                topLabel: `${fmt(l.price)} $`,
-                hover: { title: l.interiorLabel, sub: l.neighborhoodLabel, line: `${fmt(l.price)} $` },
-                onPick: () => { setSelListing(l); setPhotoIdx(0); },
-              }))}
-            />
-          )}
-          {tab === 'map' && !isBoss && (
-            <PannableMap
-              accentColor={accentColor}
-              items={employeeMapPins.map(p => ({
-                key: p.name, x: p.positions.EXIT.x, y: p.positions.EXIT.y,
-                warehouse: p.warehouse,
-                topLabel: p.listingMode === 'rent' ? `${fmt(p.rentPrice)} $/j` : `${fmt(p.salePrice)} $`,
-                hover: {
-                  title: p.interiorLabel, sub: p.neighborhoodLabel,
-                  line: p.listingMode === 'rent' ? `${fmt(p.rentPrice)} $/j` : `${fmt(p.salePrice)} $`,
-                },
-                onPick: () => openOwnedSettings(p),
-              }))}
-              emptyMsg="Aucun bien à placer pour le moment."
-            />
-          )}
-
-          {tab === 'owned' && (
-            <OwnedTab
-              owned={filteredOwned} accentColor={accentColor}
-              onPick={openOwnedSettings} onWaypoint={handleWaypoint}
-            />
-          )}
-
-          {tab === 'history' && isBoss && (
-            <HistoryTab history={data.history} accentColor={accentColor} />
-          )}
-
-          {/* Notification */}
-          {notif && (
-            <div className={`shopui-notification ${notif.type}`}>
-              {notif.type === 'success' ? <Check size={14} /> : <AlertCircle size={14} />}
-              <span>{notif.message}</span>
-            </div>
-          )}
-        </div>
-
-        {/* ============= Modal: listing detail ============= */}
-        {selListing && (
-          <div className="realtor-modal-overlay" onClick={() => setSelListing(null)}>
-            <div className="realtor-modal" onClick={e => e.stopPropagation()}>
-              <button className="realtor-modal-close" onClick={() => setSelListing(null)}>
-                <X size={16} />
-              </button>
-              <PhotoCarousel
-                interior={selListing.interior} count={selListing.photos}
-                idx={photoIdx} onIdx={setPhotoIdx} warehouse={selListing.warehouse}
-              />
-              <div className="realtor-modal-body">
-                <div className="rmb-head">
-                  <span className="rmb-tag">{selListing.neighborhoodLabel}</span>
-                  <h3>{selListing.interiorLabel}</h3>
-                </div>
-                <div className="rmb-grid">
-                  <Stat label="Prix d'achat" value={`${fmt(selListing.price)} $`} accent={accentColor} />
-                  <Stat label="Vente conseillée" value={`${fmt(selListing.suggestedSale)} $`} />
-                  {!selListing.warehouse && (
-                    <Stat label="Loyer suggéré" value={`${fmt(selListing.suggestedRent)} $/j`} />
-                  )}
-                  <Stat label="Type" value={selListing.warehouse ? 'Entrepôt' : 'Habitation'} />
-                </div>
-                <div className="rmb-actions">
-                  <button className="rmb-secondary" onClick={() => handleWaypoint(selListing.door.x, selListing.door.y)}>
-                    <MapPin size={14} /> GPS
+        {/* Fenêtres (fiche d'un bien, coffre, construction) : par-dessus tout le cadre.
+            La boîte garde l'échelle de l'écran (--realtor-zoom), le voile couvre tout. */}
+        {modalHost && createPortal(
+          <div className="realtor-v3-modals" style={{ '--realtor-zoom': screenScale, ...accentVars } as React.CSSProperties}>
+            {/* ============= Modal: listing detail ============= */}
+            {selListing && (
+              <div className="realtor-modal-overlay" onClick={() => setSelListing(null)}>
+                <div className="realtor-modal" onClick={e => e.stopPropagation()}>
+                  <button className="realtor-modal-close" onClick={() => setSelListing(null)}>
+                    <Icon name="close" size={16} />
                   </button>
-                  {isBoss && (
-                    <button className="rmb-primary" style={{ background: accentColor }} onClick={() => handleBuy(selListing)}>
-                      <ShoppingBag size={14} /> Acheter pour {fmt(selListing.price)} $
-                    </button>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ============= Modal: owned settings ============= */}
-        {selOwned && (
-          <div className="realtor-modal-overlay" onClick={() => setSelOwned(null)}>
-            <div className="realtor-modal" onClick={e => e.stopPropagation()}>
-              <button className="realtor-modal-close" onClick={() => setSelOwned(null)}>
-                <X size={16} />
-              </button>
-              <PhotoCarousel
-                interior={selOwned.interior} count={selOwned.photos}
-                idx={photoIdx} onIdx={setPhotoIdx} warehouse={selOwned.warehouse}
-              />
-              <div className="realtor-modal-body">
-                <div className="rmb-head">
-                  <span className="rmb-tag">{selOwned.neighborhoodLabel}</span>
-                  <h3>{selOwned.interiorLabel}</h3>
-                </div>
-                <div className="rmb-grid">
-                  <Stat label="Acheté pour" value={`${fmt(selOwned.boughtFor)} $`} />
-                  <Stat label="Statut" value={selOwned.rental ? 'Loué' : 'Disponible'}
-                    accent={selOwned.rental ? '#e74c3c' : accentColor} />
-                  {selOwned.rental && (
-                    <>
-                      <Stat label="Locataire" value={selOwned.rental.tenantName} />
-                      <Stat label="Fin du bail" value={new Date(selOwned.rental.expiresAt * 1000).toLocaleDateString('fr-FR')} />
-                    </>
-                  )}
-                </div>
-
-                {isBoss && !selOwned.rental && (
-                  <div className="rmb-form">
-                    <div className="rmb-form-row">
-                      <label>Mode de mise sur le marché</label>
-                      <div className="rmb-segmented">
-                        <button className={editMode === 'sell' ? 'active' : ''} onClick={() => setEditMode('sell')}>
-                          Vente
-                        </button>
-                        <button className={editMode === 'rent' ? 'active' : ''} onClick={() => setEditMode('rent')} disabled={selOwned.warehouse}>
-                          Location
-                        </button>
-                      </div>
+                  <PhotoCarousel
+                    interior={selListing.interior} count={selListing.photos}
+                    idx={photoIdx} onIdx={setPhotoIdx} warehouse={selListing.warehouse}
+                  />
+                  <div className="realtor-modal-body">
+                    <div className="rmb-head">
+                      <span className="rmb-tag">{selListing.neighborhoodLabel}</span>
+                      <h3>{selListing.interiorLabel}</h3>
                     </div>
-                    {editMode === 'sell' && (
-                      <div className="rmb-form-row">
-                        <label>Prix de vente public ($)</label>
-                        <input type="number" min={1} value={editSale} onChange={e => setEditSale(e.target.value)} />
-                      </div>
-                    )}
-                    {editMode === 'rent' && (
-                      <div className="rmb-form-row">
-                        <label>Loyer / jour ($)</label>
-                        <input type="number" min={1} value={editRent} onChange={e => setEditRent(e.target.value)} />
-                      </div>
-                    )}
-                    <div className="rmb-actions">
-                      <button className="rmb-secondary" onClick={() => handleWaypoint(selOwned.positions.EXIT.x, selOwned.positions.EXIT.y)}>
-                        <MapPin size={14} /> GPS
-                      </button>
-                      <button className="rmb-primary" style={{ background: accentColor }} onClick={saveOwnedSettings}>
-                        Enregistrer
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {!isBoss && !selOwned.rental && (
-                  <div className="rmb-form">
-                    <div className="rmb-form-row">
-                      <label>Mode configuré par la direction</label>
-                      <div className="rmb-info-pill" style={{ borderColor: accentColor, color: accentColor }}>
-                        {selOwned.listingMode === 'rent'
-                          ? `Location — ${fmt(selOwned.rentPrice)} $/jour`
-                          : `Vente — ${fmt(selOwned.salePrice)} $`}
-                      </div>
-                    </div>
-                    {selOwned.listingMode === 'rent' && !selOwned.warehouse && (
-                      <div className="rmb-form-row">
-                        <label>Durée du bail (jours)</label>
-                        <input
-                          type="number"
-                          min={data.config.minRentalDays}
-                          max={data.config.maxRentalDays}
-                          value={rentDays}
-                          onChange={e => setRentDays(Math.max(
-                            data.config.minRentalDays,
-                            Math.min(data.config.maxRentalDays, Number(e.target.value) || data.config.minRentalDays)
-                          ))}
-                        />
-                        <span className="rmb-form-hint">
-                          Total : {fmt(selOwned.rentPrice * rentDays)} $ ({data.config.minRentalDays}-{data.config.maxRentalDays} jours)
-                        </span>
-                      </div>
-                    )}
-                    <div className="rmb-actions">
-                      <button className="rmb-secondary" onClick={() => handleWaypoint(selOwned.positions.EXIT.x, selOwned.positions.EXIT.y)}>
-                        <MapPin size={14} /> GPS
-                      </button>
-                      {selOwned.listingMode === 'sell' && (
-                        <button className="rmb-primary" style={{ background: accentColor }}
-                          onClick={() => callNui('realtor:sellToPlayer', { propName: selOwned.name })}>
-                          <ShoppingBag size={14} /> Vendre au joueur proche
-                        </button>
+                    <div className="rmb-grid">
+                      <Stat label="Prix d'achat" value={`${fmt(selListing.price)} $`} />
+                      <Stat label="Vente conseillée" value={`${fmt(selListing.suggestedSale)} $`} />
+                      {!selListing.warehouse && (
+                        <Stat label="Loyer suggéré" value={`${fmt(selListing.suggestedRent)} $/j`} />
                       )}
-                      {selOwned.listingMode === 'rent' && !selOwned.warehouse && (
-                        <button className="rmb-primary" style={{ background: accentColor }}
-                          onClick={() => callNui('realtor:rentToPlayer', { propName: selOwned.name, days: rentDays })}>
-                          <ShoppingBag size={14} /> Louer pour {rentDays}j
+                      <Stat label="Type" value={selListing.warehouse ? 'Entrepôt' : 'Habitation'} />
+                    </div>
+                    <div className="rmb-actions">
+                      <button className="rmb-secondary" onClick={() => handleWaypoint(selListing.door.x, selListing.door.y)}>
+                        <Icon name="location_on" size={14} /> GPS
+                      </button>
+                      {isBoss && (
+                        <button className="rmb-primary" onClick={() => handleBuy(selListing)}>
+                          <Icon name="shopping_bag" size={14} /> Acheter pour {fmt(selListing.price)} $
                         </button>
                       )}
                     </div>
                   </div>
-                )}
+                </div>
+              </div>
+            )}
 
-                {!isBoss && selOwned.rental && (
-                  <div className="rmb-actions">
-                    <button className="rmb-secondary" onClick={() => handleWaypoint(selOwned.positions.EXIT.x, selOwned.positions.EXIT.y)}>
-                      <MapPin size={14} /> GPS
-                    </button>
+            {/* ============= Modal: owned settings ============= */}
+            {selOwned && (
+              <div className="realtor-modal-overlay" onClick={() => setSelOwned(null)}>
+                <div className="realtor-modal" onClick={e => e.stopPropagation()}>
+                  <button className="realtor-modal-close" onClick={() => setSelOwned(null)}>
+                    <Icon name="close" size={16} />
+                  </button>
+                  <PhotoCarousel
+                    interior={selOwned.interior} count={selOwned.photos}
+                    idx={photoIdx} onIdx={setPhotoIdx} warehouse={selOwned.warehouse}
+                  />
+                  <div className="realtor-modal-body">
+                    <div className="rmb-head">
+                      <span className="rmb-tag">{selOwned.neighborhoodLabel}</span>
+                      <h3>{selOwned.interiorLabel}</h3>
+                    </div>
+                    <div className="rmb-grid">
+                      <Stat label="Acheté pour" value={`${fmt(selOwned.boughtFor)} $`} />
+                      <Stat label="Statut" value={selOwned.rental ? 'Loué' : 'Disponible'} />
+                      {selOwned.rental && (
+                        <>
+                          <Stat label="Locataire" value={selOwned.rental.tenantName} />
+                          <Stat label="Fin du bail" value={new Date(selOwned.rental.expiresAt * 1000).toLocaleDateString('fr-FR')} />
+                        </>
+                      )}
+                    </div>
+
+                    {isBoss && !selOwned.rental && (
+                      <div className="rmb-form">
+                        <div className="rmb-form-row">
+                          <label>Mode de mise sur le marché</label>
+                          <div className="rmb-segmented">
+                            <button className={editMode === 'sell' ? 'active' : ''} onClick={() => setEditMode('sell')}>
+                              Vente
+                            </button>
+                            <button className={editMode === 'rent' ? 'active' : ''} onClick={() => setEditMode('rent')} disabled={selOwned.warehouse}>
+                              Location
+                            </button>
+                          </div>
+                        </div>
+                        {editMode === 'sell' && (
+                          <div className="rmb-form-row">
+                            <label>Prix de vente public ($)</label>
+                            <input type="number" min={1} value={editSale} onChange={e => setEditSale(e.target.value)} />
+                          </div>
+                        )}
+                        {editMode === 'rent' && (
+                          <div className="rmb-form-row">
+                            <label>Loyer / jour ($)</label>
+                            <input type="number" min={1} value={editRent} onChange={e => setEditRent(e.target.value)} />
+                          </div>
+                        )}
+                        <div className="rmb-actions">
+                          <button className="rmb-secondary" onClick={() => handleWaypoint(selOwned.positions.EXIT.x, selOwned.positions.EXIT.y)}>
+                            <Icon name="location_on" size={14} /> GPS
+                          </button>
+                          <button className="rmb-primary" onClick={saveOwnedSettings}>
+                            Enregistrer
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {!isBoss && !selOwned.rental && (
+                      <div className="rmb-form">
+                        <div className="rmb-form-row">
+                          <label>Mode configuré par la direction</label>
+                          <div className="rmb-info-pill">
+                            {selOwned.listingMode === 'rent'
+                              ? `Location — ${fmt(selOwned.rentPrice)} $/jour`
+                              : `Vente — ${fmt(selOwned.salePrice)} $`}
+                          </div>
+                        </div>
+                        {selOwned.listingMode === 'rent' && !selOwned.warehouse && (
+                          <div className="rmb-form-row">
+                            <label>Durée du bail (jours)</label>
+                            <input
+                              type="number"
+                              min={data.config.minRentalDays}
+                              max={data.config.maxRentalDays}
+                              value={rentDays}
+                              onChange={e => setRentDays(Math.max(
+                                data.config.minRentalDays,
+                                Math.min(data.config.maxRentalDays, Number(e.target.value) || data.config.minRentalDays)
+                              ))}
+                            />
+                            <span className="rmb-form-hint">
+                              Total : {fmt(selOwned.rentPrice * rentDays)} $ ({data.config.minRentalDays}-{data.config.maxRentalDays} jours)
+                            </span>
+                          </div>
+                        )}
+                        <div className="rmb-actions">
+                          <button className="rmb-secondary" onClick={() => handleWaypoint(selOwned.positions.EXIT.x, selOwned.positions.EXIT.y)}>
+                            <Icon name="location_on" size={14} /> GPS
+                          </button>
+                          {selOwned.listingMode === 'sell' && (
+                            <button className="rmb-primary"
+                              onClick={() => callNui('realtor:sellToPlayer', { propName: selOwned.name })}>
+                              <Icon name="shopping_bag" size={14} /> Vendre au joueur proche
+                            </button>
+                          )}
+                          {selOwned.listingMode === 'rent' && !selOwned.warehouse && (
+                            <button className="rmb-primary"
+                              onClick={() => callNui('realtor:rentToPlayer', { propName: selOwned.name, days: rentDays })}>
+                              <Icon name="shopping_bag" size={14} /> Louer pour {rentDays}j
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    )}
+
+                    {!isBoss && selOwned.rental && (
+                      <div className="rmb-actions">
+                        <button className="rmb-secondary" onClick={() => handleWaypoint(selOwned.positions.EXIT.x, selOwned.positions.EXIT.y)}>
+                          <Icon name="location_on" size={14} /> GPS
+                        </button>
+                      </div>
+                    )}
                   </div>
-                )}
+                </div>
               </div>
-            </div>
-          </div>
-        )}
+            )}
 
-        {/* ============= Modal: wallet ============= */}
-        {walletOpen && (
-          <div className="realtor-modal-overlay" onClick={() => setWalletOpen(false)}>
-            <div className="realtor-modal realtor-wallet-modal" onClick={e => e.stopPropagation()}>
-              <button className="realtor-modal-close" onClick={() => setWalletOpen(false)}>
-                <X size={16} />
-              </button>
-              <div className="realtor-wallet-head" style={{ background: `linear-gradient(135deg, ${accentColor}33, transparent 70%)` }}>
-                <div className="rwh-icon" style={{ background: accentColor }}>
-                  <Wallet size={22} />
-                </div>
-                <div className="rwh-text">
-                  <span>Coffre de l'agence</span>
-                  <strong style={{ color: accentColor }}>{fmt(data.societyMoney)} $</strong>
-                </div>
-              </div>
-              <div className="realtor-modal-body">
-                <div className="rmb-segmented rwallet-tabs">
-                  <button className={walletMode === 'deposit' ? 'active' : ''} onClick={() => setWalletMode('deposit')}>
-                    <ArrowDownToLine size={14} /> Déposer
+            {/* ============= Modal: wallet ============= */}
+            {walletOpen && (
+              <div className="realtor-modal-overlay" onClick={() => setWalletOpen(false)}>
+                <div className="realtor-modal realtor-wallet-modal" onClick={e => e.stopPropagation()}>
+                  <button className="realtor-modal-close" onClick={() => setWalletOpen(false)}>
+                    <Icon name="close" size={16} />
                   </button>
-                  <button className={walletMode === 'withdraw' ? 'active' : ''} onClick={() => setWalletMode('withdraw')}
-                    disabled={!isBoss} title={!isBoss ? 'Réservé à la direction' : ''}>
-                    <ArrowUpFromLine size={14} /> Retirer
-                  </button>
-                </div>
-                <div className="rmb-form-row" style={{ marginTop: 14 }}>
-                  <label>Montant ($)</label>
-                  <input type="number" min={1} value={walletAmount}
-                    onChange={e => setWalletAmount(e.target.value)}
-                    onKeyDown={e => { if (e.key === 'Enter') submitWallet(); }}
-                    placeholder="0" autoFocus />
-                  <div className="rwallet-quick">
-                    {[100, 500, 1000, 5000, 10000].map(q => (
-                      <button key={q} onClick={() => setWalletAmount(String((Number(walletAmount) || 0) + q))}>
-                        +{fmt(q)}
+                  <div className="realtor-wallet-head">
+                    <div className="rwh-icon">
+                      <Icon name="account_balance_wallet" size={22} />
+                    </div>
+                    <div className="rwh-text">
+                      <span>Coffre de l'agence</span>
+                      <strong>{fmt(data.societyMoney)} $</strong>
+                    </div>
+                  </div>
+                  <div className="realtor-modal-body">
+                    <div className="rmb-segmented rwallet-tabs">
+                      <button className={walletMode === 'deposit' ? 'active' : ''} onClick={() => setWalletMode('deposit')}>
+                        <Icon name="download" size={14} /> Déposer
                       </button>
-                    ))}
-                    <button onClick={() => setWalletAmount('')}>Reset</button>
+                      <button className={walletMode === 'withdraw' ? 'active' : ''} onClick={() => setWalletMode('withdraw')}
+                        disabled={!isBoss} title={!isBoss ? 'Réservé à la direction' : ''}>
+                        <Icon name="upload" size={14} /> Retirer
+                      </button>
+                    </div>
+                    <div className="rmb-form-row" style={{ marginTop: 14 }}>
+                      <label>Montant ($)</label>
+                      <input type="number" min={1} value={walletAmount}
+                        onChange={e => setWalletAmount(e.target.value)}
+                        onKeyDown={e => { if (e.key === 'Enter') submitWallet(); }}
+                        placeholder="0" autoFocus />
+                      <div className="rwallet-quick">
+                        {[100, 500, 1000, 5000, 10000].map(q => (
+                          <button key={q} onClick={() => setWalletAmount(String((Number(walletAmount) || 0) + q))}>
+                            +{fmt(q)}
+                          </button>
+                        ))}
+                        <button onClick={() => setWalletAmount('')}>Reset</button>
+                      </div>
+                    </div>
+                    <div className="rmb-actions">
+                      <button className="rmb-secondary" onClick={() => setWalletOpen(false)}>Annuler</button>
+                      <button className="rmb-primary"
+                        onClick={submitWallet}
+                        disabled={!walletAmount || Number(walletAmount) <= 0 || (walletMode === 'withdraw' && !isBoss)}>
+                        {walletMode === 'deposit' ? <Icon name="add" size={14} /> : <Icon name="remove" size={14} />}
+                        {walletMode === 'deposit' ? 'Déposer' : 'Retirer'}
+                      </button>
+                    </div>
                   </div>
                 </div>
-                <div className="rmb-actions">
-                  <button className="rmb-secondary" onClick={() => setWalletOpen(false)}>Annuler</button>
-                  <button className="rmb-primary" style={{ background: accentColor }}
-                    onClick={submitWallet}
-                    disabled={!walletAmount || Number(walletAmount) <= 0 || (walletMode === 'withdraw' && !isBoss)}>
-                    {walletMode === 'deposit' ? <Plus size={14} /> : <Minus size={14} />}
-                    {walletMode === 'deposit' ? 'Déposer' : 'Retirer'}
-                  </button>
-                </div>
               </div>
-            </div>
-          </div>
-        )}
+            )}
 
-        {/* ============= Modal: lancement construction ============= */}
-        {constructModal && constructionCfg && (
-          <div className="realtor-modal-overlay" onClick={() => setConstructModal(false)}>
-            <div className="realtor-modal" onClick={e => e.stopPropagation()}>
-              <button className="realtor-modal-close" onClick={() => setConstructModal(false)}><X size={16} /></button>
-              <div className="realtor-construct-head">
-                <div className="rch-icon" style={{ background: '#e67e22' }}>
-                  <HardHat size={24} />
-                </div>
-                <div>
-                  <h3>Lancer une construction</h3>
-                  <p>Le client le plus proche sera facturé. La maison sera disponible dans {Math.round(constructionCfg.BuildTime / 3600)}h.</p>
-                </div>
-              </div>
-              <div className="realtor-modal-body">
-                <div className="rmb-form-row">
-                  <label>Type de bien à construire</label>
-                  <div className="realtor-construct-type-grid">
-                    {constructableTypes.map(t => (
+            {/* ============= Modal: lancement construction ============= */}
+            {constructModal && constructionCfg && (
+              <div className="realtor-modal-overlay" onClick={() => setConstructModal(false)}>
+                <div className="realtor-modal" onClick={e => e.stopPropagation()}>
+                  <button className="realtor-modal-close" onClick={() => setConstructModal(false)}><Icon name="close" size={16} /></button>
+                  <div className="realtor-construct-head">
+                    <div className="rch-icon">
+                      <Icon name="engineering" size={24} />
+                    </div>
+                    <div>
+                      <h3>Lancer une construction</h3>
+                      <p>Le client le plus proche sera facturé. La maison sera disponible dans {Math.round(constructionCfg.BuildTime / 3600)}h.</p>
+                    </div>
+                  </div>
+                  <div className="realtor-modal-body">
+                    <div className="rmb-form-row">
+                      <label>Type de bien à construire</label>
+                      <div className="realtor-construct-type-grid">
+                        {constructableTypes.map(t => (
+                          <button
+                            key={t.key}
+                            className={`rct-type-btn ${constructType === t.key ? 'active' : ''}`}
+                            onClick={() => setConstructType(t.key)}
+                          >
+                            <Icon name="engineering" size={16} />
+                            <span>{t.label}</span>
+                            <strong>{fmt(t.price)} $</strong>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="rmb-actions">
+                      <button className="rmb-secondary" onClick={() => setConstructModal(false)}>Annuler</button>
                       <button
-                        key={t.key}
-                        className={`rct-type-btn ${constructType === t.key ? 'active' : ''}`}
-                        style={constructType === t.key ? { borderColor: '#e67e22', background: 'rgba(230,126,34,0.12)' } : {}}
-                        onClick={() => setConstructType(t.key)}
+                        className="rmb-primary"
+                        disabled={!constructType}
+                        onClick={() => {
+                          if (!constructType) return;
+                          setConstructModal(false);
+                          fetch(`https://${GetParentResourceName()}/realtor:construct`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ interiorType: constructType }),
+                          });
+                        }}
                       >
-                        <HardHat size={16} />
-                        <span>{t.label}</span>
-                        <strong>{fmt(t.price)} $</strong>
+                        <Icon name="engineering" size={14} /> Lancer la construction
                       </button>
-                    ))}
+                    </div>
                   </div>
                 </div>
-                <div className="rmb-actions">
-                  <button className="rmb-secondary" onClick={() => setConstructModal(false)}>Annuler</button>
-                  <button
-                    className="rmb-primary"
-                    style={{ background: '#e67e22' }}
-                    disabled={!constructType}
-                    onClick={() => {
-                      if (!constructType) return;
-                      setConstructModal(false);
-                      fetch(`https://${GetParentResourceName()}/realtor:construct`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ interiorType: constructType }),
-                      });
-                    }}
-                  >
-                    <HardHat size={14} /> Lancer la construction
-                  </button>
-                </div>
               </div>
-            </div>
-          </div>
+            )}
+          </div>,
+          modalHost,
         )}
+      </TabletShell>
 
-      </div>
-    </div>
+      {/* Message de retour */}
+      {notif && (
+        <div className={`shopui-notification realtor-v3-toast vt-tablet-toast ${notif.type}`}>
+          {notif.type === 'success' ? <Icon name="check" size={16} /> : <Icon name="error" size={16} />}
+          <span>{notif.message}</span>
+        </div>
+      )}
+    </>
   );
 };
 
@@ -718,20 +673,20 @@ const ConstructionTab: React.FC<{
     <div className="realtor-construct-tab">
       <div className="rct-header">
         <div className="rct-header-info">
-          <HardHat size={20} style={{ color: '#e67e22' }} />
+          <Icon name="engineering" size={20} />
           <div>
             <h3>Chantiers en cours</h3>
             <p>Durée de construction : {Math.round(cfg.BuildTime / 3600)}h · Commission : {Math.round(cfg.CommissionPct * 100)}%</p>
           </div>
         </div>
-        <button className="rct-launch-btn" style={{ background: '#e67e22' }} onClick={onLaunch}>
-          <HardHat size={14} /> Nouvelle construction
+        <button className="rct-launch-btn" onClick={onLaunch}>
+          <Icon name="engineering" size={14} /> Nouvelle construction
         </button>
       </div>
 
       {constructions.length === 0 ? (
         <div className="rct-empty">
-          <HardHat size={40} />
+          <Icon name="engineering" size={40} />
           <span>Aucun chantier en cours</span>
           <p>Lancez une construction auprès d'un client à proximité.</p>
         </div>
@@ -742,8 +697,8 @@ const ConstructionTab: React.FC<{
             const pct = Math.max(0, Math.min(100, (1 - remaining / cfg.BuildTime) * 100));
             return (
               <div key={c.name} className="rct-item">
-                <div className="rct-item-icon" style={{ background: 'rgba(230,126,34,0.15)', color: '#e67e22' }}>
-                  <HardHat size={18} />
+                <div className="rct-item-icon">
+                  <Icon name="engineering" size={18} />
                 </div>
                 <div className="rct-item-body">
                   <div className="rct-item-top">
@@ -752,13 +707,13 @@ const ConstructionTab: React.FC<{
                   </div>
                   <div className="rct-item-progress">
                     <div className="rct-progress-bar">
-                      <div className="rct-progress-fill" style={{ width: `${pct}%`, background: '#e67e22' }} />
+                      <div className="rct-progress-fill" style={{ width: `${pct}%` }} />
                     </div>
                     <span className="rct-progress-label">
                       {remaining > 0 ? (
-                        <><Timer size={11} /> {fmtDuration(remaining)}</>
+                        <><Icon name="timer" size={11} /> {fmtDuration(remaining)}</>
                       ) : (
-                        <><Check size={11} style={{ color: '#2ecc71' }} /> Terminé — en attente de sync</>
+                        <><Icon name="check" size={11} /> Terminé — en attente de sync</>
                       )}
                     </span>
                   </div>
@@ -791,13 +746,13 @@ const PhotoCarousel: React.FC<{
       <img src={src} alt={interior}
         onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
       <div className="realtor-carousel-fallback">
-        {warehouse ? <Warehouse size={56} /> : <ImageIcon size={56} />}
+        {warehouse ? <Icon name="warehouse" size={56} /> : <Icon name="image" size={56} />}
         <span>{interior}</span>
       </div>
       {safeCount > 1 && (
         <>
-          <button className="realtor-carousel-arrow left" onClick={prev}><ChevronLeft size={18} /></button>
-          <button className="realtor-carousel-arrow right" onClick={next}><ChevronRight size={18} /></button>
+          <button className="realtor-carousel-arrow left" onClick={prev}><Icon name="chevron_left" size={18} /></button>
+          <button className="realtor-carousel-arrow right" onClick={next}><Icon name="chevron_right" size={18} /></button>
           <div className="realtor-carousel-dots">
             {Array.from({ length: safeCount }).map((_, i) => (
               <span key={i} className={i === idx ? 'active' : ''} onClick={() => onIdx(i)} />
@@ -896,8 +851,7 @@ const PannableMap: React.FC<{
           style={{
             width: stageSize.w ? `${stageSize.w}px` : '100%',
             height: stageSize.h ? `${stageSize.h}px` : '100%',
-            transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`,
-          }}>
+            transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})` }}>
           <img className="realtor-map-bg" src={MAP_IMAGE_URL} alt="GTA Map" draggable={false}
             onLoad={(e) => {
               const t = e.target as HTMLImageElement;
@@ -913,15 +867,14 @@ const PannableMap: React.FC<{
                   style={{
                     left: `${u * 100}%`, top: `${v * 100}%`,
                     color: accentColor,
-                    transform: `translate(-50%, -100%) scale(${1 / zoom})`,
-                  }}
+                    transform: `translate(-50%, -100%) scale(${1 / zoom})` }}
                   onClick={(e) => { e.stopPropagation(); it.onPick(); }}
                   onMouseDown={(e) => e.stopPropagation()}
                   onMouseEnter={() => setHover(it)}
                   onMouseLeave={() => setHover(null)}
                   title={`${it.hover.title} — ${it.hover.sub}`}>
                   <span className="rmp-icon">
-                    {it.warehouse ? <Warehouse size={14} /> : <Home size={14} />}
+                    {it.warehouse ? <Icon name="warehouse" size={14} /> : <Icon name="home" size={14} />}
                   </span>
                   <span className="rmp-price">{it.topLabel}</span>
                   <span className="rmp-pulse" style={{ background: accentColor }} />
@@ -932,9 +885,9 @@ const PannableMap: React.FC<{
         </div>
 
         <div className="realtor-map-controls">
-          <button onClick={zoomIn} title="Zoomer"><ZoomIn size={14} /></button>
-          <button onClick={zoomOut} title="Dézoomer"><ZoomOut size={14} /></button>
-          <button onClick={reset} title="Recentrer"><Locate size={14} /></button>
+          <button onClick={zoomIn} title="Zoomer"><Icon name="zoom_in" size={14} /></button>
+          <button onClick={zoomOut} title="Dézoomer"><Icon name="zoom_out" size={14} /></button>
+          <button onClick={reset} title="Recentrer"><Icon name="my_location" size={14} /></button>
         </div>
         <div className="realtor-map-hint">
           Maintenez clic gauche pour déplacer • Molette pour zoomer
@@ -944,14 +897,14 @@ const PannableMap: React.FC<{
           <div className="realtor-map-tooltip">
             <strong>{hover.hover.title}</strong>
             <span>{hover.hover.sub}</span>
-            <span style={{ color: accentColor }}>{hover.hover.line}</span>
+            <span>{hover.hover.line}</span>
           </div>
         )}
       </div>
 
       {isEmpty && (
         <div className="realtor-map-empty">
-          <MapIcon size={36} />
+          <Icon name="map" size={36} />
           <p>{emptyMsg}</p>
         </div>
       )}
@@ -969,7 +922,7 @@ const OwnedTab: React.FC<{
   if (owned.length === 0) {
     return (
       <div className="shopui-empty">
-        <Building2 size={48} />
+        <Icon name="apartment" size={48} />
         <p>Aucun bien actuellement détenu par l'agence.</p>
       </div>
     );
@@ -982,7 +935,7 @@ const OwnedTab: React.FC<{
             <img src={cacheImg(`realtors/interiors/${p.interior}_1.webp`)} alt={p.interior}
               onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
             <div className="realtor-card-photo-fallback">
-              {p.warehouse ? <Warehouse size={40} /> : <ImageIcon size={40} />}
+              {p.warehouse ? <Icon name="warehouse" size={40} /> : <Icon name="image" size={40} />}
             </div>
             <span className={`realtor-card-status ${p.rental ? 'rented' : 'free'}`}>
               {p.rental ? 'Loué' : (p.listingMode === 'rent' ? 'À louer' : 'À vendre')}
@@ -992,13 +945,13 @@ const OwnedTab: React.FC<{
             <div className="realtor-card-title">{p.interiorLabel}</div>
             <div className="realtor-card-sub">{p.neighborhoodLabel}</div>
             <div className="realtor-card-foot">
-              <span className="rcf-price" style={{ color: accentColor }}>
+              <span className="rcf-price">
                 {p.listingMode === 'rent' ? `${fmt(p.rentPrice)} $/j` : `${fmt(p.salePrice)} $`}
               </span>
               <button className="rcf-gps"
                 onClick={(e) => { e.stopPropagation(); onWaypoint(p.positions.EXIT.x, p.positions.EXIT.y); }}
                 title="GPS">
-                <MapPin size={14} />
+                <Icon name="location_on" size={14} />
               </button>
             </div>
           </div>
@@ -1013,7 +966,7 @@ const HistoryTab: React.FC<{ history: any[]; accentColor: string }> = ({ history
   if (history.length === 0) {
     return (
       <div className="shopui-empty">
-        <History size={48} />
+        <Icon name="history" size={48} />
         <p>Aucune transaction enregistrée.</p>
       </div>
     );
@@ -1038,7 +991,7 @@ const HistoryTab: React.FC<{ history: any[]; accentColor: string }> = ({ history
               <td>{h.seller_name}</td>
               <td>{h.buyer_name}</td>
               <td>{h.days > 0 ? `${h.days} j` : '—'}</td>
-              <td style={{ textAlign: 'right', color: accentColor, fontWeight: 600 }}>{fmt(h.price)} $</td>
+              <td style={{ textAlign: 'right', fontWeight: 600 }}>{fmt(h.price)} $</td>
             </tr>
           ))}
         </tbody>

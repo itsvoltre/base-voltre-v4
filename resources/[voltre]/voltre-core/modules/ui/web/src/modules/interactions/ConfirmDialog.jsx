@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Info, AlertTriangle, XCircle, CheckCircle } from 'lucide-react';
+import { KeyCap } from '@/kit';
 import './styles/ConfirmDialog.css';
+import './styles/InteractionsV3.css';
 import { soundManager } from '@core/SoundManager';
 import { hudPositionManager } from '../../utils/hudPositionManager';
 import { applyAnchorPosition } from '../../utils/anchorPositioning';
@@ -68,37 +69,9 @@ function ConfirmDialog({ visible, data, onClose, serverConfig, primaryColor, pre
 
   if (!isVisible || !dialogData) return null;
 
-  const actualPrimaryColor = primaryColor || serverConfig?.serverColor || '#646464';
-  
-  const getIconAndColor = () => {
-    switch (data.type) {
-      case 'warning':
-        return { icon: AlertTriangle, color: '#f59e0b' };
-      case 'error':
-        return { icon: XCircle, color: '#ef4444' };
-      case 'success':
-        return { icon: CheckCircle, color: '#10b981' };
-      case 'info':
-      default:
-        return { icon: Info, color: actualPrimaryColor };
-    }
-  };
-
-  const iconData = previewMode ? { icon: Info, color: actualPrimaryColor } : (() => {
-    switch (dialogData.type) {
-      case 'warning':
-        return { icon: AlertTriangle, color: '#f59e0b' };
-      case 'error':
-        return { icon: XCircle, color: '#ef4444' };
-      case 'success':
-        return { icon: CheckCircle, color: '#10b981' };
-      case 'info':
-      default:
-        return { icon: Info, color: actualPrimaryColor };
-    }
-  })();
-  const { icon: Icon, color } = iconData;
-  const buttonShadow = `0 4px 15px ${color}40`;
+  // Le type ne colore plus la fenêtre : seul un type « error » (action
+  // destructrice) met le bouton de confirmation en rouge, les autres en accent.
+  const isDanger = dialogData.type === 'error';
 
   return (
     <div className={`confirm-dialog-overlay ${isVisible ? 'visible' : 'hiding'}`} style={{
@@ -113,28 +86,17 @@ function ConfirmDialog({ visible, data, onClose, serverConfig, primaryColor, pre
           position: { x: actualPosition.x, y: actualPosition.y }
         }) : {})
       }}>
-      <div 
-        className="confirm-dialog-container"
-        // style={{ borderBottom: `2px solid ${color}` }}
-      >
+      <div className="confirm-dialog-container">
         <div className="confirm-dialog-header">
             {serverConfig?.serverIcon && (
-              <img src={serverConfig.serverIcon} alt="" style={{ width: 24, height: 24, borderRadius: 4, objectFit: 'contain' }} />
+              <img src={serverConfig.serverIcon} alt="" className="confirm-dialog-server-icon" />
             )}
-            <div style={{ display: 'flex', flexDirection: 'column' }}>
-                {serverConfig?.serverName && (
-                  <span style={{ fontSize: 9, opacity: 0.5, fontWeight: 600, letterSpacing: 1, textTransform: 'uppercase', color: 'white' }}>
-                    {serverConfig.serverName}
-                  </span>
-                )}
-            </div>
+            {serverConfig?.serverName && (
+              <span className="confirm-dialog-server-name">{serverConfig.serverName}</span>
+            )}
         </div>
 
         <div className="confirm-dialog-content-wrapper">
-            {/* <div className="confirm-dialog-icon" style={{ backgroundColor: `${color}15`, color: color }}>
-              <Icon size={28} strokeWidth={2} />
-            </div> */}
-
             <div className="confirm-dialog-title">
               {dialogData.title || 'Confirmation'}
             </div>
@@ -146,31 +108,25 @@ function ConfirmDialog({ visible, data, onClose, serverConfig, primaryColor, pre
 
         <div className="confirm-dialog-footer">
             <div className="confirm-dialog-buttons">
-              <button 
-                className="confirm-dialog-button no" 
+              <button
+                className="confirm-dialog-button no"
                 onClick={previewMode ? undefined : handleNo}
                 onMouseEnter={() => !previewMode && soundManager.play('hover')}
                 style={previewMode ? { pointerEvents: 'none' } : {}}
               >
+                <KeyCap>Échap</KeyCap>
                 {dialogData.noLabel || 'Non'}
               </button>
-              <button 
-                className="confirm-dialog-button yes" 
+              <button
+                className={`confirm-dialog-button yes ${isDanger ? 'danger' : ''}`}
                 onClick={previewMode ? undefined : handleYes}
                 onMouseEnter={() => !previewMode && soundManager.play('hover')}
-                style={{ 
-                  backgroundColor: color,
-                  boxShadow: buttonShadow,
-                  ...(previewMode ? { pointerEvents: 'none' } : {})
-                }}
+                style={previewMode ? { pointerEvents: 'none' } : {}}
               >
+                <KeyCap>Entrée</KeyCap>
                 {dialogData.yesLabel || 'Oui'}
               </button>
             </div>
-
-            {/* <div className="confirm-dialog-hint">
-              <span className="hint-key">ESC</span> Annuler · <span className="hint-key">ENTER</span> Confirmer
-            </div> */}
         </div>
       </div>
     </div>

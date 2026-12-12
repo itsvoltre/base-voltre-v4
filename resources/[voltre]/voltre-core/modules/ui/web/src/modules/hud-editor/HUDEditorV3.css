@@ -1,0 +1,89 @@
+/* ============================================================================
+   Éditeur de HUD — DA Voltre (refonte-ui/DA-VOLTRE.md)
+
+   Même fonctionnement et même disposition (panneau en haut au centre, modules
+   déplaçables sur l'écran assombri, tutoriel). Seul l'habillage change :
+   - fenêtre en noir 92 % (elle passe au-dessus des aperçus des modules,
+     qui ne doivent pas transparaître sous le texte),
+     coins arrondis en bas, sans bordure, ombre ni traits de séparation ;
+   - surfaces en blanc 6 / 10 / 16 %, textes en blanc, blanc 50 % et 35 % ;
+   - accent : Sauvegarder, interrupteurs, filtre / ancrage / choix actifs,
+     barre de progression du tutoriel ; texte lisible posé dessus
+     (--vt-on-accent, calculé par HUDEditor selon la couleur du joueur).
+   Les aperçus des autres modules (menu, chat, dialogues…) gardent leur
+   propre habillage : les variables ne sont redéfinies que dans le panneau et
+   le tutoriel.
+   ============================================================================ */
+
+#root .hde-v3 {
+  --hde-window-bg: rgba(0, 0, 0, 0.92);
+}
+
+#root .hde-v3 .hde-panel,
+#root .hde-v3 .hde-tuto {
+  --bg-primary: var(--hde-window-bg);
+  --bg-secondary: var(--vt-surface);
+  --bg-tertiary: var(--vt-surface-hover);
+  --bg-hover: var(--vt-surface-hover);
+  --border-color: transparent;
+  --border-strong: transparent;
+  --text-primary: var(--vt-text);
+  --text-secondary: var(--vt-text-3);
+  --text-tertiary: var(--vt-text-4);
+  font-family: var(--vt-font);
+  color: var(--vt-text);
+}
+
+/* ---- Fenêtre ---- */
+#root .hde-v3 .hde-window {
+  border-radius: 0 0 var(--vt-r-panel) var(--vt-r-panel);
+  box-shadow: none;
+}
+#root .hde-v3 .hde-panel h2 { font-weight: 800; letter-spacing: -0.01em; }
+#root .hde-v3 .hde-panel h3 { font-weight: 700; }
+
+/* Formes : boutons 12, cases 16, filtres en pilule */
+#root .hde-v3 .hde-panel .rounded-lg { border-radius: var(--vt-r-btn); }
+#root .hde-v3 .hde-panel .rounded-xl { border-radius: var(--vt-r-case); }
+#root .hde-v3 .hde-panel .rounded { border-radius: calc(var(--vt-r-btn) * 0.7); }
+#root .hde-v3 .hde-panel .hde-pill { border-radius: var(--vt-r-pill); }
+#root .hde-v3 .hde-panel .font-mono { font-family: var(--vt-font); font-weight: 600; }
+#root .hde-v3 .hde-panel input::placeholder { color: var(--vt-text-4); }
+
+/* Cartes de modules : surface, plus claire au survol, sans contour */
+#root .hde-v3 .hde-card {
+  background: var(--vt-surface);
+  transition: background var(--vt-t-hover) ease-in-out;
+}
+#root .hde-v3 .hde-card:hover { background: var(--vt-surface-hover); }
+
+/* Sélecteurs de couleur : la pastille seule, arrondie */
+#root .hde-v3 .hde-panel input[type='color'] { padding: 0; border: 0; }
+#root .hde-v3 .hde-panel input[type='color']::-webkit-color-swatch-wrapper { padding: 0; }
+#root .hde-v3 .hde-panel input[type='color']::-webkit-color-swatch {
+  border: 0;
+  border-radius: calc(var(--vt-r-btn) * 0.7);
+}
+
+/* Barre de défilement discrète */
+#root .hde-v3 .hde-panel ::-webkit-scrollbar { width: 4px; }
+#root .hde-v3 .hde-panel ::-webkit-scrollbar-track { background: transparent; }
+#root .hde-v3 .hde-panel ::-webkit-scrollbar-thumb { background: var(--vt-surface-sel); border-radius: 999px; }
+
+/* ---- Poignées des modules sur l'écran (réinitialiser, configurer) ---- */
+#root .hde-v3 .hde-handle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--vt-panel);
+  color: var(--vt-text);
+  cursor: pointer;
+  transition: background var(--vt-t-hover) ease-in-out;
+}
+#root .hde-v3 .hde-handle-btn:hover {
+  background: linear-gradient(var(--vt-surface-sel), var(--vt-surface-sel)), var(--vt-panel);
+}

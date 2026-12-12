@@ -1,0 +1,409 @@
+/* ============================================================================
+   Cambriolage v3 — DA du 11/12/2026 (refonte-ui/DA-VOLTRE.md)
+
+   Chargé après Burglary.css, BurglaryLootPanel.css et leurs .gen.css
+   (refonte-ui/outils/neutralise.py, à ne pas retoucher). BurglaryLootPanel.css
+   déclare des classes globales (.tablet-sidebar…) : tout est ici limité à
+   .blp-overlay, .burg-overlay ou .smg-overlay pour ne toucher à rien d'autre.
+   - Crochetage et vol : la zone à viser et les jauges en accent, une goupille
+     ou une prise réussie en blanc, l'échec en rouge (vraie alerte).
+   - Coffre : même fenêtre, panneau noir translucide, cases blanches.
+   ============================================================================ */
+
+@keyframes burgV3In { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: scale(1); } }
+
+/* ============================================================================
+   CROCHETAGE (plein écran, carte centrée)
+   ============================================================================ */
+#root .burg-overlay {
+  --bg-tertiary: var(--vt-surface-hover);
+  --border-strong: rgba(255, 255, 255, 0.25);
+  --text-secondary: var(--vt-text-3);
+  background: rgba(0, 0, 0, 0.45);
+  font-family: var(--vt-font);
+  animation: burgV3In var(--vt-t-in) var(--vt-ease);
+}
+#root .burg-overlay .burg-mg-card {
+  width: 480px;
+  padding: 24px;
+  gap: 20px;
+  border: 0;
+  border-radius: var(--vt-r-panel);
+  background: var(--vt-panel);
+  box-shadow: none;
+}
+/* Retour d'un coup : secousse sur un raté, rien d'autre (pas de halo) */
+#root .burg-overlay .burg-mg-wrap.flash-bad .burg-mg-card,
+#root .burg-overlay .burg-mg-wrap.flash-good .burg-mg-card,
+#root .burg-overlay .burg-mg-wrap.success .burg-mg-card,
+#root .burg-overlay .burg-mg-wrap.fail .burg-mg-card { box-shadow: none; border-color: transparent; }
+
+#root .burg-overlay .burg-mg-head { gap: 14px; }
+#root .burg-overlay .burg-mg-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface);
+  box-shadow: none;
+  color: var(--vt-text);
+}
+#root .burg-overlay .burg-mg-text h2 { font-size: 22px; font-weight: 800; letter-spacing: -0.01em; }
+#root .burg-overlay .burg-mg-text p { font-size: 12.5px; color: var(--vt-text-3); }
+
+/* État écrit dans une pastille neutre ; l'échec seul en rouge */
+#root .burg-overlay .burg-mg-badge {
+  height: 30px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--vt-r-pill);
+  background: var(--vt-surface);
+  color: var(--vt-text-2);
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+#root .burg-overlay .burg-mg-badge[data-tone="success"] { background: var(--vt-surface-sel); color: var(--vt-text); border: 0; }
+#root .burg-overlay .burg-mg-badge[data-tone="fail"] { background: var(--vt-surface); color: var(--vt-danger); border: 0; }
+
+/* Cadran : piste neutre, zone à viser en accent, goupille faite en blanc */
+#root .burg-overlay .burg-mg-svg > circle:first-child { stroke: var(--vt-track); }
+#root .burg-overlay .burg-arc.state-pending { stroke: rgba(255, 255, 255, 0.22); }
+#root .burg-overlay .burg-arc.state-active { stroke: var(--vt-accent); }
+#root .burg-overlay .burg-arc.state-cracked { stroke: #fff; }
+#root .burg-overlay .burg-arc.state-failed { stroke: var(--vt-danger); }
+#root .burg-overlay .burg-mg-svg > line { stroke: rgba(255, 255, 255, 0.25); }
+#root .burg-overlay .burg-mg-svg text { font-family: var(--vt-font); }
+
+#root .burg-overlay .burg-mg-timer { height: 6px; border-radius: var(--vt-r-pill); background: var(--vt-track); }
+#root .burg-overlay .burg-mg-timer-fill { border-radius: inherit; background: var(--vt-accent); }
+
+#root .burg-overlay .burg-mg-pinrow { gap: 6px; }
+#root .burg-overlay .burg-mg-pin { width: 34px; height: 6px; border-radius: var(--vt-r-pill); background: var(--vt-track); }
+#root .burg-overlay .burg-mg-pin.pin-active { background: var(--vt-accent); box-shadow: none; }
+#root .burg-overlay .burg-mg-pin.pin-cracked { background: #fff; }
+#root .burg-overlay .burg-mg-pin.pin-failed { background: var(--vt-danger); }
+#root .burg-overlay .burg-mg-keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--vt-text-3);
+}
+
+/* ============================================================================
+   VOL D'UN OBJET (barre de timing, plein écran)
+   ============================================================================ */
+#root .smg-overlay {
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  font-family: var(--vt-font);
+  animation: burgV3In var(--vt-t-in) var(--vt-ease);
+}
+/* Fenêtre posée sur le coffre : noir 85 % pour ne pas laisser lire la grille au travers */
+#root .smg-overlay .smg-card {
+  width: 500px;
+  padding: 24px;
+  gap: 18px;
+  border: 0;
+  border-radius: var(--vt-r-panel);
+  background: rgba(0, 0, 0, 0.85);
+  box-shadow: none;
+  animation: none;
+}
+#root .smg-overlay .smg-card.hit,
+#root .smg-overlay .smg-card.success { border-color: transparent; box-shadow: none; }
+#root .smg-overlay .smg-card.miss,
+#root .smg-overlay .smg-card.fail { border-color: transparent; box-shadow: none; animation: burg-shake 0.3s ease; }
+
+#root .smg-overlay .smg-header { gap: 14px; }
+#root .smg-overlay .smg-header-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface);
+  color: var(--vt-text);
+}
+#root .smg-overlay .smg-header-text h2 { font-size: 22px; font-weight: 800; letter-spacing: -0.01em; }
+#root .smg-overlay .smg-header-text p { font-size: 12.5px; color: var(--vt-text-3); }
+#root .smg-overlay .smg-cancel-btn {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface-hover);
+  color: var(--vt-text);
+}
+#root .smg-overlay .smg-cancel-btn:hover { background: var(--vt-surface-sel); border-color: transparent; color: var(--vt-text); }
+
+#root .smg-overlay .smg-item-row {
+  height: 48px;
+  box-sizing: border-box;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface);
+  color: var(--vt-text-3);
+  font-size: 14.5px;
+  font-weight: 700;
+}
+#root .smg-overlay .smg-qty-badge {
+  padding: 3px 9px;
+  border: 0;
+  border-radius: var(--vt-r-pill);
+  background: var(--vt-surface-hover);
+  font-size: 12px;
+}
+#root .smg-overlay .smg-difficulty-badge {
+  padding: 3px 9px;
+  border-radius: var(--vt-r-pill);
+  background: var(--vt-surface);
+  font-size: 11.5px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--vt-text-2) !important;
+}
+
+#root .smg-overlay .smg-series-row { padding: 10px 14px; border-radius: var(--vt-r-btn); background: var(--vt-surface); }
+#root .smg-overlay .smg-series-label,
+#root .smg-overlay .smg-attempts-label { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: none; color: var(--vt-text-3); }
+#root .smg-overlay .smg-series-dot { border: 0; background: var(--vt-track); }
+#root .smg-overlay .smg-series-dot.done { background: #fff; border: 0; }
+#root .smg-overlay .smg-series-dot.active { background: var(--vt-accent); border: 0; box-shadow: none; }
+#root .smg-overlay .smg-series-count,
+#root .smg-overlay .smg-attempts-count { font-size: 13px; color: var(--vt-text); }
+
+/* Barre : piste neutre, zone à viser en accent, curseur blanc */
+#root .smg-overlay .smg-bar {
+  height: 52px;
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface);
+}
+#root .smg-overlay .smg-sweet {
+  border: 0;
+  background: var(--vt-accent);
+  opacity: 0.85;
+}
+#root .smg-overlay .smg-cursor { width: 4px; background: #fff; box-shadow: none; border-radius: var(--vt-r-pill); }
+#root .smg-overlay .smg-tick { background: rgba(255, 255, 255, 0.08); }
+#root .smg-overlay .smg-bar-labels { font-size: 11px; color: var(--vt-text-4); }
+
+/* Essais : une jauge en parts, les essais restants en accent */
+#root .smg-overlay .smg-dot { height: 6px; border-radius: var(--vt-r-pill); }
+#root .smg-overlay .smg-dot.active { background: var(--vt-accent); }
+#root .smg-overlay .smg-dot.used { background: var(--vt-track); }
+
+#root .smg-overlay .smg-status-idle { gap: 8px; font-size: 13.5px; font-weight: 600; color: var(--vt-text-3); }
+#root .smg-overlay .smg-status-success { color: var(--vt-text); font-size: 16px; font-weight: 800; }
+#root .smg-overlay .smg-status-miss { color: var(--vt-text-2); font-size: 15px; font-weight: 700; }
+#root .smg-overlay .smg-status-fail { color: var(--vt-danger); font-size: 16px; font-weight: 800; }
+
+#root .smg-overlay .smg-footer-cancel {
+  align-self: center;
+  height: 40px;
+  box-sizing: border-box;
+  padding: 0 12px 0 14px;
+  gap: 8px;
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface-hover);
+  color: var(--vt-text);
+  font-family: var(--vt-font);
+  font-size: 13px;
+  font-weight: 600;
+}
+#root .smg-overlay .smg-footer-cancel:hover { background: var(--vt-surface-sel); border-color: transparent; color: var(--vt-text); }
+
+/* ============================================================================
+   COFFRE (fenêtre : barre latérale + grille)
+   ============================================================================ */
+#root .blp-overlay {
+  --bg-tertiary: var(--vt-surface-hover);
+  --text-secondary: var(--vt-text-3);
+  --text-tertiary: var(--vt-text-4);
+  background: rgba(0, 0, 0, 0.4);
+  font-family: var(--vt-font);
+  animation: burgV3In var(--vt-t-in) var(--vt-ease);
+}
+#root .blp-overlay .blp-container {
+  border: 0;
+  border-radius: var(--vt-r-panel);
+  background: var(--vt-panel);
+  box-shadow: none;
+  animation: none;
+}
+
+/* ---- Barre latérale ---- */
+#root .blp-overlay .tablet-sidebar {
+  width: 260px;
+  min-width: 260px;
+  padding: 22px 18px;
+  gap: 14px;
+  border: 0;
+  background: none;
+}
+#root .blp-overlay .tablet-sidebar-header { padding: 0; gap: 12px; border: 0; }
+#root .blp-overlay .tablet-sidebar-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface);
+  color: var(--vt-text);
+}
+#root .blp-overlay .tablet-sidebar-title h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.01em; max-width: 170px; }
+#root .blp-overlay .tablet-sidebar-title p { font-size: 12.5px; color: var(--vt-text-3); }
+
+#root .blp-overlay .blp-side-timer-wrap {
+  padding: 16px;
+  border: 0;
+  border-radius: var(--vt-r-case);
+  background: var(--vt-surface);
+}
+#root .blp-overlay .blp-side-timer { padding: 4px 0 10px; gap: 4px; color: var(--vt-text-3); }
+#root .blp-overlay .blp-side-timer.danger { color: var(--vt-danger); }
+#root .blp-overlay .blp-side-timer-val { font-size: 34px; font-weight: 800; letter-spacing: -0.02em; color: var(--vt-text); }
+#root .blp-overlay .blp-side-timer.danger .blp-side-timer-val { color: var(--vt-danger); }
+#root .blp-overlay .blp-side-timer-label { font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--vt-text-3); }
+#root .blp-overlay .blp-side-progress { height: 6px; margin-top: 4px; border-radius: var(--vt-r-pill); background: var(--vt-track); }
+#root .blp-overlay .blp-side-progress-fill { border-radius: inherit; background: var(--vt-accent); }
+#root .blp-overlay .blp-side-progress-fill.danger { background: var(--vt-danger); }
+
+#root .blp-overlay .tablet-sidebar-nav { padding: 0; gap: 6px; }
+#root .blp-overlay .blp-stat-card {
+  gap: 12px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface);
+  color: var(--vt-text-3);
+}
+#root .blp-overlay .blp-stat-card .vt-icon { font-size: 20px; }
+#root .blp-overlay .blp-stat-val { font-size: 17px; font-weight: 800; color: var(--vt-text); }
+#root .blp-overlay .blp-stat-max { font-size: 13px; color: var(--vt-text-3); }
+#root .blp-overlay .blp-stat-label { margin-top: 3px; font-size: 12px; letter-spacing: 0; text-transform: none; color: var(--vt-text-3); }
+#root .blp-overlay .blp-stat-card.blp-alert,
+#root .blp-overlay .blp-stat-card.blp-alert .blp-stat-val { color: var(--vt-danger); }
+
+#root .blp-overlay .blp-toast-side {
+  padding: 10px 14px;
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface-sel);
+  color: var(--vt-text);
+  font-size: 13px;
+  font-weight: 700;
+}
+#root .blp-overlay .blp-end-side {
+  padding: 14px;
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface);
+}
+#root .blp-overlay .blp-end-side strong { font-size: 15px; font-weight: 800; color: var(--vt-danger); }
+#root .blp-overlay .blp-end-side span { font-size: 12.5px; color: var(--vt-text-3); }
+
+#root .blp-overlay .tablet-sidebar-footer { padding: 0; border: 0; }
+#root .blp-overlay .tablet-close-btn {
+  height: 42px;
+  box-sizing: border-box;
+  padding: 0 10px 0 14px;
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface-hover);
+  color: var(--vt-text);
+  font-family: var(--vt-font);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+#root .blp-overlay .tablet-close-btn .vt-key { margin-left: auto; }
+#root .blp-overlay .tablet-close-btn:hover { background: var(--vt-surface-sel); border-color: transparent; color: var(--vt-text); }
+
+/* ---- Contenu ---- */
+#root .blp-overlay .tablet-content { padding: 22px 24px 24px 6px; }
+#root .blp-overlay .tablet-section-header { margin-bottom: 18px; gap: 14px; }
+#root .blp-overlay .tablet-section-header-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface);
+  color: var(--vt-text);
+}
+#root .blp-overlay .tablet-section-header h2 { font-size: 22px; font-weight: 800; letter-spacing: -0.01em; }
+#root .blp-overlay .tablet-section-header p { margin-top: 2px; font-size: 12.5px; color: var(--vt-text-3); }
+
+#root .blp-overlay .blp-cooldown-bar-wrap {
+  height: 34px;
+  margin-bottom: 14px;
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface);
+}
+#root .blp-overlay .blp-cooldown-bar-fill { background: var(--vt-surface-sel); }
+#root .blp-overlay .blp-cooldown-label { font-size: 12.5px; font-weight: 700; letter-spacing: 0; color: var(--vt-text); }
+
+#root .blp-overlay .blp-grid { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+#root .blp-overlay .blp-grid::-webkit-scrollbar-thumb { background: var(--vt-surface-sel); }
+#root .blp-overlay .blp-item-slot {
+  border: 0;
+  border-radius: var(--vt-r-case);
+  background: var(--vt-surface);
+}
+#root .blp-overlay .blp-item-slot:not(.blp-disabled):hover {
+  border-color: transparent;
+  background: var(--vt-surface-hover);
+  box-shadow: none;
+  transform: none;
+}
+#root .blp-overlay .blp-item-content { border-radius: var(--vt-r-case); }
+#root .blp-overlay .blp-item-content img,
+#root .blp-overlay .blp-item-slot:not(.blp-disabled):hover .blp-item-content img { filter: none; }
+#root .blp-overlay .blp-item-count {
+  top: 7px;
+  right: 7px;
+  padding: 2px 8px;
+  border-radius: var(--vt-r-pill);
+  background: var(--vt-surface-hover);
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--vt-text);
+}
+#root .blp-overlay .blp-item-label {
+  padding: 0 6px 9px;
+  background: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vt-text-2);
+}
+
+/* Survol : quantité puis « Voler » (bouton principal de la case, en accent) */
+#root .blp-overlay .blp-item-overlay { border-radius: var(--vt-r-case); background: rgba(0, 0, 0, 0.82); gap: 10px; padding: 10px; }
+#root .blp-overlay .blp-qty-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--vt-r-key);
+  background: var(--vt-surface-hover);
+  color: var(--vt-text);
+}
+#root .blp-overlay .blp-qty-btn .vt-icon { font-size: 16px; }
+#root .blp-overlay .blp-qty-btn:hover:not(:disabled) { background: var(--vt-surface-sel); }
+#root .blp-overlay .blp-qty-val { font-size: 15px; font-weight: 800; }
+#root .blp-overlay .blp-qty-max { color: var(--vt-text-3); }
+#root .blp-overlay .blp-steal-btn {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-accent);
+  color: var(--vt-on-accent);
+  font-family: var(--vt-font);
+  font-size: 13px;
+  font-weight: 800;
+}
+#root .blp-overlay .blp-steal-btn .vt-icon { font-size: 16px; }
+#root .blp-overlay .blp-steal-btn:hover { opacity: 0.88; transform: none; }
+#root .blp-overlay .blp-empty { color: var(--vt-text-4); font-size: 14px; font-weight: 600; }

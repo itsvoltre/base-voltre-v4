@@ -1,0 +1,301 @@
+/* Généré par refonte-ui/outils/neutralise.py depuis Bank.css — surcharge DA Voltre (11/12/2026). Retouches à la main en bas du fichier. */
+
+.vt-tablet .bank-container {
+  background: var(--vt-surface);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.vt-tablet .bank-brand-hero {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .bank-brand-logo-fallback {
+  color: var(--vt-text);
+}
+
+.vt-tablet .bank-brand-hero-text h1 {
+  text-shadow: none;
+}
+
+.vt-tablet .bank-sidebar {
+  background: var(--vt-surface);
+  border-right-color: transparent;
+}
+
+.vt-tablet .bank-sidebar-header {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .bank-money-section {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .bank-sidebar-item {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .bank-nav-badge {
+  background: var(--vt-surface);
+}
+
+.vt-tablet .bank-sidebar-footer {
+  border-top-color: transparent;
+}
+
+.vt-tablet .bank-close-btn {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .bank-close-btn:hover {
+  background: var(--vt-surface-hover);
+}
+
+.vt-tablet .bank-search {
+  border-color: transparent;
+}
+
+.vt-tablet .bank-search:focus-within {
+  border-color: transparent;
+}
+
+.vt-tablet .bank-search input {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .bank-section-link {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .bank-strip-card {
+  border-color: transparent;
+}
+
+.vt-tablet .bank-strip-card:hover {
+  border-color: transparent;
+}
+
+.vt-tablet .bank-strip-amount.negative {
+  color: var(--vt-text);
+}
+
+.vt-tablet .bank-strip-amount.income {
+  color: var(--vt-text);
+}
+
+.vt-tablet .bank-card-chip {
+  background: var(--vt-surface);
+  box-shadow: none;
+}
+
+.vt-tablet .bank-card-number {
+  font-family: var(--vt-font);
+  text-shadow: none;
+}
+
+.vt-tablet .bank-card-holder,
+.vt-tablet .bank-card-iban {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .bank-balance-card {
+  border-color: transparent;
+}
+
+.vt-tablet .bank-balance-card:hover {
+  border-color: transparent;
+}
+
+.vt-tablet .bank-balance-icon {
+  border-color: transparent;
+}
+
+.vt-tablet .bank-balance-amount.negative {
+  color: var(--vt-text);
+}
+
+.vt-tablet .bank-quick-card {
+  border-color: transparent;
+}
+
+.vt-tablet .bank-quick-card:hover {
+  border-color: transparent;
+}
+
+.vt-tablet .bank-form-input,
+.vt-tablet .bank-amount-input-wrapper {
+  border-color: transparent;
+}
+
+.vt-tablet .bank-form-input {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .bank-form-input.mono {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .bank-form-input:focus,
+.vt-tablet .bank-amount-input-wrapper:focus-within {
+  border-color: transparent;
+}
+
+.vt-tablet .bank-amount-input-wrapper input {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .bank-btn {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .bank-btn-accent {
+  border-color: transparent;
+}
+
+.vt-tablet .bank-chart-container {
+  border-color: transparent;
+}
+
+.vt-tablet .bank-tx-item {
+  border-color: transparent;
+}
+
+.vt-tablet .bank-tx-item:hover {
+  border-color: transparent;
+}
+
+.vt-tablet .bank-tx-amount.income {
+  color: var(--vt-text);
+}
+
+.vt-tablet .bank-tx-amount.expense {
+  color: var(--vt-text);
+}
+
+.vt-tablet .bank-tx-empty {
+  border-color: transparent;
+}
+
+.vt-tablet .bank-iban-box {
+  border-color: transparent;
+}
+
+.vt-tablet .bank-iban-box:hover {
+  border-color: transparent;
+}
+
+.vt-tablet .bank-iban-text {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .bank-pending-item {
+  border-color: transparent;
+}
+
+.vt-tablet .bank-pending-from {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .bank-pending-amount {
+  color: var(--vt-text);
+}
+
+.vt-tablet .bank-filter-search {
+  border-color: transparent;
+}
+
+.vt-tablet .bank-filter-search input {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .bank-filter-chip {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .bank-cat-item {
+  border-color: transparent;
+}
+
+.vt-tablet .bank-credit-form,
+.vt-tablet .bank-transfer-form {
+  border-color: transparent;
+}
+
+.vt-tablet .bank-installment-option {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .bank-credit-summary {
+  border-color: transparent;
+}
+
+.vt-tablet .bank-loan-card {
+  border-color: transparent;
+}
+
+.vt-tablet .bank-loan-badge.active {
+  background: var(--vt-accent);
+  color: var(--vt-text);
+}
+
+.vt-tablet .bank-loan-badge.paid {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+}
+
+.vt-tablet .bank-warning-box {
+  border-color: transparent;
+}
+
+.vt-tablet .bank-toast {
+  background: var(--vt-surface);
+  border-color: transparent;
+}
+
+.vt-tablet .bank-card-meta-item {
+  border-color: transparent;
+}
+
+.vt-tablet .bank-card-status {
+  border-color: transparent;
+}
+
+.vt-tablet .bank-card-status.owned {
+  background: var(--vt-surface);
+  border-color: transparent;
+}
+
+.vt-tablet .bank-card-status.missing {
+  background: var(--vt-surface);
+  border-color: transparent;
+}
+
+.vt-tablet .bank-card-status.owned .bank-card-status-icon {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+}
+
+.vt-tablet .bank-card-status.missing .bank-card-status-icon {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+}
+
+.vt-tablet .bank-pin-cell {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .bank-pin-cell:focus {
+  border-color: transparent;
+}
+
+.vt-tablet .bank-pin-cell.filled {
+  border-color: transparent;
+}
+
+.vt-tablet .bank-pin-info.success {
+  color: var(--vt-text);
+}

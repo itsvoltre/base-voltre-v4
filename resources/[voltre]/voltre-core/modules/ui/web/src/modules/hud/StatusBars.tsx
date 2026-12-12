@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import StatusBar, { StatusBarId, StatusBarStyle } from './StatusBar';
+import StatusBar, { StatusBarId } from './StatusBar';
 
 interface StatusBarsProps {
   serverConfig: {
@@ -19,8 +19,6 @@ interface StatusBarsProps {
     thirst?: string;
     stamina?: string;
     oxygen?: string;
-    /** Style visuel global appliqué à toutes les barres (1, 2, 3, 5, 6, 7 ou 8). */
-    barStyle?: StatusBarStyle;
   };
   globalConfig?: {
     primaryColor: string;
@@ -126,21 +124,19 @@ const StatusBars: React.FC<StatusBarsProps> = ({
   if ((!visible && !previewMode) || (hudEditorOpen && !previewMode)) return null;
 
   const bars: Array<{ id: StatusBarId; value: number; icon: string; color: string }> = [
-    { id: 'mic', value: statusData.talkRange === 1 ? 33 : statusData.talkRange === 2 ? 66 : statusData.talkRange === 3 ? 100 : 0, icon: statusData.isTalking ? 'fa-solid fa-microphone-lines' : 'fa-solid fa-microphone-lines-slash', color: colors.mic },
-    { id: 'health', value: statusData.health, icon: 'fa-solid fa-heart', color: colors.health },
-    { id: 'armor', value: statusData.armor, icon: 'fa-solid fa-shield', color: colors.armor },
-    { id: 'hunger', value: statusData.hunger, icon: 'fa-solid fa-burger', color: colors.hunger },
-    { id: 'thirst', value: statusData.thirst, icon: 'fa-solid fa-droplet', color: colors.thirst },
-    { id: 'stamina', value: statusData.stamina, icon: 'fa-solid fa-person-running', color: colors.stamina },
+    { id: 'mic', value: statusData.talkRange === 1 ? 33 : statusData.talkRange === 2 ? 66 : statusData.talkRange === 3 ? 100 : 0, icon: statusData.isTalking ? 'mic' : 'mic_off', color: colors.mic },
+    { id: 'health', value: statusData.health, icon: 'favorite', color: colors.health },
+    { id: 'armor', value: statusData.armor, icon: 'shield', color: colors.armor },
+    { id: 'hunger', value: statusData.hunger, icon: 'lunch_dining', color: colors.hunger },
+    { id: 'thirst', value: statusData.thirst, icon: 'water_drop', color: colors.thirst },
+    { id: 'stamina', value: statusData.stamina, icon: 'sprint', color: colors.stamina },
   ]; 
 
+  // Icônes : Material Symbols Rounded (kit Voltre)
   // Add oxygen only if underwater
   if (statusData.isUnderwater || previewMode) {
-    bars.push({ id: 'oxygen', value: statusData.oxygen, icon: 'fa-solid fa-lungs', color: colors.oxygen });
+    bars.push({ id: 'oxygen', value: statusData.oxygen, icon: 'pulmonology', color: colors.oxygen });
   }
-
-  // Style global appliqué à toutes les barres (configuré via le HUD Editor)
-  const barStyle: StatusBarStyle = (statusColors?.barStyle as StatusBarStyle) || 1;
 
   return (
     <>
@@ -151,7 +147,7 @@ const StatusBars: React.FC<StatusBarsProps> = ({
           value={bar.value}
           icon={bar.icon}
           color={bar.color}
-          style={barStyle}
+          talking={bar.id === 'mic' && statusData.isTalking}
           previewMode={previewMode}
           previewPosition={previewPosition}
           hudEditorOpen={hudEditorOpen}

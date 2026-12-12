@@ -1,6 +1,6 @@
 import React from 'react';
 import { DailyShopItem, BoutiquePage } from '../types';
-import { Clock, Car, Swords, Package, Crown, Shield, Flame, Crosshair, ChevronRight } from 'lucide-react';
+import { Icon } from '@/kit';
 
 interface BoutiqueHomeProps {
   primaryColor: string;
@@ -70,7 +70,7 @@ const BoutiqueHome: React.FC<BoutiqueHomeProps> = ({
             <div className="bq-card-head">
               <span className="bq-card-eyebrow">Renouvelé chaque jour</span>
               <div className="bq-card-timer">
-                <Clock size={12} />
+                <Icon name="schedule" size={12} />
                 <span>{hoursLeft}h {minutesLeft}min</span>
               </div>
             </div>
@@ -85,7 +85,7 @@ const BoutiqueHome: React.FC<BoutiqueHomeProps> = ({
                 <div className="bq-card-thumbs">
                   {dailyPreview.map((it, i) => (
                     <div key={i} className="bq-card-thumb">
-                      {it.image ? <img src={it.image} alt="" /> : <Package size={18} />}
+                      {it.image ? <img src={it.image} alt="" /> : <Icon name="package_2" size={18} />}
                     </div>
                   ))}
                 </div>
@@ -106,10 +106,10 @@ const BoutiqueHome: React.FC<BoutiqueHomeProps> = ({
               <div className="bq-card-head">
                 <span className="bq-card-live">
                   <span className="bq-card-live-dot" />
-                  LIVE
+                  En cours
                 </span>
                 <div className="bq-card-timer bq-card-timer-red">
-                  <Flame size={12} />
+                  <Icon name="local_fire_department" size={12} />
                   <span>{formatSeconds(nightMarketTimeLeft)}</span>
                 </div>
               </div>
@@ -152,7 +152,7 @@ const BoutiqueHome: React.FC<BoutiqueHomeProps> = ({
               <p className="bq-card-desc">Flotte exclusive, performances garanties.</p>
             </div>
           </div>
-          <ChevronRight className="bq-card-arrow" size={18} />
+          <Icon name="chevron_right" size={18} className="bq-card-arrow" />
         </button>
 
         {/* Armes — moitié gauche */}

@@ -1,0 +1,122 @@
+/* Auto-école v3 — dans le cadre commun (kit/TabletShell). DA du 11/12/2026.
+   DriveSchoolV3.gen.css est produit par refonte-ui/outils/neutralise.py (ne pas le retoucher) ;
+   les retouches à la main sont ici. */
+
+.vt-tablet.ds-v3 {
+  --bg-primary: var(--vt-panel);
+  --bg-secondary: var(--vt-surface);
+  --bg-tertiary: var(--vt-surface-hover);
+  --text-primary: var(--vt-text);
+  --text-secondary: var(--vt-text-2);
+  --text-tertiary: var(--vt-text-3);
+}
+.ds-v3 .ds-v3-legacy { font-family: var(--vt-font); color: var(--vt-text); }
+.ds-v3 .ds-content { padding: 0; gap: 16px; overflow: visible; }
+
+/* Argent du joueur, à droite du titre */
+.ds-v3 .ds-v3-money { display: flex; gap: calc(var(--vt-u) * 26); }
+.ds-v3 .ds-v3-money > div { display: flex; flex-direction: column; align-items: flex-end; gap: calc(var(--vt-u) * 4); }
+.ds-v3 .ds-v3-money span { display: flex; align-items: center; gap: calc(var(--vt-u) * 6); font-size: var(--vt-fs-label); font-weight: 600; color: var(--vt-text-3); }
+.ds-v3 .ds-v3-money b { font-size: calc(var(--vt-u) * 24); font-weight: 800; }
+
+/* Titres en double (le cadre les affiche) et libellés : casse normale, blanc à 50 % */
+.ds-v3 :is(.ds-welcome-hero-text h2, .ds-detail-header-info h2) { display: none; }
+.ds-v3 .ds-detail-header-info p { margin: 0; color: var(--vt-text-3); }
+.ds-v3 :is(.ds-welcome-stat-label, .ds-welcome-section-title, .ds-stage-stat-label, .ds-stage-price-label,
+  .ds-license-overview-label, .ds-welcome-license-badge, .ds-stage-badge) {
+  text-transform: none;
+  letter-spacing: 0;
+}
+.ds-v3 :is(.ds-welcome-stat-label, .ds-welcome-section-title, .ds-stage-stat-label, .ds-stage-price-label,
+  .ds-license-overview-label, .ds-welcome-section-meta) { color: var(--vt-text-3); }
+
+/* Accueil : le logo est déjà dans la barre du cadre */
+.ds-v3 .ds-welcome-hero { padding: 0; background: transparent; border: 0; }
+.ds-v3 :is(.ds-welcome-logo, .ds-welcome-icon) { display: none; }
+.ds-v3 .ds-welcome-hero-text p { margin: 0; color: var(--vt-text-3); }
+
+/* Blocs : surfaces blanches, sans bordure */
+.ds-v3 :is(.ds-welcome-stat, .ds-welcome-process-item, .ds-welcome-license, .ds-license-overview, .ds-stage-card,
+  .ds-theory-question, .ds-theory-option) {
+  border: 0;
+  border-radius: 16px;
+  background: var(--vt-surface);
+  box-shadow: none;
+}
+.ds-v3 :is(.ds-welcome-stat, .ds-welcome-license):hover { background: var(--vt-surface-hover); border-color: transparent; transform: none; }
+.ds-v3 :is(.ds-welcome-license.done, .ds-welcome-license.in-progress) { border: 0; background: var(--vt-surface); }
+.ds-v3 :is(.ds-welcome-license-icon, .ds-welcome-process-icon, .ds-stage-card-icon) { background: var(--vt-surface-hover); color: var(--vt-text); border: 0; }
+.ds-v3 .ds-welcome-process-arrow { color: var(--vt-text-4); }
+.ds-v3 .ds-license-overview-divider { background: transparent; }
+
+/* Statuts : écrits, en blanc */
+.ds-v3 :is(.ds-welcome-license-badge, .ds-stage-badge, .ds-license-status-badge),
+.ds-v3 :is(.ds-welcome-license-badge, .ds-stage-badge, .ds-license-status-badge):is(.new, .progress, .done, .active, .locked, .pending) {
+  border: 0;
+  background: var(--vt-surface-hover);
+  color: var(--vt-text);
+}
+.ds-v3 .ds-detail-trophy { border: 0; background: var(--vt-surface-hover); color: var(--vt-text); }
+
+/* Étapes Théorie / Pratique : l'étape en cours en accent, la ligne comme une jauge */
+.ds-v3 .ds-step,
+.ds-v3 .ds-step.done { color: var(--vt-text-2); }
+.ds-v3 .ds-step.active { color: var(--vt-text); }
+.ds-v3 .ds-step-dot,
+.ds-v3 .ds-step.done .ds-step-dot { border: 0; background: var(--vt-surface-hover); color: var(--vt-text); }
+.ds-v3 .ds-step.active .ds-step-dot { border: 0; background: var(--vt-accent); color: var(--vt-on-accent); }
+.ds-v3 .ds-step-line { background: var(--vt-track); }
+.ds-v3 .ds-step-line.done { background: var(--vt-accent); }
+
+/* Cartes d'épreuve : « Commencer » est l'action de la page */
+.ds-v3 :is(.ds-stage-card.ds-stage-active, .ds-stage-card.ds-stage-done, .ds-stage-card.ds-stage-locked) { border: 0; }
+.ds-v3 .ds-stage-card-cta { border: 0; border-radius: 12px; background: var(--vt-surface-hover); color: var(--vt-text); }
+.ds-v3 .ds-stage-card.ds-stage-active .ds-stage-card-cta:not(:disabled),
+.ds-v3 .ds-stage-card-cta:hover:not(:disabled) { border: 0; background: var(--vt-accent); color: var(--vt-on-accent); font-weight: 700; }
+.ds-v3 .ds-stage-card-cta:disabled,
+.ds-v3 .ds-stage-card.ds-stage-done .ds-stage-card-cta { border: 0; background: transparent; color: var(--vt-text-3); }
+
+/* Test théorique : la réponse choisie en blanc 16 %, sa pastille en accent */
+.ds-v3 .ds-back-btn { border: 0; background: var(--vt-surface-hover); color: var(--vt-text); }
+.ds-v3 .ds-theory-counter, .ds-v3 .ds-theory-score { color: var(--vt-text-2); }
+.ds-v3 .ds-theory-score { border: 0; background: var(--vt-surface-hover); }
+.ds-v3 .ds-theory-progress-bar { background: var(--vt-track); }
+.ds-v3 .ds-theory-progress-fill { background: var(--vt-accent); }
+.ds-v3 .ds-theory-question { background: var(--vt-surface); }
+.ds-v3 .ds-theory-option:hover { background: var(--vt-surface-hover); }
+.ds-v3 .ds-theory-option.selected,
+.ds-v3 .ds-theory-option.selected:hover { border: 0; background: var(--vt-surface-sel); color: var(--vt-text); }
+.ds-v3 .ds-theory-radio { border-color: var(--vt-text-3); }
+.ds-v3 .ds-theory-option.selected .ds-theory-radio { border-color: var(--vt-accent); }
+.ds-v3 .ds-theory-radio-inner { background: var(--vt-accent); }
+.ds-v3 .ds-theory-validate { background: var(--vt-accent); color: var(--vt-on-accent); font-weight: 700; box-shadow: none; }
+.ds-v3 .ds-theory-validate:disabled { background: var(--vt-surface); color: var(--vt-text-3); }
+
+/* Résultat : le statut s'écrit, l'échec garde son rouge (vraie alerte) */
+.ds-v3 .ds-result-icon.success { border: 0; background: var(--vt-surface-hover); color: var(--vt-text); }
+.ds-v3 .ds-result-icon.fail { border: 0; background: var(--vt-surface-hover); color: var(--vt-danger); }
+.ds-v3 .ds-result-subtitle { color: var(--vt-text-3); }
+.ds-v3 .ds-result-btn { border: 0; border-radius: 12px; background: var(--vt-accent); color: var(--vt-on-accent); font-weight: 700; }
+
+/* Choix du paiement (fenêtre posée au-dessus du cadre) */
+.ds-payment-overlay { z-index: 9200; background: rgba(0, 0, 0, 0.6); font-family: var(--vt-font); }
+.ds-payment-overlay .ds-payment-modal { border: 0; border-radius: var(--vt-r-panel); background: rgba(0, 0, 0, 0.85); box-shadow: none; }
+.ds-payment-overlay .ds-payment-amount { color: var(--vt-text); }
+.ds-payment-overlay .ds-payment-btn { border: 0; border-radius: 14px; background: var(--vt-surface); font-family: var(--vt-font); }
+.ds-payment-overlay .ds-payment-btn:hover:not(:disabled) { background: var(--vt-accent); color: var(--vt-on-accent); transform: none; }
+.ds-payment-overlay .ds-payment-btn:hover:not(:disabled) :is(.ds-payment-btn-label, .ds-payment-btn-balance) { color: var(--vt-on-accent); }
+.ds-payment-overlay .ds-payment-btn-balance { color: var(--vt-text-3); }
+.ds-payment-overlay .ds-payment-cancel { border: 0; border-radius: 12px; background: var(--vt-surface-hover); color: var(--vt-text); font-family: var(--vt-font); }
+
+/* Suivi de l'épreuve pratique (par-dessus le jeu, hors du cadre) */
+.ds-practice-hud { border: 0; border-radius: var(--vt-r-case); background: var(--vt-panel); box-shadow: none; font-family: var(--vt-font); }
+.ds-practice-hud .ds-practice-hud-label { color: var(--vt-text-3); text-transform: none; letter-spacing: 0; }
+.ds-practice-hud .ds-practice-hud-value { color: var(--vt-text); }
+.ds-practice-hud .ds-practice-hud-errors { color: var(--vt-danger); }
+.ds-practice-hud .ds-practice-hud-divider { background: transparent; }
+.ds-route-overlay { border: 0; background: var(--vt-panel); box-shadow: none; }
+.ds-route-overlay .ds-route-checkpoint { background: var(--vt-surface-sel); box-shadow: none; }
+.ds-route-overlay .ds-route-checkpoint::after { display: none; }
+.ds-route-overlay .ds-route-checkpoint.completed { background: var(--vt-text); box-shadow: none; }
+.ds-route-overlay .ds-route-checkpoint.active { background: var(--vt-accent); box-shadow: none; }
+.ds-v3 .ds-welcome-process { padding: 0; border: 0; background: transparent; }

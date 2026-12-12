@@ -1,0 +1,253 @@
+/* ============================================================================
+   Coiffeur / maquillage / tatoueur v3 — DA du 11/12/2026 (refonte-ui/DA-VOLTRE.md)
+
+   Chargé après UtilsShopView.css et UtilsShopViewV3.gen.css (généré par
+   refonte-ui/outils/neutralise.py, à ne pas retoucher).
+   - La fenêtre garde sa place et ses trois colonnes. Plus de voile flouté
+     plein écran : le jeu reste visible autour (et à travers) le panneau.
+   - Accent : catégorie choisie, article choisi, bouton Payer. Prix en blanc.
+   ============================================================================ */
+
+#root .utilshop-overlay {
+  --bg-primary: var(--vt-panel);
+  --bg-secondary: var(--vt-surface);
+  --bg-tertiary: var(--vt-surface-hover);
+  --text-secondary: var(--vt-text-3);
+  --text-tertiary: var(--vt-text-4);
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  font-family: var(--vt-font);
+  transition: opacity var(--vt-t-in) var(--vt-ease);
+}
+#root .utilshop-overlay button,
+#root .utilshop-overlay input { font-family: var(--vt-font); }
+
+/* Entrée en fondu et léger zoom (1,04 → 1) */
+#root .utilshop-container {
+  width: min(1400px, calc(100vw - var(--vt-u) * 48));
+  height: min(820px, calc(100vh - var(--vt-u) * 48));
+  background: var(--vt-panel);
+  border: 0;
+  border-radius: var(--vt-r-panel);
+  box-shadow: none;
+  transform: scale(1.04);
+  transition: transform var(--vt-t-in) var(--vt-ease);
+}
+
+/* ---- En-tête ---- */
+#root .utilshop-header {
+  padding: 20px 24px 16px;
+  gap: 14px;
+  background: none;
+  border: 0;
+}
+#root .utilshop-brand { gap: 14px; }
+#root .utilshop-brand-logo,
+#root .utilshop-brand-fallback {
+  width: 48px;
+  height: 48px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface);
+  color: var(--vt-text);
+}
+#root .utilshop-brand-fallback .vt-icon { font-size: 24px; }
+#root .utilshop-brand-name { font-size: 24px; font-weight: 800; letter-spacing: -0.01em; text-transform: none; }
+#root .utilshop-brand-tagline { font-size: 12.5px; color: var(--vt-text-3); }
+#root .utilshop-mode-pill {
+  height: 30px;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--vt-r-pill);
+  background: var(--vt-surface);
+  color: var(--vt-text-2);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+#root .utilshop-close {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface-hover);
+  color: var(--vt-text);
+}
+#root .utilshop-close:hover { background: var(--vt-surface-sel); color: var(--vt-text); }
+
+/* ---- Trois colonnes, séparées par l'espace (pas de lignes) ---- */
+#root .utilshop-body { gap: 18px; padding: 0 24px 24px; grid-template-columns: 210px 1fr 320px; }
+
+/* Catégories : la catégorie ouverte en accent */
+#root .utilshop-sidebar { padding: 0; gap: 4px; background: none; border: 0; }
+#root .utilshop-cat {
+  height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  color: var(--vt-text-2);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+#root .utilshop-cat:hover { background: var(--vt-surface); color: var(--vt-text); }
+#root .utilshop-cat.active,
+#root .utilshop-cat.active:hover { background: var(--vt-accent); color: var(--vt-on-accent); font-weight: 800; }
+#root .utilshop-cat.has-selection .utilshop-cat-check { color: inherit; font-size: 16px; }
+
+/* ---- Grille ---- */
+#root .utilshop-toolbar { padding: 0 0 14px; gap: 14px; border: 0; }
+#root .utilshop-search {
+  height: 38px;
+  box-sizing: border-box;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface);
+  color: var(--vt-text-3);
+}
+#root .utilshop-search .vt-icon { font-size: 18px; }
+#root .utilshop-search input { font-size: 13.5px; color: var(--vt-text); }
+#root .utilshop-search input::placeholder { color: var(--vt-text-4); }
+#root .utilshop-counter { font-size: 12.5px; font-weight: 600; color: var(--vt-text-3); }
+#root .utilshop-grid { gap: 8px; padding: 0 4px 0 0; }
+
+#root .utilshop-item {
+  border: 0;
+  border-radius: var(--vt-r-case);
+  background: var(--vt-surface);
+}
+#root .utilshop-item:hover { background: var(--vt-surface-hover); transform: none; }
+#root .utilshop-item.selected,
+#root .utilshop-item.selected:hover { background: var(--vt-surface-sel); box-shadow: none; color: var(--vt-text); }
+#root .utilshop-item-img { background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 70%); }
+#root .utilshop-item-meta { padding: 8px 12px; background: none; font-size: 12px; }
+#root .utilshop-item-label { color: var(--vt-text-2); font-weight: 600; }
+#root .utilshop-item-price { color: var(--vt-text); font-weight: 800; }
+/* Article choisi : sa légende en accent */
+#root .utilshop-item.selected .utilshop-item-meta { background: var(--vt-accent); }
+#root .utilshop-item.selected .utilshop-item-label,
+#root .utilshop-item.selected .utilshop-item-price { color: var(--vt-on-accent); font-weight: 800; }
+#root .utilshop-item-check { display: none; }
+
+/* ---- Récapitulatif / panier ---- */
+#root .utilshop-cart {
+  padding: 18px;
+  gap: 12px;
+  border: 0;
+  border-radius: var(--vt-r-case);
+  background: var(--vt-surface);
+}
+#root .utilshop-cart-header {
+  padding: 0;
+  border: 0;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--vt-text);
+}
+#root .utilshop-cart-header .vt-icon { font-size: 20px; }
+#root .utilshop-cart-empty { font-size: 12.5px; color: var(--vt-text-3); }
+#root .utilshop-cart-row {
+  height: 40px;
+  box-sizing: border-box;
+  padding: 0 8px 0 12px;
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface);
+  font-size: 13px;
+}
+#root .utilshop-cart-name { color: var(--vt-text-2); font-weight: 600; }
+#root .utilshop-cart-price { color: var(--vt-text); font-weight: 700; padding-right: 4px; }
+#root .utilshop-cart-remove {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: var(--vt-r-key);
+  background: transparent;
+  color: var(--vt-text-3);
+}
+#root .utilshop-cart-remove .vt-icon { font-size: 16px; }
+#root .utilshop-cart-remove:hover { background: var(--vt-surface-hover); color: var(--vt-danger); }
+#root .utilshop-cart-total { padding: 6px 2px 0; border: 0; font-size: 13px; font-weight: 600; color: var(--vt-text-3); }
+#root .utilshop-cart-total strong { font-size: 22px; font-weight: 800; color: var(--vt-text); }
+#root .utilshop-pay {
+  height: 46px;
+  padding: 0 18px;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-accent);
+  color: var(--vt-on-accent);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: none;
+}
+#root .utilshop-pay .vt-icon { font-size: 20px; }
+#root .utilshop-pay:hover:not(:disabled) { filter: none; transform: none; opacity: 0.88; }
+#root .utilshop-pay:disabled { filter: none; }
+#root .utilshop-sidebar::-webkit-scrollbar-thumb,
+#root .utilshop-grid::-webkit-scrollbar-thumb,
+#root .utilshop-cart-items::-webkit-scrollbar-thumb,
+#root .utilshop-grid::-webkit-scrollbar-thumb:hover { background: var(--vt-surface-sel); }
+#root .utilshop-overlay.utilshop-visible .utilshop-container,
+#root .utilshop-overlay.utilshop-showing .utilshop-container { transform: scale(1); }
+
+/* ============================================================================
+   SCÈNE : le joueur voit le résultat sur son personnage, au centre de l'écran.
+   La fenêtre centrale devient deux panneaux posés sur les bords (même place
+   que le magasin de vêtements) : à gauche l'en-tête, les catégories et la
+   grille ; à droite le récapitulatif. Le DOM ne change pas : .utilshop-body
+   s'efface (display: contents) et ses colonnes se rangent dans la grille du
+   conteneur.
+   ============================================================================ */
+#root .utilshop-container {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: calc(var(--vt-u) * 24);
+  display: grid;
+  grid-template-columns: 176px 420px 1fr 340px;
+  grid-template-rows: auto minmax(0, 1fr);
+  background: none;
+  border-radius: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+#root .utilshop-header,
+#root .utilshop-sidebar,
+#root .utilshop-main,
+#root .utilshop-cart { pointer-events: auto; background: var(--vt-panel); }
+#root .utilshop-body { display: contents; }
+
+#root .utilshop-header {
+  grid-column: 1 / 3;
+  grid-row: 1;
+  padding: 22px 22px 18px;
+  border-radius: var(--vt-r-panel) var(--vt-r-panel) 0 0;
+}
+#root .utilshop-sidebar {
+  grid-column: 1;
+  grid-row: 2;
+  padding: 0 0 22px 16px;
+  border-radius: 0 0 0 var(--vt-r-panel);
+}
+#root .utilshop-main {
+  grid-column: 2;
+  grid-row: 2;
+  padding: 0 22px 22px 14px;
+  border-radius: 0 0 var(--vt-r-panel) 0;
+}
+#root .utilshop-cart {
+  grid-column: 4;
+  grid-row: 1 / 3;
+  padding: 22px;
+  border-radius: var(--vt-r-panel);
+}
+#root .utilshop-grid { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); }
+#root .utilshop-search { max-width: none; }
+#root .utilshop-cart-items { gap: 6px; }

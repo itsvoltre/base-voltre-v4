@@ -3,7 +3,7 @@
 Base de serveur FiveM (GTA V roleplay), construite sur ESX. Ancienne base
 vendue, aujourd'hui publiée en libre accès.
 
-ESX · v4.0.40 · game build 3751
+ESX · v4.1.0 · game build 3751
 
 ## Aperçu
 
@@ -69,29 +69,22 @@ disponible : https://github.com/itsvoltre/fivem-anti-backdoor
 
 ## Installation
 
-Tout est déjà compilé (interfaces, ox_lib, oxmysql) : il n'y a **rien à builder**,
-et Node n'est pas nécessaire. Il faut une base de données MariaDB (10.4 ou plus)
-et un serveur FiveM/txAdmin récent, avec **OneSync activé** (réglages de txAdmin).
+Téléchargez le zip de la [dernière release](https://github.com/itsvoltre/base-voltre-v4/releases/latest) :
+il contient tout, interfaces compilées comprises, rien à builder. Le guide pas à
+pas est dans **[docs/INSTALLATION.md](docs/INSTALLATION.md)**.
 
-1. Téléchargez le dépôt (bouton **Code** puis **Download ZIP**, ou `git clone`).
-2. Copiez le dossier `resources/[voltre]` dans le dossier `resources` de votre
-   serveur. Gardez le nom `[voltre]`, crochets compris : le chemin final est
-   `resources/[voltre]/voltre-core`.
-3. Créez une base de données vide, puis importez-y `sql/voltre_v4.sql`
-   (phpMyAdmin, HeidiSQL…). Il contient les tables et les données de départ
-   (objets, métiers, grades, véhicules). Les autres fichiers `.sql` des
-   ressources n'ont pas besoin d'être importés.
-4. Copiez `server.cfg.example` en `server.cfg` à la racine de votre serveur (à
-   côté du dossier `resources`) et renseignez :
-   - `sv_licensekey` : votre clé Cfx.re (https://portal.cfx.re)
-   - `mysql_connection_string` : l'adresse, le nom de la base, l'utilisateur et
-     le mot de passe MySQL
-5. Démarrez le serveur. La console doit afficher
-   `Database server connection established!`.
+En bref :
 
-Chez un hébergeur (ZAP-Hosting, etc.), les étapes sont les mêmes : envoyez
-`[voltre]` par FTP, importez le SQL dans le phpMyAdmin de l'hébergeur, et
-reprenez les identifiants MySQL qu'il vous donne.
+1. Un serveur FiveM récent avec **OneSync**, et une base MariaDB 10.4 ou plus.
+2. Le dossier `resources` du zip tel quel, et **rien d'autre** : aucune
+   ressource par défaut de FiveM (spawnmanager, mapmanager, chat,
+   basic-gamemode…) ni copie d'ox_lib, oxmysql, pma-voice… La base les contient
+   déjà ; une deuxième copie la casse.
+3. `sql/voltre_v4.sql` importé, `server.cfg` rempli à partir de
+   `server.cfg.example`, puis démarrage.
+
+Le bouton **Code › Download ZIP** donne les sources, sans les interfaces
+compilées : prenez le zip de la release.
 
 ### Images et logo
 
@@ -104,24 +97,29 @@ reprenez les identifiants MySQL qu'il vous donne.
 - **Véhicules et vêtements** : non fournis, à générer en jeu avec
   `voltre-image-maker`.
 
-### Erreurs fréquentes
+Erreurs fréquentes : voir [docs/INSTALLATION.md](docs/INSTALLATION.md#erreurs-fréquentes).
 
-| Message | Cause |
-|---|---|
-| `Unable to load UI. Build ox_lib` ou `No such export awaitConnection` | Version du dépôt d'avant le 10/12/2026, ou envoi FTP incomplet : reprenez le dossier `[voltre]` en entier |
-| `Cannot find module 'image-js'` | Même cause |
-| `Unable to establish a connection to the database` | `mysql_connection_string` incorrect, ou base de données éteinte |
-| `Table '…' doesn't exist` | `sql/voltre_v4.sql` n'a pas été importé dans la bonne base |
+### Compiler depuis les sources
 
-### Modifier les interfaces
-
-Seulement si vous changez leur code source (Node 22) :
+Le dépôt contient les sources ; les interfaces compilées ne sont que dans les
+releases. Pour compiler vous-même (Node 22) :
 
 ```
 cd "resources/[voltre]/voltre-core/modules/ui/web"
 npm ci
 npm run build
+
+cd "resources/[voltre]/voltre-deps/modules/ox_lib/web"
+npx pnpm@8 install --frozen-lockfile
+npx pnpm@8 build
 ```
+
+### Publier une release
+
+Poussez un tag `vX.Y.Z` : GitHub Actions compile les interfaces, assemble le zip
+et publie la release (workflow `.github/workflows/release.yml`). Les notes sont
+reprises de `docs/releases/vX.Y.Z.md` s'il existe. Lancé à la main depuis
+l'onglet Actions, le workflow construit seulement le zip, pour vérifier.
 
 ## Autonomie
 

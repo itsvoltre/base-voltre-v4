@@ -21,9 +21,9 @@ build/
 **/dist/
 out/
 
-# Builds livres avec la base : rien a compiler pour l'utiliser
-!**/voltre-core/modules/ui/web/dist/
-!**/voltre-deps/modules/ox_lib/web/build/
+# Les interfaces (voltre-core/modules/ui/web/dist, ox_lib/web/build) sont
+# compilees dans la release GitHub : rien a compiler pour qui telecharge le zip.
+# oxmysql est fourni deja compile (pas de sources dans le depot) : on le garde.
 !**/voltre-deps/modules/oxmysql/dist/
 
 # Binaires compiles (.NET / C#)

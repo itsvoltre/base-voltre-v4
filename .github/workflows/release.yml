@@ -1,0 +1,76 @@
+# Release de la base : compile les interfaces et publie un zip prêt à l'emploi.
+#
+# - Pousser un tag « vX.Y.Z » : construit le zip et publie la release GitHub
+#   (notes reprises de docs/releases/vX.Y.Z.md s'il existe).
+# - Lancer le workflow à la main (onglet Actions) : construit le zip sans rien
+#   publier, pour vérifier ; il est téléchargeable dans les artefacts du run.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Compiler les interfaces de la base
+        working-directory: "resources/[voltre]/voltre-core/modules/ui/web"
+        run: |
+          npm ci
+          npm run build
+
+      - name: Compiler l'interface d'ox_lib
+        working-directory: "resources/[voltre]/voltre-deps/modules/ox_lib/web"
+        run: |
+          npx -y pnpm@8 install --frozen-lockfile
+          npx -y pnpm@8 build
+
+      - name: Assembler le zip
+        run: |
+          VERSION="${GITHUB_REF_NAME}"
+          [ "${GITHUB_REF_TYPE}" = "tag" ] || VERSION="test-${GITHUB_SHA::7}"
+          NAME="base-voltre-v4-${VERSION}"
+          DEST="pkg/${NAME}"
+          mkdir -p "${DEST}"
+          # Fichiers suivis par Git (sans node_modules ni fichiers locaux)
+          git archive HEAD | tar -x -C "${DEST}"
+          rm -rf "${DEST}/.github"
+          # Builds
+          cp -r "resources/[voltre]/voltre-core/modules/ui/web/dist" "${DEST}/resources/[voltre]/voltre-core/modules/ui/web/"
+          cp -r "resources/[voltre]/voltre-deps/modules/ox_lib/web/build" "${DEST}/resources/[voltre]/voltre-deps/modules/ox_lib/web/"
+          # Contrôle : les interfaces doivent être là
+          test -f "${DEST}/resources/[voltre]/voltre-core/modules/ui/web/dist/index.html"
+          test -f "${DEST}/resources/[voltre]/voltre-deps/modules/ox_lib/web/build/index.html"
+          (cd pkg && zip -qr "../${NAME}.zip" "${NAME}")
+          echo "NAME=${NAME}" >> "$GITHUB_ENV"
+          ls -lh "${NAME}.zip"
+
+      - name: Garder le zip (lancement manuel)
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.NAME }}
+          path: ${{ env.NAME }}.zip
+
+      - name: Publier la release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NOTES="docs/releases/${GITHUB_REF_NAME}.md"
+          if [ -f "${NOTES}" ]; then
+            gh release create "${GITHUB_REF_NAME}" "${NAME}.zip" --title "Base Voltre V4 ${GITHUB_REF_NAME}" --notes-file "${NOTES}"
+          else
+            gh release create "${GITHUB_REF_NAME}" "${NAME}.zip" --title "Base Voltre V4 ${GITHUB_REF_NAME}" --generate-notes
+          fi

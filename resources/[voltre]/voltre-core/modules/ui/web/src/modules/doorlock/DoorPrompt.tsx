@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { DoorPromptProps, DoorPromptState } from './types';
-import lockIcon from './lock.png';
-import unlockIcon from './unlock.png';
+import { Icon, KeyCap } from '@/kit';
 import './DoorPrompt.css';
+import './DoorPromptV3.css';
 
 const BASE_W = 1920;
 const BASE_H = 1080;
@@ -59,13 +59,22 @@ const DoorPrompt: React.FC<DoorPromptProps> = () => {
       style={{
         left,
         top,
-        transform: `translate(-50%, -50%) scale(${scale})`,
-      }}
+        transform: `translate(-50%, -50%) scale(${scale})` }}
     >
       <div className="dl-icon-shell">
-        <img className="dl-state-icon dl-lock-icon" src={lockIcon} alt="" />
-        <img className="dl-state-icon dl-unlock-icon" src={unlockIcon} alt="" />
+        <Icon name="lock" className="dl-state-icon dl-lock-icon" />
+        <Icon name="lock_open" className="dl-state-icon dl-unlock-icon" />
       </div>
+      {/* À portée : nom de la porte et touches (E : verrouiller / déverrouiller, G : code) */}
+      {state.canInteract && (
+        <div className="dl-band">
+          {state.label && <span className="dl-band-label">{state.label}</span>}
+          <span className="dl-band-actions">
+            <span className="dl-band-action"><KeyCap>{state.interactKey || 'E'}</KeyCap>{state.locked ? 'Déverrouiller' : 'Verrouiller'}</span>
+            {state.hasCode && <span className="dl-band-action"><KeyCap>G</KeyCap>Code</span>}
+          </span>
+        </div>
+      )}
     </div>
   );
 };

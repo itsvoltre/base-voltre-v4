@@ -1,15 +1,12 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { cacheImg } from '@/shared/cacheVersion';
 import { generateAccentVars } from '@/utils/accentColors';
-import {
-  X, ShoppingCart, Plus, Minus, Trash2, CreditCard, Banknote,
-  ChevronRight, Package, Search, LayoutGrid, UtensilsCrossed,
-  GlassWater, Smartphone, Wrench, Heart, Swords, Flame,
-  Settings, Shield, Check, AlertCircle, Store, Clock, Hammer
-} from 'lucide-react';
-import { ShopUIProps, ShopData, ShopItem, CartItem, PlayerMoney, ShopCategory, RepairData, RepairWeapon, ShopBrand } from './types';
-import WaveBackground from '@/components/WaveBackground';
+import { Icon, useScreenScale } from '@/kit';
+import TabletShell from '@/kit/TabletShell';
+import { ShopUIProps, ShopData, ShopItem, CartItem, PlayerMoney, RepairData, RepairWeapon, ShopBrand } from './types';
 import './ShopUI.css';
+import './ShopUIV3.gen.css';
+import './ShopUIV3.css';
 
 const GetParentResourceName = () => 'voltre-core';
 
@@ -21,32 +18,33 @@ const fmtMoney = (n: number, maxLen = 13): string => {
   return s.slice(0, maxLen).replace(/[,.\s]$/, '') + '…';
 };
 
-const ICON_MAP: Record<string, React.ReactNode> = {
+// Icônes des catégories (noms venus des configs) -> nom Material Symbols
+const ICON_MAP: Record<string, string> = {
   // Lucide names
-  LayoutGrid: <LayoutGrid size={16} />,
-  UtensilsCrossed: <UtensilsCrossed size={16} />,
-  GlassWater: <GlassWater size={16} />,
-  Smartphone: <Smartphone size={16} />,
-  Wrench: <Wrench size={16} />,
-  Heart: <Heart size={16} />,
-  Swords: <Swords size={16} />,
-  Flame: <Flame size={16} />,
-  Settings: <Settings size={16} />,
-  Shield: <Shield size={16} />,
-  Package: <Package size={16} />,
-  Store: <Store size={16} />,
+  LayoutGrid: 'grid_view',
+  UtensilsCrossed: 'restaurant',
+  GlassWater: 'local_drink',
+  Smartphone: 'smartphone',
+  Wrench: 'build',
+  Heart: 'favorite',
+  Swords: 'swords',
+  Flame: 'local_fire_department',
+  Settings: 'settings',
+  Shield: 'shield',
+  Package: 'package_2',
+  Store: 'storefront',
   // Iconify names (from existing configs)
-  'ic:round-clear-all': <LayoutGrid size={16} />,
-  'mdi:food-drumstick': <UtensilsCrossed size={16} />,
-  'ion:water-sharp': <GlassWater size={16} />,
-  'ic:round-phone-iphone': <Smartphone size={16} />,
-  'material-symbols:healing': <Heart size={16} />,
-  'material-symbols:soap': <Package size={16} />,
-  'mdi:pistol': <Swords size={16} />,
-  'mdi:ammunition': <Flame size={16} />,
-  'game-icons:machine-gun-magazine': <Settings size={16} />,
-  'game-icons:kevlar-vest': <Shield size={16} />,
-  'mdi:wrench': <Wrench size={16} />,
+  'ic:round-clear-all': 'grid_view',
+  'mdi:food-drumstick': 'restaurant',
+  'ion:water-sharp': 'local_drink',
+  'ic:round-phone-iphone': 'smartphone',
+  'material-symbols:healing': 'favorite',
+  'material-symbols:soap': 'package_2',
+  'mdi:pistol': 'swords',
+  'mdi:ammunition': 'local_fire_department',
+  'game-icons:machine-gun-magazine': 'settings',
+  'game-icons:kevlar-vest': 'shield',
+  'mdi:wrench': 'build',
 };
 
 const ShopUI: React.FC<ShopUIProps> = ({ visible, onClose, primaryColor }) => {
@@ -61,10 +59,11 @@ const ShopUI: React.FC<ShopUIProps> = ({ visible, onClose, primaryColor }) => {
   const [purchasing, setPurchasing] = useState(false);
   const [repairData, setRepairData] = useState<RepairData | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
+  const screenScale = useScreenScale();
 
   const brand: ShopBrand | undefined = shopData?.brand;
   const brandBg = brand?.bgColor || '#1a1a1a';
-  const accentColor = primaryColor || brand?.accentColor || '#3498db';
+  const accentColor = brand?.accentColor || primaryColor || '#3498db';
   const brandLogo = brand?.logo ? cacheImg(brand.logo) : null;
   const shopuiAccentVars = useMemo(() => generateAccentVars('--shopui-accent', accentColor), [accentColor]);
   const shopuiBrandVars = useMemo(() => ({
@@ -281,108 +280,46 @@ const ShopUI: React.FC<ShopUIProps> = ({ visible, onClose, primaryColor }) => {
 
   if (!visible || !shopData) return null;
 
+  // Sections de la barre : les catégories du magasin, puis le panier
+  const CART = '__panier';
+  const activeSection = cartOpen ? CART : selectedCategory;
+  const sectionTitle = cartOpen
+    ? shopData.locales.cartTitle
+    : selectedCategory === 'repair' && shopData.hasRepair
+      ? "Réparation d'armes"
+      : selectedCategory === 'all'
+        ? shopData.label
+        : shopData.categories.find(c => c.type === selectedCategory)?.name || shopData.label;
+
   return (
-    <div className={`shopui-overlay ${hiding ? 'shopui-hiding' : ''}`}>
-      <div
-        className={`shopui-container ${brand ? `shopui-brand-${brand.id}` : ''}`}
-        style={{ ...shopuiAccentVars, ...shopuiBrandVars } as React.CSSProperties}
+    <>
+      <TabletShell
+        className={`shopui-v3 ${brand ? `shopui-brand-${brand.id}` : ''}`}
+        apps={[
+          ...shopData.categories.map(cat => ({ id: cat.type, label: cat.name, icon: ICON_MAP[cat.icon] || 'package_2' })),
+          { id: CART, label: cartCount > 0 ? `Panier ${cartCount}` : 'Panier', icon: 'shopping_cart' },
+        ]}
+        active={activeSection}
+        onSelect={(id) => { if (id === CART) setCartOpen(true); else handleCategoryClick(id); }}
+        logo={brandLogo || undefined}
+        eyebrow={<>{brand?.name || shopData.label}{(brand?.tagline || shopData.tag) ? <> · {brand?.tagline || shopData.tag}</> : null}</>}
+        title={sectionTitle}
+        headerRight={(
+          <div className="shopui-v3-money">
+            <div><span><Icon name="payments" size={13} /> Liquide</span><b>{fmtMoney(money.cash)}</b></div>
+            <div><span><Icon name="credit_card" size={13} /> Banque</span><b>{fmtMoney(money.bank)}</b></div>
+          </div>
+        )}
+        hiding={hiding}
+        accent={accentColor}
       >
-        <WaveBackground accentColor={brand?.accentColor || accentColor} opacity={0.5} />
-
-        {/* Sidebar */}
-        <div className="shopui-sidebar">
-          {brand ? (
-            <div
-              className="shopui-brand-hero"
-              style={{ background: `linear-gradient(160deg, ${brandBg} 0%, ${brandBg}dd 60%, rgba(0,0,0,0.4) 100%)` }}
-            >
-              <div className="shopui-brand-hero-shine" />
-              <div className="shopui-brand-hero-inner">
-                {brandLogo ? (
-                  <img
-                    className="shopui-brand-logo"
-                    src={brandLogo}
-                    alt={brand.name}
-                    onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
-                  />
-                ) : (
-                  <div className="shopui-brand-logo-fallback"><Store size={28} /></div>
-                )}
-                <div className="shopui-brand-hero-text">
-                  <h1>{brand.name}</h1>
-                  {(brand.tagline || shopData.tag) && (
-                    <p>{brand.tagline || shopData.tag}</p>
-                  )}
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div className="shopui-sidebar-header">
-              <div className="shopui-sidebar-icon" style={{ background: `linear-gradient(135deg, ${accentColor}, ${accentColor}88)` }}>
-                <Store size={20} />
-              </div>
-              <div className="shopui-sidebar-title">
-                <h1>{shopData.label}</h1>
-                <p>{shopData.tag}</p>
-              </div>
-            </div>
-          )}
-
-          {/* Money display */}
-          <div className="shopui-money-section">
-            <div className="shopui-money-item">
-              <Banknote size={14} />
-              <span>{fmtMoney(money.cash)}</span>
-            </div>
-            <div className="shopui-money-item">
-              <CreditCard size={14} />
-              <span>{fmtMoney(money.bank)}</span>
-            </div>
-          </div>
-
-          {/* Categories */}
-          <nav className="shopui-sidebar-nav">
-            {shopData.categories.map((cat: ShopCategory) => (
-              <button
-                key={cat.type}
-                className={`shopui-sidebar-item ${selectedCategory === cat.type ? 'active' : ''}`}
-                onClick={() => handleCategoryClick(cat.type)}
-              >
-                {selectedCategory === cat.type && <div className="shopui-sidebar-indicator" style={{ background: accentColor }} />}
-                {ICON_MAP[cat.icon] || <Package size={16} />}
-                <span>{cat.name}</span>
-                <ChevronRight size={14} className="shopui-sidebar-arrow" />
-              </button>
-            ))}
-          </nav>
-
-          {/* Cart button */}
-          <div className="shopui-sidebar-footer">
-            <button
-              className={`shopui-cart-btn ${cartOpen ? 'active' : ''}`}
-              onClick={() => setCartOpen(!cartOpen)}
-            >
-              <ShoppingCart size={16} />
-              <span>Panier</span>
-              {cartCount > 0 && (
-                <span className="shopui-cart-badge" style={{ backgroundColor: accentColor }}>{cartCount}</span>
-              )}
-            </button>
-            <button className="shopui-close-btn" onClick={handleClose}>
-              <X size={16} />
-              <span>Fermer</span>
-            </button>
-          </div>
-        </div>
-
+      <div className="shopui-v3-legacy" style={{ zoom: screenScale, ...shopuiAccentVars, ...shopuiBrandVars } as React.CSSProperties}>
         {/* Main content */}
         <div className="shopui-content">
           {/* {brand && (
             <div
               className="shopui-brand-ambient"
-              style={{
-                background: `radial-gradient(circle at 0% 0%, ${brandBg}55 0%, transparent 55%)`,
-              }}
+
               aria-hidden
             />
           )} */}
@@ -398,7 +335,7 @@ const ShopUI: React.FC<ShopUIProps> = ({ visible, onClose, primaryColor }) => {
 
               {!repairData ? (
                 <div className="shopui-empty">
-                  <Clock size={48} />
+                  <Icon name="schedule" size={48} />
                   <p>Chargement...</p>
                 </div>
               ) : (
@@ -422,7 +359,7 @@ const ShopUI: React.FC<ShopUIProps> = ({ visible, onClose, primaryColor }) => {
                                 }}
                                 onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
                               />
-                              <div className="shopui-item-image-fallback"><Swords size={24} /></div>
+                              <div className="shopui-item-image-fallback"><Icon name="swords" size={24} /></div>
                             </div>
                             <div className="shopui-repair-card-info">
                               <span className="shopui-repair-card-label">{weapon.label}</span>
@@ -431,22 +368,20 @@ const ShopUI: React.FC<ShopUIProps> = ({ visible, onClose, primaryColor }) => {
                                   <div
                                     className="shopui-repair-durability-fill"
                                     style={{
-                                      width: `${weapon.durability}%`,
-                                      backgroundColor: weapon.durability > 50 ? '#2ecc71' : weapon.durability > 25 ? '#f39c12' : '#e74c3c'
-                                    }}
+                                      width: `${weapon.durability}%` }}
                                   />
                                 </div>
                                 <span className="shopui-repair-durability-text">{Math.round(weapon.durability)}%</span>
                               </div>
                             </div>
                             <div className="shopui-repair-card-action">
-                              <span className="shopui-repair-card-price" style={{ color: accentColor }}>
+                              <span className="shopui-repair-card-price">
                                 ${weapon.repairPrice.toLocaleString()}
                               </span>
                               <button
                                 className="shopui-repair-btn"
                                 onClick={() => handleRepairWeapon(weapon)}
-                                style={{ borderColor: accentColor, color: accentColor }}
+
                               >
                                 Réparer
                               </button>
@@ -476,14 +411,14 @@ const ShopUI: React.FC<ShopUIProps> = ({ visible, onClose, primaryColor }) => {
                                 }}
                                 onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
                               />
-                              <div className="shopui-item-image-fallback"><Wrench size={24} /></div>
+                              <div className="shopui-item-image-fallback"><Icon name="build" size={24} /></div>
                             </div>
                             <div className="shopui-repair-card-info" style={{ flex: 1 }}>
                               <span className="shopui-repair-card-label">{repair.label}</span>
                               <div className="shopui-repair-progress-bar">
                                 <div
                                   className="shopui-repair-progress-fill"
-                                  style={{ width: `${repair.pourcent}%`, backgroundColor: accentColor }}
+                                  style={{ width: `${repair.pourcent}%` }}
                                 />
                               </div>
                               <span className="shopui-repair-progress-text">{Math.round(repair.pourcent)}%</span>
@@ -497,7 +432,7 @@ const ShopUI: React.FC<ShopUIProps> = ({ visible, onClose, primaryColor }) => {
                   {/* Ready to pick up */}
                   {repairData.repairs.filter(r => r.finish).length > 0 && (
                     <div className="shopui-repair-section">
-                      <h3 className="shopui-repair-section-title" style={{ color: '#2ecc71' }}>
+                      <h3 className="shopui-repair-section-title">
                         Prêtes à récupérer
                       </h3>
                       <div className="shopui-repair-list">
@@ -513,7 +448,7 @@ const ShopUI: React.FC<ShopUIProps> = ({ visible, onClose, primaryColor }) => {
                                 }}
                                 onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
                               />
-                              <div className="shopui-item-image-fallback"><Check size={24} /></div>
+                              <div className="shopui-item-image-fallback"><Icon name="check" size={24} /></div>
                             </div>
                             <div className="shopui-repair-card-info">
                               <span className="shopui-repair-card-label">{repair.label}</span>
@@ -522,9 +457,8 @@ const ShopUI: React.FC<ShopUIProps> = ({ visible, onClose, primaryColor }) => {
                             <button
                               className="shopui-repair-pickup-btn"
                               onClick={() => handleRepairPickup(repair.name)}
-                              style={{ backgroundColor: accentColor }}
                             >
-                              <Check size={14} /> Récupérer
+                              <Icon name="check" size={14} /> Récupérer
                             </button>
                           </div>
                         ))}
@@ -534,7 +468,7 @@ const ShopUI: React.FC<ShopUIProps> = ({ visible, onClose, primaryColor }) => {
 
                   {repairData.weapons.length === 0 && repairData.repairs.length === 0 && (
                     <div className="shopui-empty">
-                      <Wrench size={48} />
+                      <Icon name="build" size={48} />
                       <p>Aucune arme à réparer</p>
                     </div>
                   )}
@@ -550,7 +484,7 @@ const ShopUI: React.FC<ShopUIProps> = ({ visible, onClose, primaryColor }) => {
                   <p>{shopData.description.split('\n')[0]}</p>
                 </div>
                 <div className="shopui-search">
-                  <Search size={16} />
+                  <Icon name="search" size={16} />
                   <input
                     ref={searchRef}
                     type="text"
@@ -584,24 +518,23 @@ const ShopUI: React.FC<ShopUIProps> = ({ visible, onClose, primaryColor }) => {
                           }}
                         />
                         <div className="shopui-item-image-fallback">
-                          <Package size={32} />
+                          <Icon name="package_2" size={32} />
                         </div>
                       </div>
                       <div className="shopui-item-info">
                         <span className="shopui-item-label">{item.label}</span>
-                        <span className="shopui-item-price" style={{ color: accentColor }}>
+                        <span className="shopui-item-price">
                           ${item.price.toLocaleString()}
                         </span>
                       </div>
                       <button
                         className={`shopui-item-add-btn ${inCart ? 'in-cart' : ''}`}
                         onClick={() => addToCart(item)}
-                        style={inCart ? { backgroundColor: accentColor, borderColor: accentColor } : { borderColor: accentColor, color: accentColor }}
                       >
                         {inCart ? (
-                          <><Check size={14} /> {inCart.quantity}x</>
+                          <><Icon name="check" size={14} /> {inCart.quantity}x</>
                         ) : (
-                          <><Plus size={14} /> Ajouter</>
+                          <><Icon name="add" size={14} /> Ajouter</>
                         )}
                       </button>
                     </div>
@@ -609,7 +542,7 @@ const ShopUI: React.FC<ShopUIProps> = ({ visible, onClose, primaryColor }) => {
                 })}
                 {filteredItems.length === 0 && (
                   <div className="shopui-empty">
-                    <Search size={48} />
+                    <Icon name="search" size={48} />
                     <p>Aucun article trouvé</p>
                   </div>
                 )}
@@ -629,7 +562,7 @@ const ShopUI: React.FC<ShopUIProps> = ({ visible, onClose, primaryColor }) => {
 
               {cart.length === 0 ? (
                 <div className="shopui-empty">
-                  <ShoppingCart size={48} />
+                  <Icon name="shopping_cart" size={48} />
                   <p>{shopData.locales.emptyCart}</p>
                 </div>
               ) : (
@@ -646,7 +579,7 @@ const ShopUI: React.FC<ShopUIProps> = ({ visible, onClose, primaryColor }) => {
                             }}
                           />
                           <div className="shopui-cart-item-image-fallback">
-                            <Package size={20} />
+                            <Icon name="package_2" size={20} />
                           </div>
                         </div>
                         <div className="shopui-cart-item-info">
@@ -655,18 +588,18 @@ const ShopUI: React.FC<ShopUIProps> = ({ visible, onClose, primaryColor }) => {
                         </div>
                         <div className="shopui-cart-item-quantity">
                           <button onClick={() => updateQuantity(item.name, -1)} disabled={item.quantity <= 1}>
-                            <Minus size={14} />
+                            <Icon name="remove" size={14} />
                           </button>
                           <span>{item.quantity}</span>
                           <button onClick={() => updateQuantity(item.name, 1)}>
-                            <Plus size={14} />
+                            <Icon name="add" size={14} />
                           </button>
                         </div>
-                        <span className="shopui-cart-item-total" style={{ color: accentColor }}>
+                        <span className="shopui-cart-item-total">
                           ${(item.price * item.quantity).toLocaleString()}
                         </span>
                         <button className="shopui-cart-item-remove" onClick={() => removeFromCart(item.name)}>
-                          <Trash2 size={14} />
+                          <Icon name="delete" size={14} />
                         </button>
                       </div>
                     ))}
@@ -676,7 +609,7 @@ const ShopUI: React.FC<ShopUIProps> = ({ visible, onClose, primaryColor }) => {
                   <div className="shopui-cart-footer">
                     <div className="shopui-cart-total">
                       <span>{shopData.locales.total}</span>
-                      <span className="shopui-cart-total-amount" style={{ color: accentColor }}>
+                      <span className="shopui-cart-total-amount">
                         ${cartTotal.toLocaleString()}
                       </span>
                     </div>
@@ -688,24 +621,24 @@ const ShopUI: React.FC<ShopUIProps> = ({ visible, onClose, primaryColor }) => {
                           onClick={() => handlePurchase('cash')}
                           disabled={purchasing || money.cash < cartTotal}
                         >
-                          <Banknote size={16} />
+                          <Icon name="payments" size={16} />
                           <div>
                             <span>{shopData.locales.payCash}</span>
                             <small>{fmtMoney(money.cash, 11)}</small>
                           </div>
-                          {money.cash < cartTotal && <AlertCircle size={14} className="shopui-pay-warning" />}
+                          {money.cash < cartTotal && <Icon name="error" size={14} className="shopui-pay-warning" />}
                         </button>
                         <button
                           className="shopui-pay-btn bank"
                           onClick={() => handlePurchase('bank')}
                           disabled={purchasing || money.bank < cartTotal}
                         >
-                          <CreditCard size={16} />
+                          <Icon name="credit_card" size={16} />
                           <div>
                             <span>{shopData.locales.payBank}</span>
                             <small>{fmtMoney(money.bank, 11)}</small>
                           </div>
-                          {money.bank < cartTotal && <AlertCircle size={14} className="shopui-pay-warning" />}
+                          {money.bank < cartTotal && <Icon name="error" size={14} className="shopui-pay-warning" />}
                         </button>
                       </div>
                     </div>
@@ -716,15 +649,16 @@ const ShopUI: React.FC<ShopUIProps> = ({ visible, onClose, primaryColor }) => {
           )}
         </div>
 
-        {/* Notification */}
-        {notification && (
-          <div className={`shopui-notification ${notification.type}`}>
-            {notification.type === 'success' ? <Check size={16} /> : <AlertCircle size={16} />}
-            <span>{notification.message}</span>
-          </div>
-        )}
       </div>
-    </div>
+      </TabletShell>
+      {/* Notification */}
+      {notification && (
+        <div className={`shopui-notification vt-tablet-toast ${notification.type}`}>
+          {notification.type === 'success' ? <Icon name="check" size={16} /> : <Icon name="error" size={16} />}
+          <span>{notification.message}</span>
+        </div>
+      )}
+    </>
   );
 };
 

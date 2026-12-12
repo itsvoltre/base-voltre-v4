@@ -1,0 +1,143 @@
+/* ============================================================================
+   Tutoriel v3 — DA du 11/12/2026 (refonte-ui/DA-VOLTRE.md)
+
+   Chargé après Tutorial.css et TutorialV3.gen.css (généré par
+   refonte-ui/outils/neutralise.py, à ne pas retoucher).
+   - La fenêtre garde sa place (centrée, étapes à gauche, page à droite) ;
+     le jeu reste visible, assombri, autour.
+   - Accent : l'étape en cours, la jauge de progression, le bouton principal.
+     Tout le reste en blanc translucide ; aucune bordure, ombre ni halo.
+   ============================================================================ */
+
+@keyframes tutorialV3In { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: scale(1); } }
+
+#root .tutorial-overlay {
+  --bg-tertiary: var(--vt-surface-hover);
+  --text-secondary: var(--vt-text-3);
+  --text-tertiary: var(--vt-text-4);
+  background: rgba(0, 0, 0, 0.5);
+  font-family: var(--vt-font);
+  animation: tutorialOverlayIn var(--vt-t-in) var(--vt-ease);
+}
+#root .tutorial-container {
+  border: 0;
+  border-radius: var(--vt-r-panel);
+  background: var(--vt-panel);
+  box-shadow: none;
+  animation: tutorialV3In var(--vt-t-in) var(--vt-ease);
+}
+#root .tutorial-overlay ::-webkit-scrollbar-thumb { background: var(--vt-surface-sel); }
+
+/* ============================================================================
+   ÉTAPES (colonne de gauche)
+   ============================================================================ */
+#root .tutorial-sidebar {
+  width: 250px;
+  min-width: 250px;
+  padding: 22px 16px 18px;
+  gap: 14px;
+  border: 0;
+  background: none;
+}
+#root .tutorial-sidebar-header { padding: 0 6px; gap: 12px; border: 0; }
+#root .tutorial-sidebar-logo { width: 44px; height: 44px; border-radius: var(--vt-r-btn); }
+#root .tutorial-sidebar-title h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
+#root .tutorial-sidebar-title p { font-size: 12.5px; color: var(--vt-text-3); }
+
+/* Progression : une jauge en accent, sa valeur en blanc */
+#root .tutorial-sidebar-progress { padding: 0 6px; gap: 10px; border: 0; }
+#root .tutorial-sidebar-progress-bar { height: 6px; border-radius: var(--vt-r-pill); background: var(--vt-track); }
+#root .tutorial-sidebar-progress-fill { border-radius: inherit; background: var(--vt-accent); }
+#root .tutorial-sidebar-progress-text { font-size: 12.5px; font-weight: 800; color: var(--vt-text); }
+
+#root .tutorial-sidebar-nav { padding: 0; gap: 2px; }
+#root .tutorial-sidebar-step {
+  height: 42px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  gap: 10px;
+  border-radius: var(--vt-r-btn);
+  color: var(--vt-text-4);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+#root .tutorial-sidebar-step .vt-icon { font-size: 18px; }
+#root .tutorial-sidebar-step.completed { color: var(--vt-text-2); }
+#root .tutorial-sidebar-step.completed .tutorial-sidebar-step-icon { color: var(--vt-text); }
+/* Étape en cours : l'élément choisi de la navigation, en accent */
+#root .tutorial-sidebar-step.active { background: var(--vt-accent); color: var(--vt-on-accent); font-weight: 800; }
+#root .tutorial-sidebar-step.active .tutorial-sidebar-arrow { color: var(--vt-on-accent); }
+#root .tutorial-sidebar-indicator { display: none; }
+
+#root .tutorial-sidebar-footer { padding: 0; border: 0; }
+#root .tutorial-skip-btn {
+  height: 42px;
+  box-sizing: border-box;
+  padding: 0 14px;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface-hover);
+  color: var(--vt-text);
+  font-family: var(--vt-font);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+#root .tutorial-skip-btn .vt-icon { font-size: 18px; }
+#root .tutorial-skip-btn:hover { background: var(--vt-surface-sel); color: var(--vt-text); }
+
+/* ============================================================================
+   PAGE (colonne de droite)
+   ============================================================================ */
+#root .tutorial-content-header { padding: 26px 28px 8px 12px; border: 0; }
+#root .tutorial-content-subtitle { font-size: 12.5px; font-weight: 600; letter-spacing: 0.04em; text-transform: none; color: var(--vt-text-3); }
+#root .tutorial-content-header-text h2 { font-size: var(--vt-fs-title); font-weight: 800; letter-spacing: -0.01em; }
+#root .tutorial-content-body { padding: 16px 28px 24px 12px; }
+#root .tutorial-content-actions { padding: 16px 28px 22px 12px; gap: 8px; border: 0; background: none; }
+
+/* Bouton principal en accent, à sa taille ; les autres neutres */
+#root .tutorial-action-btn {
+  height: 44px;
+  box-sizing: border-box;
+  padding: 0 20px 0 16px;
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  font-family: var(--vt-font);
+  font-size: 14px;
+  font-weight: 700;
+}
+#root .tutorial-action-btn .vt-icon { font-size: 20px; }
+#root .tutorial-action-btn.primary { background: var(--vt-accent); color: var(--vt-on-accent); font-weight: 800; box-shadow: none; }
+#root .tutorial-action-btn.primary:hover { filter: none; transform: none; opacity: 0.88; box-shadow: none; }
+#root .tutorial-action-btn.secondary { background: var(--vt-surface-hover); color: var(--vt-text); border: 0; }
+#root .tutorial-action-btn.secondary:hover { background: var(--vt-surface-sel); color: var(--vt-text); }
+#root .tutorial-action-btn.danger { background: var(--vt-surface-hover); color: var(--vt-danger); border: 0; }
+#root .tutorial-action-btn.danger:hover { background: var(--vt-surface-sel); }
+
+/* Touches dans le texte : la pastille du kit, alignée sur la ligne */
+#root .tutorial-content-body .vt-key { vertical-align: middle; margin: 0 2px; }
+/* Les icônes du kit sont des <span> : la règle « .tutorial-sidebar-step span
+   { flex: 1 } » les étirait et repliait les libellés sur deux lignes */
+#root .tutorial-sidebar-step .vt-icon { flex: 0 0 auto; }
+#root .tutorial-sidebar-step-icon { width: 20px; }
+
+/* Raccourcis : la touche du kit garde son texte sombre sur blanc */
+#root .tutorial-keybind {
+  gap: 14px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface);
+}
+#root .tutorial-keybind .vt-key {
+  min-width: 40px;
+  height: 28px;
+  flex-shrink: 0;
+  color: #041220;
+  font-family: var(--vt-font);
+  font-size: 12.5px;
+  font-weight: 800;
+}
+#root .tutorial-keybind strong { font-size: 13.5px; font-weight: 700; color: var(--vt-text); font-family: var(--vt-font); }
+#root .tutorial-keybind div span { font-size: 12px; color: var(--vt-text-3); }
+
+/* Accueil : le texte remonte, la note du bas reste visible sans défiler */
+#root .tutorial-welcome { padding-top: 40px; gap: 24px; }

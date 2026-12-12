@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { generateAccentVars } from '@/utils/accentColors';
-import { Check } from 'lucide-react';
+import { Icon } from '@/kit';
 import './Objectives.css';
+import './ObjectivesV3.gen.css';
+import './ObjectivesV3.css';
 
 interface ObjectiveStep {
   id: string;
@@ -147,7 +149,7 @@ const Objectives: React.FC<ObjectivesProps> = ({ primaryColor }) => {
       {/* Step or completed */}
       {completed ? (
         <div className="obj-completed">
-          <div className="obj-completed-icon"><Check size={16} /></div>
+          <div className="obj-completed-icon"><Icon name="check" size={16} /></div>
           <div className="obj-completed-text">Objectifs terminés !</div>
           <div className="obj-completed-sub">{data.title}</div>
         </div>
@@ -167,7 +169,7 @@ const Objectives: React.FC<ObjectivesProps> = ({ primaryColor }) => {
       {/* Skip command */}
       {data.skipCommand && !completed && (
         <div className="obj-skip-info">
-          <span className="obj-skip-label">Passer :</span>
+          <span className="obj-skip-label">Passer</span>
           <code className="obj-skip-command">/{data.skipCommand}</code>
         </div>
       )}

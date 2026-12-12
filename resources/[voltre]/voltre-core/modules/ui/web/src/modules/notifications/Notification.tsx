@@ -1,5 +1,17 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { NotificationData } from './types';
+import { Icon, KeyCap } from '@/kit';
+import './NotificationsV3.css';
+
+// Icône Material par type : le type se lit à l'icône, pas à la couleur
+// (seule l'erreur garde un rouge discret, sur l'icône et la barre de temps).
+const THEME_ICONS: Record<string, string> = {
+  success: 'check_circle',
+  error: 'error',
+  warning: 'warning',
+  info: 'info',
+  default: 'notifications',
+};
 
 interface NotificationProps {
   data: NotificationData;
@@ -37,75 +49,31 @@ const Notification: React.FC<NotificationProps> = ({
   const timeoutRef = useRef<number | null>(null);
   const prevStackCount = useRef(stackCount);
 
+  // Codes couleur GTA : le rouge (~r~) reste rouge discret, le gris estompe,
+  // les autres couleurs ne colorent plus et mettent seulement en gras.
+  // Le texte vient du Lua : on garde le rendu HTML d'origine (retours à la ligne).
   const parseGTAColors = (text: string): JSX.Element[] => {
-    // Convert serverLuaColor to hex if needed
-    const convertLuaColor = (colorStr: string): string => {
-      if (!colorStr) return colorStr;
-      const match = colorStr.match(/rgb\((\d+),\s*(\d+),\s*(\d+)\)/);
-      if (match) {
-        const r = parseInt(match[1]).toString(16).padStart(2, '0');
-        const g = parseInt(match[2]).toString(16).padStart(2, '0');
-        const b = parseInt(match[3]).toString(16).padStart(2, '0');
-        return `#${r}${g}${b}`;
-      }
-      return colorStr;
-    };
-
-    const serverLuaHex = serverLuaColor ? convertLuaColor(serverLuaColor).toLowerCase() : null;
-
-    const colorMap: Record<string, string> = {
-      '~r~': '#FF5454',
-      '~g~': '#5fa05d',
-      '~b~': '#5eb6e6',
-      '~y~': '#c0a24b',
-      '~p~': '#b19bd9',
-      '~o~': '#fb8936',
-      '~c~': '#95a5a6',
-      '~m~': '#e91e63',
-      '~u~': '#1a1a1a',
-      '~l~': '#000000',
-      '~w~': '#ffffff',
-      '~s~': 'inherit',
-      '~h~': 'inherit',
-      '~n~': 'inherit',
-    };
-
     if (!text || typeof text !== 'string') {
       return [<span key="0">{String(text || '')}</span>];
     }
-    const regex = /(~[a-z]~)/gi;
-    const parts = text.split(regex);
+    const parts = text.split(/(~[a-z]~)/gi);
     const elements: JSX.Element[] = [];
-    let currentColor = 'inherit';
+    let cls = '';
     let isBold = false;
 
     parts.forEach((part, index) => {
-      const lowerPart = part.toLowerCase();
-      if (colorMap[lowerPart]) {
-        let color = colorMap[lowerPart];
-        // Replace serverLuaColor with primaryColor
-        if (serverLuaHex && color.toLowerCase() === serverLuaHex) {
-          color = primaryColor;
-        }
-        currentColor = color;
-      } else if (lowerPart === '~h~') {
-        isBold = true;
-      } else if (lowerPart === '~s~' || lowerPart === '~n~') {
-        currentColor = 'inherit';
-        isBold = false;
+      const code = part.toLowerCase();
+      if (/^~[a-z]~$/.test(code)) {
+        if (code === '~r~') cls = 'vt-notif-danger';
+        else if (code === '~c~' || code === '~m~') cls = 'vt-notif-dim';
+        else if (code === '~h~') isBold = true;
+        else if (code === '~s~' || code === '~n~') { cls = ''; isBold = false; }
+        else cls = 'vt-notif-strong';
       } else if (part) {
-        let displayColor = currentColor;
-        // Replace serverLuaColor with primaryColor in final render
-        if (serverLuaHex && currentColor.toLowerCase() === serverLuaHex) {
-          displayColor = primaryColor;
-        }
         elements.push(
-          <span 
-            key={index} 
-            style={{ 
-              color: displayColor,
-              fontWeight: isBold ? 'bold' : 'normal'
-            }}
+          <span
+            key={index}
+            className={[cls, isBold ? 'vt-notif-strong' : ''].filter(Boolean).join(' ') || undefined}
             dangerouslySetInnerHTML={{ __html: part.replace(/\n/g, '<br />') }}
           />
         );
@@ -184,282 +152,70 @@ const Notification: React.FC<NotificationProps> = ({
     handleHide();
   };
 
-  const isColorLight = (color: string): boolean => {
-    const hex = color.replace('#', '');
-    const r = parseInt(hex.substr(0, 2), 16);
-    const g = parseInt(hex.substr(2, 2), 16);
-    const b = parseInt(hex.substr(4, 2), 16);
-    const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-    return luminance > 0.6;
-  };
+  const theme = data.theme || 'default';
+  const isError = theme === 'error';
+  const themeIcon = THEME_ICONS[theme] || THEME_ICONS.default;
 
-  // Replace server default color with current primaryColor
-  if (data.couleurProgress && serverColor && data.couleurProgress.toLowerCase() === serverColor.toLowerCase()) {
-    data.couleurProgress = primaryColor;
-  }
+  // Pastille : l'image envoyée par le Lua (logo du serveur…), sinon l'icône du type
+  const renderBadge = () => (
+    <div className={`vt-notif-badge ${data.icon ? 'has-image' : ''}`}>
+      {data.icon ? <img src={data.icon} alt="" /> : <Icon name={themeIcon} />}
+    </div>
+  );
 
-  const progressColor = data.couleurProgress || primaryColor;
-  const isLight = isColorLight(progressColor);
-
-
-
-  
-  // Styles dynamiques selon le mode (compact = interface ouverte)
-  const compactStyle: React.CSSProperties = compactMode
-    ? {
-        width: '15vw', 
-        padding: '9px 12px',
-        fontSize: '10.5px',
-        background:
-          'var(--bg-primary)',
-        border: '1px solid var(--bg-tertiary)',
-        borderRadius: '6px',
-        boxShadow: isFlashing
-          ? `0 0 20px ${progressColor}`
-          : '0 6px 20px rgba(0, 0, 0, 0.35)',
-      }
-    : {
-        width: '16vw',
-        padding: '13px 15px',
-        fontSize: '11px',
-        background: 'var(--bg-primary)',
-        border: '1px solid var(--bg-tertiary)',
-        borderRadius: '6px',
-        boxShadow: isFlashing
-          ? `0 0 20px ${progressColor}`
-          : '0 8px 24px rgba(0, 0, 0, 0.4)',
-      };
+  const classes = [
+    'vt-notif',
+    `vt-notif-${data.type}`,
+    isError ? 'is-error' : '',
+    compactMode ? 'is-compact' : '',
+    isActive ? 'is-active' : '',
+    isHiding ? 'is-hiding' : '',
+    isFlashing ? 'is-flashing' : '',
+    isBottom ? 'from-bottom' : 'from-top',
+  ].filter(Boolean).join(' ');
 
   return (
-    <div
-      className="transition-all duration-300 ease-out"
-      style={{
-        position: 'relative',
-        fontFamily: 'Outfit, sans-serif',
-        opacity: isActive ? '95%' : '0',
-        transform: isActive ? 'translateX(0)' : 'translateX(8px)',
-        color: 'var(--text-primary)',
-        // Transition élargie pour l'animation lors du switch compact <-> normal
-        transitionProperty: 'all',
-        transitionDuration: '450ms',
-        transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
-        ...compactStyle,
-      }}
-    >
+    <div className={classes}>
       {/* Pinned indicator */}
-      {data.pin_id && (
-        <div className="absolute top-1 right-1 w-3 h-3 bg-white rounded-full" />
-      )}
+      {data.pin_id && <Icon name="keep" className="vt-notif-pin" />}
 
       {/* Stack count */}
-      {stackCount > 1 && (
-        <div 
-          className="absolute -top-2 -right-2 min-w-[20px] h-5 px-1.5 rounded flex items-center justify-center text-xs font-bold"
-          style={{
-            backgroundColor: progressColor,
-            color: isLight ? '#111' : '#fff',
-            boxShadow: `0 0 8px ${progressColor}99`
-          }}
-        >
-          {stackCount}
-        </div>
-      )}
+      {stackCount > 1 && <div className="vt-notif-stack">×{stackCount}</div>}
 
-      {/* Standard notification */}
-      {data.type === 'standard' && (
-        <div style={{ fontFamily: 'Outfit, sans-serif', fontSize: '11px', textAlign: compactMode ? 'center' : 'left' }}>
-          {parseGTAColors(data.message)}
-        </div>
-      )}
-
-      {/* Advanced notification */}
-      {data.type === 'advanced' && (
-        compactMode ? (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
-            {data.icon && (
-              <div style={{
-                width: '32px',
-                height: '32px',
-                borderRadius: '3px',
-                overflow: 'hidden',
-                flexShrink: 0,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center'
-              }}>
-                <img
-                  src={data.icon}
-                  alt=""
-                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                />
-              </div>
-            )}
-            <div style={{ fontFamily: 'Outfit, sans-serif', fontSize: '11px', textAlign: 'center', flex: 1, minWidth: 0 }}>
-              {parseGTAColors(data.message)}
+      <div className="vt-notif-body">
+        {renderBadge()}
+        <div className="vt-notif-text">
+          {/* Titre (notification avancée ou à accepter) */}
+          {data.type !== 'standard' && (data.title || data.subject) && !(compactMode && data.type === 'accept') && (
+            <div className="vt-notif-title">
+              {data.title && <span>{parseGTAColors(data.title)}</span>}
+              {data.subject && <span className="vt-notif-subject">{parseGTAColors(data.subject)}</span>}
             </div>
-          </div>
-        ) : (
-          <div>
-            {data.icon && (
-              <div style={{
-                width: '38px',
-                height: '38px',
-                float: 'left',
-                marginRight: '10px',
-                borderRadius: '3px',
-                overflow: 'hidden',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center'
-              }}>
-                <img
-                  src={data.icon}
-                  alt=""
-                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                />
-              </div>
-            )}
-            <div style={{ overflow: 'hidden' }}>
-              <div style={{ fontSize: '12px', textTransform: 'uppercase', marginTop: '-0.5%' }}>
-                {data.title && (
-                  <span style={{ fontFamily: 'Outfit, sans-serif' }}>
-                    {parseGTAColors(data.title)}
-                  </span>
-                )}
-                {data.subject && (
-                  <span style={{ fontFamily: 'Outfit, sans-serif', marginLeft: '5px', opacity: 0.7 }}>
-                    - {parseGTAColors(data.subject)}
-                  </span>
-                )}
-              </div>
-              <div style={{ fontFamily: 'Outfit, sans-serif', fontSize: '12px' }}>
-                {parseGTAColors(data.message)}
-              </div>
-            </div>
-          </div>
-        )
-      )}
+          )}
+          <div className="vt-notif-message">{parseGTAColors(data.message)}</div>
+        </div>
+      </div>
 
-      {/* Accept notification */}
+      {/* Accept notification : Accepter (E) en principal, Refuser (Y) en secondaire */}
       {data.type === 'accept' && (
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
-            {data.icon && (
-              <div style={{ 
-                width: '40px', 
-                height: '40px', 
-                borderRadius: '4px', 
-                overflow: 'hidden', 
-                flexShrink: 0,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: 'var(--bg-secondary)'
-              }}>
-                <img 
-                  src={data.icon} 
-                  alt="" 
-                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                />
-              </div>
-            )}
-            <div style={{ flex: 1, minWidth: 0 }}>
-              {!compactMode && data.title && (
-                <div style={{ 
-                  fontSize: '12px', 
-                  fontWeight: 600,
-                  fontFamily: 'Outfit, sans-serif',
-                  marginBottom: '4px',
-                  color: 'var(--text-primary)'
-                }}>
-                  {parseGTAColors(data.title)}
-                </div>
-              )}
-              <div style={{ 
-                fontFamily: 'Outfit, sans-serif', 
-                fontSize: '11px',
-                color: 'rgba(255, 255, 255, 0.8)',
-                lineHeight: '1.4',
-                textAlign: compactMode ? 'center' : 'left'
-              }}>
-                {parseGTAColors(data.message)}
-              </div>
-            </div>
-          </div>
-          
-          {/* Accept/Refuse buttons */}
-          <div style={{ marginTop: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-            <button
-              onClick={handleAccept}
-              style={{
-                flex: 1,
-                padding: '6px',
-                fontFamily: 'Outfit, sans-serif',
-                fontSize: '11px',
-                textAlign: 'center',
-                transition: 'all 0.2s ease',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '5px',
-                backgroundColor: 'rgba(76, 175, 80, 0.1)',
-                color: 'rgba(255, 255, 255, 1.0)',
-                border: '1px solid rgba(0, 255, 0, 0.4)',
-                cursor: 'pointer'
-              }}
-            >
-              <span style={{ backgroundColor: 'rgba(0, 255, 0, 0.2)', padding: '2px 6px', borderRadius: '3px', fontSize: '10px', fontFamily: 'Outfit, sans-serif', fontWeight: 'bold' }}>E</span>
-              Accepter
-            </button>
-            <button
-              onClick={handleRefuse}
-              style={{
-                flex: 1,
-                padding: '6px',
-                fontFamily: 'Outfit, sans-serif',
-                fontSize: '11px',
-                textAlign: 'center',
-                transition: 'all 0.2s ease',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '5px',
-                backgroundColor: 'rgba(244, 67, 54, 0.1)',
-                color: 'rgba(255, 255, 255, 1.0)',
-                border: '1px solid rgba(255, 0, 0, 0.4)',
-                cursor: 'pointer'
-              }}
-            >
-              <span style={{ backgroundColor: 'rgba(255, 0, 0, 0.2)', padding: '2px 6px', borderRadius: '3px', fontSize: '10px', fontFamily: 'Outfit, sans-serif', fontWeight: 'bold' }}>Y</span>
-              Refuser
-            </button>
-          </div>
+        <div className="vt-notif-actions">
+          <button className="vt-btn vt-btn-primary vt-notif-btn" onClick={handleAccept}>
+            <KeyCap>E</KeyCap>
+            <span>Accepter</span>
+          </button>
+          <button className="vt-btn vt-notif-btn" onClick={handleRefuse}>
+            <KeyCap>Y</KeyCap>
+            <span>Refuser</span>
+          </button>
         </div>
       )}
 
-      {/* Progress bar — fait partie de la notification : pas de rail de fond,
-          juste la couleur, et les coins bas épousent exactement ceux de la notif */}
+      {/* Barre de temps, posée en bas de la notification */}
       {data.progress && (
-        <div
-          style={{
-            position: 'absolute',
-            // -1px pour recouvrir la bordure : le bord extérieur de la barre
-            // tombe pile sur le bord extérieur de la notification
-            bottom: '-1px',
-            left: '-1px',
-            right: '-1px',
-            height: '3px',
-            borderRadius: '0 0 6px 6px',
-            overflow: 'hidden',
-          }}
-        >
+        <div className="vt-notif-progress">
           <div
             className="animate-progress"
-            style={{
-              height: '100%',
-              backgroundColor: progressColor,
-              animationDuration: `${data.timeout}ms`,
-            }}
+            style={{ animationDuration: `${data.timeout}ms` }}
           />
         </div>
       )}

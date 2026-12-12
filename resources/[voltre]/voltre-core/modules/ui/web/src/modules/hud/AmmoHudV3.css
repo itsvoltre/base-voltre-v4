@@ -1,0 +1,47 @@
+/* ============================================================================
+   Munitions 2D — DA Voltre (refonte-ui/DA-VOLTRE.md)
+
+   Même pastille, même taille et même place (à côté de la minimap) :
+   noir translucide, sans ombre ni trait de séparation, icônes blanches.
+   Le rouge d'alerte reste pour le chargeur presque vide et la réserve à zéro.
+   ============================================================================ */
+
+#root .ammo-wrapper { font-family: var(--vt-font); }
+
+#root .ammo-card {
+  gap: 1.1vh;
+  padding: 0.55vh 1.3vh;
+  border-radius: 1.1vh;
+  background: var(--vt-panel);
+  box-shadow: none;
+  color: var(--vt-text);
+}
+#root .ammo-card.ammo-entering,
+#root .ammo-card.ammo-low.ammo-entering { animation: ammoV3In 0.3s var(--vt-ease) forwards; }
+#root .ammo-card.ammo-leaving { animation: ammoV3Out 0.25s var(--vt-ease) forwards; }
+#root .ammo-card.ammo-low { animation: none; }
+@keyframes ammoV3In {
+  from { opacity: 0; transform: scale(0.9); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes ammoV3Out {
+  from { opacity: 1; transform: scale(1); }
+  to   { opacity: 0; transform: scale(0.9); }
+}
+
+/* Pas de trait : l'espace suffit à séparer chargeur et réserve */
+#root .ammo-divider { display: none; }
+
+#root .ammo-icon { fill: var(--vt-text); filter: none; }
+#root .ammo-clip-value { font-weight: 800; }
+#root .ammo-clip-max { color: var(--vt-text-3); font-weight: 600; }
+#root .ammo-mags-icon { fill: var(--vt-text-2); }
+#root .ammo-mags-count { color: var(--vt-text-2); font-weight: 700; }
+
+/* Alertes */
+#root .ammo-card.ammo-low .ammo-clip-value,
+#root .ammo-card.ammo-empty .ammo-mags-count { color: var(--vt-danger); }
+#root .ammo-card.ammo-empty .ammo-mags-icon { fill: var(--vt-danger); }
+#root .ammo-icon { width: auto; height: auto; font-size: 2vh; color: var(--vt-text); }
+#root .ammo-mags-icon { width: auto; height: auto; font-size: 1.5vh; color: var(--vt-text-2); }
+#root .ammo-card.ammo-empty .ammo-mags-icon { color: #ef4444; }

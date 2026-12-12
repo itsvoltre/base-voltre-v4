@@ -7,72 +7,30 @@ import GridPanelComponent from './GridPanelComponent'
 import ImagePanelComponent from './ImagePanelComponent'
 import ImageSelectorComponent from './ImageSelectorComponent'
 import { MenuProps } from './types'
+import { Icon, KeyCap } from '@/kit'
+import { gtaText } from './gtaText'
+import './MenuV3.css'
 import { hudPositionManager } from '../../utils/hudPositionManager'
 import { applyAnchorPosition } from '../../utils/anchorPositioning'
 
-// Parse GTA color codes like ~g~, ~b~, ~r~, etc.
-const parseGTAColors = (text: string | null | undefined, serverLuaColor?: string, primaryColor?: string): JSX.Element[] => {
-  // Handle null, undefined, or non-string values
-  if (!text || typeof text !== 'string') {
-    return [<span key="0">{String(text || '')}</span>]
-  }
-
-  const colorMap: Record<string, string> = {
-    '~r~': '#e74c3c',
-    '~g~': '#2ecc71',
-    '~b~': '#3498db',
-    '~y~': '#f1c40f',
-    '~p~': '#9b59b6',
-    '~o~': '#e67e22',
-    '~c~': '#95a5a6',
-    '~m~': '#e91e63',
-    '~u~': '#1a1a1a',
-    '~l~': '#000000',
-    '~w~': '#ffffff',
-    '~s~': 'inherit',
-    '~h~': 'inherit',
-    '~n~': 'inherit',
-  }
-
-  const regex = /(~[a-z]~)/gi
-  const parts = text.split(regex)
-  const elements: JSX.Element[] = []
-  let currentColor = 'inherit'
-
-  parts.forEach((part, index) => {
-    const lowerPart = part.toLowerCase()
-    if (colorMap[lowerPart] !== undefined) {
-      // If this color code matches serverLuaColor and we have a primaryColor, use primaryColor
-      if (serverLuaColor && primaryColor && lowerPart === serverLuaColor.toLowerCase()) {
-        currentColor = primaryColor
-      } else {
-        currentColor = colorMap[lowerPart]
-      }
-    } else if (part) {
-      elements.push(
-        <span key={index} style={{ color: currentColor }}>
-          {part}
-        </span>
-      )
-    }
-  })
-
-  return elements
-}
-
-// Parse description with colors and newlines
-const parseDescription = (text: string | null | undefined, serverLuaColor?: string, primaryColor?: string): JSX.Element[] => {
+// Description : couleurs GTA (voir gtaText) et retours à la ligne "\\n" venus du Lua
+const parseDescription = (text: string | null | undefined): JSX.Element[] => {
   if (!text || typeof text !== 'string') {
     return [<span key="0">{String(text || '')}</span>]
   }
   const lines = text.split('\\n')
   return lines.map((line, lineIndex) => (
     <span key={lineIndex}>
-      {parseGTAColors(line, serverLuaColor, primaryColor)}
+      {gtaText(line)}
       {lineIndex < lines.length - 1 && <br />}
     </span>
   ))
 }
+
+// Hauteurs (en --vt-u) d'une ligne et d'un séparateur, pour limiter la liste à maxVisibleItems
+const ROW_U = 40
+const SEPARATOR_U = 30
+const SIDE_PANEL_TYPES = ['info', 'infopanel', 'colorpanel', 'gridpanel', 'imagepanel', 'imageselector']
 
 export default function Menu({
   title,
@@ -156,20 +114,22 @@ export default function Menu({
   
   // Calculer la hauteur max basée sur le nombre d'items sélectionnables
   // Si on a <= maxVisibleItems sélectionnables, pas de limite de hauteur (afficher tout)
-  // Sinon, calculer combien d'items totaux correspondent à maxVisibleItems sélectionnables
-  let maxHeightPx: number | undefined
+  // Sinon, additionner la hauteur des lignes jusqu'à maxVisibleItems sélectionnables
+  let maxHeightU: number | undefined
   if (selectableItems.length > maxVisibleItems) {
-    // Compter les items jusqu'à avoir maxVisibleItems sélectionnables
     let selectableCount = 0
-    let visibleItemsCount = 0
+    let heightU = 0
     for (const item of displayItemsList) {
-      visibleItemsCount++
-      if (item.type !== 'separator') {
+      if (SIDE_PANEL_TYPES.includes(item.type)) continue
+      if (item.type === 'separator') {
+        heightU += SEPARATOR_U
+      } else {
+        heightU += ROW_U
         selectableCount++
         if (selectableCount >= maxVisibleItems) break
       }
     }
-    maxHeightPx = visibleItemsCount * 38
+    maxHeightU = heightU
   }
 
   // Extraire les items Info et InfoPanel pour le panneau séparé
@@ -216,12 +176,43 @@ export default function Menu({
     } 
   }, [selectedIndex])
 
+  // Valeur d'une ligne de panneau d'informations : vrai/faux, jauge (72% ou 3/10), liste ou texte
+  const renderPanelValue = (value: unknown) => {
+    const text = String(value)
+    if (text === 'true') return <Icon name="check_circle" className="vt-menu-info-yes" />
+    if (text === 'false') return <Icon name="cancel" className="vt-menu-info-no" />
+    if (typeof value === 'string' && value.includes('%')) {
+      return (
+        <div className="vt-menu-info-gauge">
+          <div className="vt-menu-gauge-track"><span style={{ width: value }} /></div>
+          <span>{value}</span>
+        </div>
+      )
+    }
+    if (typeof value === 'string' && value.includes('/')) {
+      const [cur, max] = value.split('/')
+      return (
+        <div className="vt-menu-info-gauge">
+          <div className="vt-menu-gauge-track"><span style={{ width: `${(parseInt(cur) / parseInt(max)) * 100}%` }} /></div>
+          <span>{value}</span>
+        </div>
+      )
+    }
+    if (Array.isArray(value)) {
+      return (
+        <div className="vt-menu-info-list">
+          {value.map((listItem, listIdx) => <span key={listIdx}>{gtaText(String(listItem))}</span>)}
+        </div>
+      )
+    }
+    return <span>{gtaText(String(value ?? ''))}</span>
+  }
+
   return (
     <div
-      className="rageui-menu-container flex gap-2"
+      className="rageui-menu-container rageui-v3"
       style={{
         display: (hudEditorOpen && !previewMode) ? 'none' : undefined,
-        overflow: "visible",
         ...(previewMode ? {
           position: 'relative',
           left: 0,
@@ -233,174 +224,92 @@ export default function Menu({
       }}
     >
       {/* Menu Principal */}
-      <div 
+      <div
         key={transitionKey}
         ref={containerRef}
-        style={{ 
-          width: '400px',
-        }}
-        className={isHiding ? 'animate-fade-out' : transition ? `menu-transition-${transition}` : 'animate-fade-in'}
+        className={`vt-menu-main ${isHiding ? 'animate-fade-out' : transition ? `menu-transition-${transition}` : 'animate-fade-in'}`}
       >
-        {/* Header */}
-        <MenuHeader 
-          title={displayTitle} 
-          subtitle={displaySubtitle} 
-          pageInfo={`${selectableIndex} / ${selectableItems.length}`}
-        />
+        <div className="vt-menu-panel">
+          {/* Header */}
+          <MenuHeader
+            title={displayTitle}
+            subtitle={displaySubtitle}
+            pageInfo={`${selectableIndex} / ${selectableItems.length}`}
+          />
 
-        {/* Items Container */}
-        <div 
-          ref={itemsRef}
-          className="menu-surface overflow-y-auto pointer-events-none select-none"
-          style={{ 
-            // overflow: "visible",
-            borderRadius: '0 0 8px 8px',
-            boxShadow: '0 8px 32px rgba(0, 0, 0, 0.4)',
-            ...(maxHeightPx && { maxHeight: `${maxHeightPx}px` }),
-          }}
-          onClick={(e) => e.stopPropagation()}
-          onMouseDown={(e) => e.preventDefault()}
-          onMouseMove={(e) => e.stopPropagation()}
-          onMouseEnter={(e) => e.stopPropagation()}
-          onMouseLeave={(e) => e.stopPropagation()}
-          onWheel={(e) => e.preventDefault()}
-          onScroll={(e) => e.preventDefault()}
-        >
-          {displayItems.map((item, index) => (
-            <MenuItem
-              key={index}
-              item={item}
-              isSelected={index === selectedIndex}
-              serverLuaColor={serverLuaColor}
-              primaryColor={primaryColor}
-            />
-          ))}
+          {/* Items Container */}
+          <div
+            ref={itemsRef}
+            className="vt-menu-items pointer-events-none select-none"
+            style={maxHeightU ? { maxHeight: `calc(var(--vt-u) * ${maxHeightU})` } : undefined}
+            onClick={(e) => e.stopPropagation()}
+            onMouseDown={(e) => e.preventDefault()}
+            onMouseMove={(e) => e.stopPropagation()}
+            onMouseEnter={(e) => e.stopPropagation()}
+            onMouseLeave={(e) => e.stopPropagation()}
+            onWheel={(e) => e.preventDefault()}
+            onScroll={(e) => e.preventDefault()}
+          >
+            {displayItems.map((item, index) => (
+              <MenuItem
+                key={index}
+                item={item}
+                isSelected={index === selectedIndex}
+                serverLuaColor={serverLuaColor}
+                primaryColor={primaryColor}
+              />
+            ))}
+          </div>
         </div>
 
         {/* Description */}
         {items[selectedIndex]?.description && (
-          <div 
-            className="menu-surface px-3 py-2 mt-1 text-xs text-theme-secondary"
-            style={{ 
-              borderRadius: '8px',
-            }}
-          >
-            {parseDescription(items[selectedIndex].description, serverLuaColor, primaryColor)}
+          <div className="vt-menu-desc">
+            {parseDescription(items[selectedIndex].description)}
           </div>
         )}
 
         {/* Preview Image */}
         {previewImage && (
-          <div 
-            className="mt-2 overflow-hidden"
-            style={{ 
-              borderRadius: '8px',
-            }}
-          >
-            <img 
-              src={previewImage} 
-              alt="Preview" 
-              className="w-full h-auto object-cover"
-              style={{ maxHeight: '200px' }}
-            />
+          <div className="vt-menu-preview">
+            <img src={previewImage} alt="" />
           </div>
         )}
       </div>
 
       {/* Panneau Info et Panels Interactifs à droite */}
       {(infoItems.length > 0 || infoPanelItems.length > 0 || colorPanelItems.length > 0 || gridPanelItems.length > 0 || imagePanelItems.length > 0 || imageSelectorItems.length > 0) && (
-        <div className={isHiding ? 'animate-fade-out' : 'animate-fade-in'} style={{ width: '300px' }}>
-          {/* ColorPanel items */}
+        <div className={`vt-menu-side ${isHiding ? 'animate-fade-out' : 'animate-fade-in'}`}>
           {colorPanelItems.map((item, index) => (
             <ColorPanelComponent key={`colorpanel-${index}`} item={item} index={index} primaryColor={primaryColor} serverLuaColor={serverLuaColor} />
           ))}
-          
-          {/* GridPanel items */}
+
           {gridPanelItems.map((item, index) => (
             <GridPanelComponent key={`gridpanel-${index}`} item={item} index={index} primaryColor={primaryColor} serverLuaColor={serverLuaColor} />
           ))}
-          
-          {/* ImagePanel items */}
+
           {imagePanelItems.map((item, index) => (
             <ImagePanelComponent key={`imagepanel-${index}`} item={item} index={index} primaryColor={primaryColor} serverLuaColor={serverLuaColor} />
           ))}
-          
-          {/* ImageSelector items */}
+
           {imageSelectorItems.map((item, index) => (
             <ImageSelectorComponent key={`imageselector-${index}`} item={item} index={index} primaryColor={primaryColor} serverLuaColor={serverLuaColor} />
           ))}
 
-          
           {/* InfoPanel items */}
           {infoPanelItems.map((item, index) => (
-            <div key={`infopanel-${index}`} className="menu-surface px-4 py-3 mb-2" style={{ borderRadius: '8px' }}>
-              {/* Title */}
-              {item.label && (
-                <div className="text-theme-primary text-sm font-semibold mb-3 uppercase tracking-wide border-b border-theme pb-2">
-                  {parseGTAColors(item.label, serverLuaColor, primaryColor)}
-                </div>
-              )}
-              
-              {/* Panel Items */}
+            <div key={`infopanel-${index}`} className="vt-menu-card">
+              {item.label && <div className="vt-menu-card-title">{gtaText(item.label)}</div>}
               {item.panelItems && (
-                <div className="space-y-2">
+                <div className="vt-menu-info-rows">
                   {item.panelItems.map((panelItem, idx) => {
                     const hasKey = panelItem.key && panelItem.key.trim() !== ''
                     const hasValue = panelItem.value !== undefined && panelItem.value !== null && String(panelItem.value).trim() !== ''
-                    
                     return (
-                      <div key={`panel-item-${idx}`} className="flex justify-between items-center gap-2">
-                        {/* Label */}
-                        <div className="text-xs text-theme-secondary flex items-center gap-1.5 flex-1">
-                          {/* <div className="w-1 h-1 rounded-full bg-white/10" /> */}
-                          <span>{parseGTAColors(panelItem.label, serverLuaColor, primaryColor)}</span>
-                        </div>
-                        
-                        {/* Key Badge */}
-                        {hasKey && (
-                          <div className="px-2 py-0.5 bg-theme-tertiary border border-theme-strong rounded text-[10px] font-bold text-theme-primary uppercase tracking-wider">
-                            {panelItem.key}
-                          </div>
-                        )}
-                        
-                        {/* Value */}
-                        {hasValue && (
-                          <div className="text-xs font-medium text-theme-primary flex items-center gap-1">
-                            {String(panelItem.value) === 'true' ? (
-                              <svg className="w-3.5 h-3.5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                              </svg>
-                            ) : String(panelItem.value) === 'false' ? (
-                              <svg className="w-3.5 h-3.5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M6 18L18 6M6 6l12 12" />
-                              </svg>
-                            ) : typeof panelItem.value === 'string' && String(panelItem.value).includes('%') ? (
-                              <div className="flex items-center gap-2 min-w-[100px]">
-                                <div className="flex-1 h-1.5 bg-white/20 rounded-full overflow-hidden">
-                                  <div 
-                                    className="h-full bg-primary rounded-full"
-                                    style={{ width: String(panelItem.value) }}
-                                  />
-                                </div>
-                                <span className="text-[10px] text-theme-secondary min-w-[28px]">{String(panelItem.value)}</span>
-                              </div>
-                            ) : typeof panelItem.value === 'string' && String(panelItem.value).includes('/') ? (
-                              <div className="flex items-center gap-2 min-w-[100px]">
-                                <div className="flex-1 h-1.5 bg-white/20 rounded-full overflow-hidden">
-                                  <div 
-                                    className="h-full bg-primary rounded-full"
-                                    style={{ 
-                                      width: `${(parseInt(String(panelItem.value).split('/')[0]) / parseInt(String(panelItem.value).split('/')[1])) * 100}%` 
-                                    }}
-                                  />
-                                </div>
-                                <span className="text-[10px] text-theme-secondary min-w-[28px]">{String(panelItem.value)}</span>
-                              </div>
-                            ) : (
-                              parseGTAColors(String(panelItem.value), serverLuaColor, primaryColor)
-                            )}
-                          </div>
-                        )}
+                      <div key={`panel-item-${idx}`} className="vt-menu-info-row">
+                        <span className="vt-menu-info-label">{gtaText(panelItem.label)}</span>
+                        {hasKey && <KeyCap>{panelItem.key}</KeyCap>}
+                        {hasValue && <div className="vt-menu-info-value">{renderPanelValue(panelItem.value)}</div>}
                       </div>
                     )
                   })}
@@ -408,88 +317,21 @@ export default function Menu({
               )}
             </div>
           ))}
-          
+
           {/* Info items */}
           {infoItems.map((item, index) => (
-            <div key={`info-${index}`} className="menu-surface px-4 py-3 mb-2" style={{ borderRadius: '8px' }}>
-              {/* Title */}
-              {item.label && (
-                <div className="text-theme-primary text-sm font-semibold mb-3 uppercase tracking-wide border-b border-theme pb-2">
-                  {parseGTAColors(item.label, serverLuaColor, primaryColor)}
+            <div key={`info-${index}`} className="vt-menu-card">
+              {item.label && <div className="vt-menu-card-title">{gtaText(item.label)}</div>}
+              {item.leftItems && item.rightItems && (
+                <div className="vt-menu-info-rows">
+                  {item.leftItems.map((leftItem, idx) => (
+                    <div key={`info-row-${idx}`} className="vt-menu-info-row">
+                      <span className="vt-menu-info-label">{gtaText(leftItem)}</span>
+                      <div className="vt-menu-info-value">{renderPanelValue(item.rightItems?.[idx])}</div>
+                    </div>
+                  ))}
                 </div>
               )}
-              
-              {/* Content Grid */}
-              <div className="space-y-2">
-                {/* Left and Right Items */}
-                {item.leftItems && item.rightItems && (
-                  <div className="space-y-1.5">
-                    {item.leftItems.map((leftItem, idx) => {
-                      const rightValue = item.rightItems?.[idx]
-                      return (
-                        <div key={`info-row-${idx}`} className="flex justify-between items-center gap-2">
-                          <div className="text-xs text-theme-secondary flex items-center gap-1.5">
-                            {/* <div className="w-1 h-1 rounded-full bg-primary/60" /> */}
-                            <span>{parseGTAColors(leftItem, serverLuaColor, primaryColor)}</span>
-                          </div>
-                          <div className="text-xs font-medium text-theme-primary flex items-center gap-1">
-                            {/* Boolean avec checkmark vert */}
-                            {String(rightValue) === 'true' ? (
-                              <div className="flex items-center gap-1">
-                                <svg className="w-3.5 h-3.5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                                </svg>
-                              </div>
-                            ) : String(rightValue) === 'false' ? (
-                              <div className="flex items-center gap-1">
-                                <svg className="w-3.5 h-3.5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M6 18L18 6M6 6l12 12" />
-                                </svg>
-                              </div>
-                            ) : typeof rightValue === 'string' && rightValue.includes('%') ? (
-                              /* Progressbar avec pourcentage */
-                              <div className="flex items-center gap-2 min-w-[100px]">
-                                <div className="flex-1 h-1.5 bg-white/20 rounded-full overflow-hidden">
-                                  <div 
-                                    className="h-full bg-primary rounded-full"
-                                    style={{ width: rightValue }}
-                                  />
-                                </div>
-                                <span className="text-[10px] text-theme-secondary min-w-[28px]">{rightValue}</span>
-                              </div>
-                            ) : typeof rightValue === 'string' && rightValue.includes('/') ? (
-                              /* Progressbar avec valeurs min/max */
-                              <div className="flex items-center gap-2 min-w-[100px]">
-                                <div className="flex-1 h-1.5 bg-white/20 rounded-full overflow-hidden">
-                                  <div 
-                                    className="h-full bg-primary rounded-full"
-                                    style={{ 
-                                      width: `${(parseInt(rightValue.split('/')[0]) / parseInt(rightValue.split('/')[1])) * 100}%` 
-                                    }}
-                                  />
-                                </div>
-                                <span className="text-[10px] text-theme-secondary min-w-[28px]">{rightValue}</span>
-                              </div>
-                            ) : Array.isArray(rightValue) ? (
-                              /* Liste d'items */
-                              <div className="flex flex-col gap-0.5">
-                                {rightValue.map((listItem, listIdx) => (
-                                  <div key={listIdx} className="text-[10px] text-theme-secondary flex items-center gap-1.5">
-                                    {parseGTAColors(String(listItem), serverLuaColor, primaryColor)}
-                                  </div>
-                                ))}
-                              </div>
-                            ) : (
-                              /* Texte normal */
-                              parseGTAColors(String(rightValue || ''), serverLuaColor, primaryColor)
-                            )}
-                          </div>
-                        </div>
-                      )
-                    })}
-                  </div>
-                )}
-              </div>
             </div>
           ))}
         </div>

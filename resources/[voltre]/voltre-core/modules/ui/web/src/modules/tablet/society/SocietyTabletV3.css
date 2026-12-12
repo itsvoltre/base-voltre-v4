@@ -1,0 +1,165 @@
+/* ============================================================================
+   Tablette Entreprise v3 — contenu des pages dans le cadre commun (kit/TabletShell)
+   DA du 11/12/2026 : surfaces blanches translucides, aucune bordure, accent
+   seulement sur le bouton principal, l'élément choisi et les interrupteurs.
+   ============================================================================ */
+.vt-tablet.st-v3 {
+  --st-accent: var(--vt-accent);
+  --bg-secondary: var(--vt-surface);
+  --bg-tertiary: var(--vt-surface-hover);
+  --text-secondary: var(--vt-text-2);
+  --text-tertiary: var(--vt-text-3);
+  --border-strong: var(--vt-surface-sel);
+}
+
+/* ---- Accueil (nouvelle mise en page, en --vt-u) ---- */
+.st-v3 .st-v3-home {
+  display: grid;
+  grid-template-columns: 1fr calc(var(--vt-u) * 340);
+  gap: calc(var(--vt-u) * 28);
+  align-items: start;
+}
+.st-v3 .st-v3-home-main { min-width: 0; }
+.st-v3 .st-v3-home-aside { display: flex; flex-direction: column; gap: calc(var(--vt-u) * 14); min-width: 0; }
+.st-v3 .vt-section-title.st-v3-first { margin-top: 0; }
+.st-v3 .st-v3-ellipsis { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--vt-text-2); }
+
+/* ---- Pages anciennes : même langage, sans changer leur structure ---- */
+.st-v3 .st-v3-legacy { font-family: var(--vt-font); color: var(--vt-text); }
+.st-v3 .st-page { padding: 0; }
+.st-v3 .st-page-header { margin-bottom: 14px; }
+.st-v3 .st-page-header h2 { display: none; }
+.st-v3 .st-page-subtitle { font-size: 13px; color: var(--vt-text-3); }
+.st-v3 .st-section-title,
+.st-v3 .st-section h3,
+.st-v3 .st-home-quick-actions h3 { color: var(--vt-text-3); font-weight: 700; }
+
+/* Blocs : surface blanche, sans bordure */
+.st-v3 :is(.st-card, .st-employee-row, .st-grade-row, .st-enterprise-row, .st-detail-header, .st-salary-card,
+  .st-fin-card, .st-history-row, .st-section, .st-shop-item, .st-politique-item, .st-eco-item, .st-info-item,
+  .st-property-row, .st-grade-meta-edit, .st-tab-row) {
+  background: var(--vt-surface);
+  border: 0;
+  border-radius: 14px;
+  box-shadow: none;
+}
+.st-v3 :is(.st-card, .st-employee-row, .st-grade-row, .st-enterprise-row, .st-info-item, .st-property-row):hover {
+  background: var(--vt-surface-hover);
+  border-color: transparent;
+}
+.st-v3 .st-section :is(.st-politique-item, .st-shop-item, .st-history-row, .st-eco-item) { background: var(--vt-surface); }
+
+/* Icônes et pastilles : blanches, jamais teintées */
+.st-v3 :is(.st-card-icon, .st-info-icon, .st-hist-icon, .st-hist-icon.st-hist-in, .st-hist-icon.st-hist-out, .st-emp-avatar, .st-detail-avatar, .st-grade-badge) {
+  background: var(--vt-surface-hover);
+  color: var(--vt-text);
+}
+.st-v3 :is(.st-online-dot.st-dot-online, .st-ent-status.st-ent-on) { background: var(--vt-text); box-shadow: none; }
+.st-v3 :is(.st-online-badge.st-is-online, .st-salary-value, .st-shop-price, .st-hist-amount.st-positive, .st-hist-amount.st-negative) { color: var(--vt-text); }
+.st-v3 .st-status-badge.st-online,
+.st-v3 .st-status-badge.st-offline { background: var(--vt-surface-hover); color: var(--vt-text); }
+.st-v3 :is(.st-card-label, .st-fin-label, .st-info-label, .st-eco-item span:first-child) { color: var(--vt-text-3); }
+
+/* Boutons : neutres ; le survol éclaircit, il ne colore pas */
+.st-v3 :is(.st-action-btn, .st-quick-btn, .st-setting-btn, .st-save-btn, .st-cancel-btn, .st-edit-salary-btn,
+  .st-eco-btn, .st-buy-btn, .st-filter-btn, .st-money-type, .st-add-grade-btn, .st-qty-control button) {
+  background: var(--vt-surface-hover);
+  border: 0;
+  border-radius: 10px;
+  color: var(--vt-text);
+  box-shadow: none;
+  transition: background var(--vt-t-hover) ease-in-out;
+}
+.st-v3 :is(.st-action-btn, .st-quick-btn, .st-setting-btn, .st-save-btn, .st-cancel-btn, .st-edit-salary-btn,
+  .st-eco-btn, .st-buy-btn, .st-filter-btn, .st-money-type, .st-add-grade-btn, .st-qty-control button):hover,
+.st-v3 :is(.st-action-btn.st-promote, .st-action-btn.st-demote, .st-action-btn.st-fire, .st-action-btn.st-deposit,
+  .st-action-btn.st-withdraw, .st-action-btn.st-launder):hover {
+  background: var(--vt-surface-sel);
+  border-color: transparent;
+  color: var(--vt-text);
+}
+/* Choix dans une page (onglets, type d'argent, filtres) : l'accent (Voltre, 11/12/2026) */
+.st-v3 :is(.st-filter-btn.st-filter-active, .st-money-type.st-mt-active, .st-tab.st-tab-active) {
+  background: var(--vt-accent) !important;
+  border-color: transparent !important;
+  color: var(--vt-on-accent) !important;
+  font-weight: 700;
+}
+/* Action principale : l'accent */
+.st-v3 .st-action-btn.st-recruit-btn,
+.st-v3 .st-action-btn.st-recruit-btn:hover {
+  background: var(--vt-accent) !important;
+  border-color: transparent !important;
+  color: var(--vt-on-accent) !important;
+}
+.st-v3 .st-tab { color: var(--vt-text-2); border-radius: 10px; }
+.st-v3 .st-back-btn { color: var(--vt-text-2); }
+.st-v3 .st-back-btn:hover { color: var(--vt-text); }
+
+/* Champs */
+.st-v3 :is(.st-search-bar, .st-money-input-row input, .st-launder-row input, .st-form-group input, .st-salary-edit input) {
+  background: var(--vt-surface);
+  border: 0;
+  border-radius: 10px;
+  color: var(--vt-text);
+  box-shadow: none;
+}
+.st-v3 :is(.st-search-bar:focus-within, .st-money-input-row input:focus, .st-launder-row input:focus, .st-form-group input:focus, .st-salary-edit input:focus) {
+  background: var(--vt-surface-hover);
+  border-color: transparent;
+}
+
+/* Suppression à confirmer : la seule vraie alerte, en rouge discret */
+.st-v3 .st-confirm-delete { background: var(--vt-surface); border: 0; }
+.st-v3 .st-confirm-delete span { color: var(--vt-danger); }
+
+/* Message de retour */
+.st-v3-notif.st-notif {
+  z-index: 9100;
+  background: var(--vt-panel);
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  color: var(--vt-text);
+  font-family: var(--vt-font);
+  box-shadow: none;
+}
+.st-v3-notif.st-notif-error .vt-icon { color: var(--vt-danger); }
+
+/* ---- Accueil : employés ---- */
+.st-v3 .st-v3-staff { display: flex; flex-direction: column; gap: calc(var(--vt-u) * 2); }
+.st-v3 .st-v3-staff-row {
+  display: grid;
+  grid-template-columns: calc(var(--vt-u) * 36) 1fr calc(var(--vt-u) * 110) calc(var(--vt-u) * 90);
+  align-items: center;
+  gap: calc(var(--vt-u) * 14);
+  width: 100%;
+  padding: calc(var(--vt-u) * 10) calc(var(--vt-u) * 14);
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  background: transparent;
+  color: var(--vt-text);
+  font-family: var(--vt-font);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--vt-t-hover) ease-in-out;
+}
+.st-v3 .st-v3-staff-row:hover { background: var(--vt-surface); }
+.st-v3 .st-v3-initials {
+  width: calc(var(--vt-u) * 36);
+  height: calc(var(--vt-u) * 36);
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface-hover);
+  display: flex; align-items: center; justify-content: center;
+  font-size: var(--vt-fs-label);
+  font-weight: 800;
+}
+.st-v3 .st-v3-staff-name { display: flex; flex-direction: column; gap: calc(var(--vt-u) * 2); min-width: 0; }
+.st-v3 .st-v3-staff-name b { font-size: var(--vt-fs-body); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st-v3 .st-v3-staff-name small { font-size: var(--vt-fs-label); color: var(--vt-text-3); }
+.st-v3 .st-v3-duty { display: flex; align-items: center; gap: calc(var(--vt-u) * 7); font-size: var(--vt-fs-label); font-weight: 600; color: var(--vt-text-4); }
+.st-v3 .st-v3-duty::before { content: ''; width: calc(var(--vt-u) * 6); height: calc(var(--vt-u) * 6); border-radius: 50%; background: currentColor; }
+.st-v3 .st-v3-duty.on { color: var(--vt-text); }
+.st-v3 .st-v3-salary { text-align: right; font-size: var(--vt-fs-body); font-weight: 800; }
+
+/* Bouton principal à sa taille, jamais une barre d'accent pleine largeur */
+.st-v3 .st-action-btn.st-recruit-btn { width: auto; display: inline-flex; padding: 10px 16px; }

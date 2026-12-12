@@ -1,0 +1,74 @@
+/* Généré par refonte-ui/outils/neutralise.py depuis ShowcaseLayer.css — surcharge DA Voltre (11/12/2026). Retouches à la main en bas du fichier. */
+
+#root .sc-watermark {
+  background: var(--vt-surface);
+  border-color: transparent;
+}
+
+#root .sc-watermark-dot {
+  box-shadow: none;
+  color: var(--vt-on-accent);
+}
+
+#root .sc-card {
+  background: var(--vt-surface);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#root .sc-card-close:hover {
+  background: var(--vt-surface-hover);
+}
+
+#root .sc-eyebrow {
+  color: var(--vt-text);
+}
+
+#root .sc-note {
+  border-color: transparent;
+}
+
+#root .sc-note svg {
+  color: var(--vt-text);
+}
+
+#root .sc-note code {
+  color: var(--vt-on-accent);
+}
+
+#root .sc-cta {
+  font-family: var(--vt-font);
+  color: var(--vt-on-accent);
+}
+
+#root .sc-tablet {
+  background: var(--vt-surface);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#root .sc-label svg {
+  color: var(--vt-text);
+}
+
+#root .sc-select {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+#root .sc-select:focus {
+  border-color: transparent;
+}
+
+#root .sc-btn {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+#root .sc-btn-accent {
+  color: var(--vt-on-accent);
+}
+
+#root .sc-btn-accent:hover {
+  color: var(--vt-on-accent);
+}

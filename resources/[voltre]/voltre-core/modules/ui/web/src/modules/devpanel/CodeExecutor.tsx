@@ -1,12 +1,8 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import {
-  Code, Play, Server, Monitor, Package,
-  Terminal, Trash2, Copy, Plus, X,
-  CheckCircle, XCircle
-} from 'lucide-react';
 import { ExecutionResult } from './types';
 import LuaEditor from './LuaEditor';
 
+import { Icon } from '@/kit';
 const nuiCallback = async (event: string, data: Record<string, any> = {}) => {
   try {
     await fetch(`https://voltre-core/${event}`, {
@@ -95,7 +91,7 @@ const CodeExecutor: React.FC<CodeExecutorProps> = ({ results, setResults }) => {
     <div className="dev-executor">
       <div className="dev-section-header">
         <div className="dev-section-header-icon" style={{ background: `${ACCENT_COLOR}20`, color: ACCENT_COLOR }}>
-          <Code size={20} />
+          <Icon name="code" size={20} />
         </div>
         <div>
           <h2>Exécuteur Lua</h2>
@@ -110,17 +106,17 @@ const CodeExecutor: React.FC<CodeExecutorProps> = ({ results, setResults }) => {
           onClick={() => setExecSide('client')}
           style={execSide === 'client' ? { background: `${ACCENT_COLOR}20`, borderColor: ACCENT_COLOR, color: ACCENT_COLOR } : {}}
         >
-          <Monitor size={14} /> Client
+          <Icon name="desktop_windows" size={14} /> Client
         </button>
         <button
           className={`dev-toggle-btn ${execSide === 'server' ? 'active' : ''}`}
           onClick={() => setExecSide('server')}
           style={execSide === 'server' ? { background: '#f59e0b20', borderColor: '#f59e0b', color: '#f59e0b' } : {}}
         >
-          <Server size={14} /> Server
+          <Icon name="dns" size={14} /> 'dns'
         </button>
         <div className="dev-resource-selector">
-          <Package size={12} style={{ color: 'var(--text-secondary)' }} />
+          <Icon name="package_2" size={12} style={{ color: 'var(--text-secondary)' }} />
           {EXEC_RESOURCES.map(r => (
             <button
               key={r.id}
@@ -130,14 +126,14 @@ const CodeExecutor: React.FC<CodeExecutorProps> = ({ results, setResults }) => {
               title={r.serverOnly ? `${r.label} (server only)` : r.label}
             >
               {r.label.replace('voltre-', '')}
-              {r.serverOnly && <Server size={9} />}
+              {r.serverOnly && <Icon name="dns" size={9} />}
             </button>
           ))}
         </div>
       </div>
       {currentRes?.serverOnly && execSide === 'client' && (
         <div className="dev-resource-warning">
-          <Server size={12} /> {execResource} est server-only — l'exécution sera forcée côté serveur
+          <Icon name="dns" size={12} /> {execResource} est server-only — l'exécution sera forcée côté serveur
         </div>
       )}
 
@@ -147,11 +143,11 @@ const CodeExecutor: React.FC<CodeExecutorProps> = ({ results, setResults }) => {
           <div className="dev-editor-header-left">
             <span className="dev-editor-lang">Lua</span>
             <span className="dev-editor-side-badge" style={{ background: execSide === 'server' ? '#f59e0b20' : `${ACCENT_COLOR}20`, color: execSide === 'server' ? '#f59e0b' : ACCENT_COLOR }}>
-              {execSide === 'server' ? <Server size={10} /> : <Monitor size={10} />}
+              {execSide === 'server' ? <Icon name="dns" size={10} /> : <Icon name="desktop_windows" size={10} />}
               {execSide}
             </span>
             <span className="dev-editor-resource-badge" style={{ background: `${resColor}15`, color: resColor }}>
-              <Package size={9} />
+              <Icon name="package_2" size={9} />
               {execResource}
             </span>
             <span className="dev-editor-linecount">{execCode.split('\n').length} lignes</span>
@@ -165,10 +161,10 @@ const CodeExecutor: React.FC<CodeExecutorProps> = ({ results, setResults }) => {
               onChange={e => setSnippetName(e.target.value)}
             />
             <button className="dev-editor-btn" onClick={saveSnippet} title="Sauvegarder">
-              <Plus size={12} /> Sauver
+              <Icon name="add" size={12} /> Sauver
             </button>
             <button className="dev-editor-btn" onClick={() => setExecCode('')} title="Effacer">
-              <Trash2 size={12} />
+              <Icon name="delete" size={12} />
             </button>
           </div>
         </div>
@@ -188,7 +184,7 @@ const CodeExecutor: React.FC<CodeExecutorProps> = ({ results, setResults }) => {
             onClick={executeCode}
             style={{ background: execSide === 'server' ? '#f59e0b' : ACCENT_COLOR }}
           >
-            <Play size={14} /> Exécuter ({execSide})
+            <Icon name="play_arrow" size={14} /> Exécuter ({execSide})
           </button>
         </div>
       </div>
@@ -201,12 +197,12 @@ const CodeExecutor: React.FC<CodeExecutorProps> = ({ results, setResults }) => {
             {savedSnippets.map((snippet, i) => (
               <div key={i} className="dev-snippet-item">
                 <div className="dev-snippet-info" onClick={() => loadSnippet(snippet)}>
-                  <Code size={12} />
+                  <Icon name="code" size={12} />
                   <span className="dev-snippet-name">{snippet.name}</span>
                   <span className={`dev-snippet-side ${snippet.side}`}>{snippet.side}</span>
                 </div>
                 <button className="dev-snippet-delete" onClick={() => deleteSnippet(i)}>
-                  <X size={12} />
+                  <Icon name="close" size={12} />
                 </button>
               </div>
             ))}
@@ -217,10 +213,10 @@ const CodeExecutor: React.FC<CodeExecutorProps> = ({ results, setResults }) => {
       {/* Results console */}
       <div className="dev-console">
         <div className="dev-console-header">
-          <Terminal size={14} />
+          <Icon name="terminal" size={14} />
           <span>Console</span>
           <button className="dev-console-clear" onClick={() => setResults([])}>
-            <Trash2 size={12} /> Effacer
+            <Icon name="delete" size={12} /> Effacer
           </button>
         </div>
         <div className="dev-console-output">
@@ -235,10 +231,10 @@ const CodeExecutor: React.FC<CodeExecutorProps> = ({ results, setResults }) => {
               <span className="dev-console-time">
                 {r.timestamp ? new Date(r.timestamp).toLocaleTimeString() : ''}
               </span>
-              {r.success ? <CheckCircle size={12} className="dev-console-icon success" /> : <XCircle size={12} className="dev-console-icon error" />}
+              {r.success ? <Icon name="check_circle" size={12} className="dev-console-icon success" /> : <Icon name="cancel" size={12} className="dev-console-icon error" />}
               <pre className="dev-console-text">{r.output}</pre>
               <button className="dev-console-copy" onClick={() => navigator.clipboard.writeText(r.output)}>
-                <Copy size={10} />
+                <Icon name="content_copy" size={10} />
               </button>
             </div>
           ))}

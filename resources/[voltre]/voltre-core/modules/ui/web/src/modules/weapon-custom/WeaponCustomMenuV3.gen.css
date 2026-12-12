@@ -1,0 +1,120 @@
+/* Généré par refonte-ui/outils/neutralise.py depuis WeaponCustomMenu.css — surcharge DA Voltre (11/12/2026). Retouches à la main en bas du fichier. */
+
+#root .wcm-overlay {
+  font-family: var(--vt-font);
+}
+
+#root .wcm-container {
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--vt-on-accent);
+}
+
+#root .wcm-header {
+  border-bottom-color: transparent;
+}
+
+#root .wcm-header-icon {
+  border-color: transparent;
+}
+
+#root .wcm-title {
+  color: var(--vt-text);
+}
+
+#root .wcm-back-btn,
+#root .wcm-close-btn {
+  border-color: transparent;
+}
+
+#root .wcm-back-btn:hover {
+  color: var(--vt-text);
+  border-color: transparent;
+}
+
+#root .wcm-close-btn {
+  color: var(--vt-text);
+  background: var(--vt-surface);
+}
+
+#root .wcm-close-btn:hover {
+  background: var(--vt-surface-hover);
+}
+
+#root .wcm-coins {
+  border-color: transparent;
+  color: var(--vt-text);
+}
+
+#root .wcm-weapon-card {
+  border-color: transparent;
+}
+
+#root .wcm-weapon-card:hover:not(.no-custom) {
+  border-color: transparent;
+}
+
+#root .wcm-weapon-icon {
+  border-color: transparent;
+}
+
+#root .wcm-weapon-name {
+  color: var(--vt-text);
+}
+
+#root .wcm-weapon-card:hover:not(.no-custom) .wcm-weapon-arrow {
+  color: var(--vt-text);
+}
+
+#root .wcm-group {
+  border-color: transparent;
+}
+
+#root .wcm-group-header {
+  color: var(--vt-text);
+  font-family: var(--vt-font);
+}
+
+#root .wcm-group-items {
+  border-top-color: transparent;
+}
+
+#root .wcm-comp.previewing {
+  color: var(--vt-on-accent);
+}
+
+#root .wcm-comp-name {
+  color: var(--vt-text);
+}
+
+#root .wcm-comp-preview-btn {
+  border-color: transparent;
+}
+
+#root .wcm-comp-preview-btn:hover {
+  color: var(--vt-text);
+  border-color: transparent;
+}
+
+#root .wcm-comp-preview-btn.active {
+  color: var(--vt-on-accent);
+}
+
+#root .wcm-comp-buy {
+  color: var(--vt-text);
+  font-family: var(--vt-font);
+}
+
+#root .wcm-notification {
+  border-color: transparent;
+}
+
+#root .wcm-notification-success {
+  background: var(--vt-surface);
+  border-color: transparent;
+  color: var(--vt-text);
+}
+
+#root .wcm-notification-error {
+  border-color: transparent;
+}

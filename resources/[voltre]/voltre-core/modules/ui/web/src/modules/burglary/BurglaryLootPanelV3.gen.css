@@ -1,0 +1,110 @@
+/* Généré par refonte-ui/outils/neutralise.py depuis BurglaryLootPanel.css — surcharge DA Voltre (11/12/2026). Retouches à la main en bas du fichier. */
+
+#root .blp-overlay .blp-tablet-container {
+  background: var(--vt-surface);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#root .blp-overlay .tablet-sidebar {
+  border-right-color: transparent;
+}
+
+#root .blp-overlay .tablet-sidebar-header {
+  border-bottom-color: transparent;
+}
+
+#root .blp-overlay .tablet-sidebar-footer {
+  border-top-color: transparent;
+}
+
+#root .blp-overlay .tablet-close-btn {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+#root .blp-overlay .tablet-close-btn:hover {
+  background: var(--vt-surface-hover);
+  border-color: transparent;
+  color: var(--vt-text);
+}
+
+#root .blp-overlay .blp-overlay {
+  font-family: var(--vt-font);
+}
+
+#root .blp-overlay .blp-container {
+  background: var(--vt-surface);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#root .blp-overlay .blp-side-timer-wrap {
+  border-bottom-color: transparent;
+}
+
+#root .blp-overlay .blp-side-progress-fill {
+  background: var(--vt-accent);
+  color: var(--vt-on-accent);
+}
+
+#root .blp-overlay .blp-stat-card {
+  border-color: transparent;
+}
+
+#root .blp-overlay .blp-toast-side {
+  background: var(--vt-surface);
+  border-color: transparent;
+  color: var(--vt-text);
+}
+
+#root .blp-overlay .blp-end-side {
+  background: var(--vt-surface);
+  border-color: transparent;
+}
+
+#root .blp-overlay .blp-end-side strong {
+  color: var(--vt-text);
+}
+
+#root .blp-overlay .tablet-close-btn kbd {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+#root .blp-overlay .blp-item-slot {
+  border-color: transparent;
+}
+
+#root .blp-overlay .blp-item-slot:not(.blp-disabled):hover {
+  border-color: transparent;
+  background: var(--vt-surface-hover);
+  box-shadow: none;
+}
+
+#root .blp-overlay .blp-item-count {
+  background: var(--vt-surface);
+}
+
+#root .blp-overlay .blp-qty-btn {
+  font-family: var(--vt-font);
+}
+
+#root .blp-overlay .blp-steal-btn {
+  background: var(--vt-surface);
+  font-family: var(--vt-font);
+}
+
+#root .blp-overlay .blp-cooldown-bar-wrap {
+  background: var(--vt-surface);
+  border-color: transparent;
+}
+
+#root .blp-overlay .blp-cooldown-bar-fill {
+  background: var(--vt-accent);
+  color: var(--vt-on-accent);
+}
+
+#root .blp-overlay .blp-cooldown-label {
+  color: var(--vt-text);
+}

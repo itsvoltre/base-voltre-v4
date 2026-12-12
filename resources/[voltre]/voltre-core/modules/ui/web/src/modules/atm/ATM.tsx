@@ -1,11 +1,10 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { generateAccentVars } from '@/utils/accentColors';
-import {
-  ArrowDownToLine, ArrowUpFromLine, LogOut, Delete, Wallet, Landmark,
-  TrendingDown, Loader2, Check, X, AlertTriangle, KeyRound, ChevronLeft,
-} from 'lucide-react';
+import { Icon, useScreenScale } from '@/kit';
 import type { ATMData, ATMProps } from './types';
 import './ATM.css';
+import './ATMV3.gen.css';
+import './ATMV3.css';
 
 const GetParentResourceName = () => 'voltre-core';
 
@@ -28,6 +27,8 @@ const ATM: React.FC<ATMProps> = ({ visible, onClose, primaryColor }) => {
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [lastOp, setLastOp] = useState<{ type: 'withdraw' | 'deposit'; amount: number } | null>(null);
   const bootTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // La machine est écrite en px : elle suit l'écran par zoom (avant tout return, règle des hooks)
+  const screenScale = useScreenScale();
 
   const accent = data?.brand?.accent || primaryColor || '#10b981';
   const accentVars = useMemo(() => generateAccentVars('--atm-accent', accent), [accent]);
@@ -184,14 +185,14 @@ const ATM: React.FC<ATMProps> = ({ visible, onClose, primaryColor }) => {
         <span>0</span>
       </button>
       <button className="atm-key atm-key-action" onClick={onBack}>
-        <Delete size={18} />
+        <Icon name="backspace" size={22} />
       </button>
     </div>
   );
 
   return (
     <div className={`atm-overlay ${hiding ? 'atm-hiding' : ''}`} style={accentVars as React.CSSProperties}>
-      <div className="atm-machine">
+      <div className="atm-machine" style={{ zoom: screenScale } as React.CSSProperties}>
         {/* Top bezel */}
         <div className="atm-bezel-top">
           <div className="atm-brand">
@@ -211,7 +212,7 @@ const ATM: React.FC<ATMProps> = ({ visible, onClose, primaryColor }) => {
 
           {screen === 'boot' && (
             <div className="atm-view atm-boot">
-              <Loader2 className="atm-spinner" size={32} />
+              <Icon name="progress_activity" size={32} className="atm-spinner" />
               <div className="atm-boot-text">Lecture de la carte...</div>
               <div className="atm-card-hint">{data.cardNumber}</div>
             </div>
@@ -220,7 +221,7 @@ const ATM: React.FC<ATMProps> = ({ visible, onClose, primaryColor }) => {
           {screen === 'pin' && (
             <div className="atm-view atm-pin-view">
               <div className="atm-screen-header">
-                <KeyRound size={14} />
+                <Icon name="key" size={14} />
                 <span>Authentification requise</span>
               </div>
               <div className="atm-pin-title">Entrez votre code à 4 chiffres</div>
@@ -231,13 +232,13 @@ const ATM: React.FC<ATMProps> = ({ visible, onClose, primaryColor }) => {
               </div>
               {pinError && (
                 <div className="atm-error">
-                  <AlertTriangle size={14} />
+                  <Icon name="warning" size={14} />
                   <span>{pinError}{pinAttempts > 0 ? ` — Tentative ${pinAttempts}/3` : ''}</span>
                 </div>
               )}
               {!pinError && !data.hasPin && (
                 <div className="atm-warning">
-                  <AlertTriangle size={14} />
+                  <Icon name="warning" size={14} />
                   <span>Aucun code défini. Allez à la banque pour le configurer.</span>
                 </div>
               )}
@@ -255,28 +256,28 @@ const ATM: React.FC<ATMProps> = ({ visible, onClose, primaryColor }) => {
 
               <div className="atm-actions">
                 <button className="atm-action atm-action-primary" onClick={() => { setAmount(''); setScreen('withdraw'); }}>
-                  <ArrowUpFromLine size={20} />
+                  <Icon name="upload" size={20} />
                   <div>
                     <span>Retirer</span>
                     <small>Espèces · Cash {fmt(data.cash)}</small>
                   </div>
                 </button>
                 <button className="atm-action" onClick={() => { setAmount(''); setScreen('deposit'); }}>
-                  <ArrowDownToLine size={20} />
+                  <Icon name="download" size={20} />
                   <div>
                     <span>Déposer</span>
                     <small>Espèces vers compte</small>
                   </div>
                 </button>
                 <button className="atm-action" onClick={() => setScreen('spending')}>
-                  <TrendingDown size={20} />
+                  <Icon name="trending_down" size={20} />
                   <div>
                     <span>Mes dépenses</span>
                     <small>Graphique 6 mois</small>
                   </div>
                 </button>
                 <button className="atm-action atm-action-exit" onClick={doClose}>
-                  <LogOut size={20} />
+                  <Icon name="logout" size={20} />
                   <div>
                     <span>Éjecter la carte</span>
                     <small>Fin de session</small>
@@ -303,10 +304,10 @@ const ATM: React.FC<ATMProps> = ({ visible, onClose, primaryColor }) => {
           {(screen === 'withdraw' || screen === 'deposit') && (
             <div className="atm-view atm-amount-view">
               <button className="atm-back" onClick={() => { setAmount(''); setScreen('menu'); }}>
-                <ChevronLeft size={14} /> Retour
+                <Icon name="chevron_left" size={14} /> Retour
               </button>
               <div className="atm-screen-header">
-                {screen === 'withdraw' ? <ArrowUpFromLine size={14} /> : <ArrowDownToLine size={14} />}
+                {screen === 'withdraw' ? <Icon name="upload" size={14} /> : <Icon name="download" size={14} />}
                 <span>{screen === 'withdraw' ? 'Retrait d\'espèces' : 'Dépôt sur compte'}</span>
               </div>
 
@@ -333,7 +334,7 @@ const ATM: React.FC<ATMProps> = ({ visible, onClose, primaryColor }) => {
                 onClick={() => doOperation(screen)}
                 disabled={!amount || parseInt(amount) <= 0}
               >
-                <Check size={16} /> Valider
+                <Icon name="check" size={16} /> Valider
               </button>
             </div>
           )}
@@ -341,10 +342,10 @@ const ATM: React.FC<ATMProps> = ({ visible, onClose, primaryColor }) => {
           {screen === 'spending' && (
             <div className="atm-view atm-spending-view">
               <button className="atm-back" onClick={() => setScreen('menu')}>
-                <ChevronLeft size={14} /> Retour
+                <Icon name="chevron_left" size={14} /> Retour
               </button>
               <div className="atm-screen-header">
-                <TrendingDown size={14} />
+                <Icon name="trending_down" size={14} />
                 <span>Dépenses · 6 derniers mois</span>
               </div>
 
@@ -372,7 +373,7 @@ const ATM: React.FC<ATMProps> = ({ visible, onClose, primaryColor }) => {
 
           {screen === 'processing' && (
             <div className="atm-view atm-processing">
-              <Loader2 className="atm-spinner" size={36} />
+              <Icon name="progress_activity" size={36} className="atm-spinner" />
               <div className="atm-processing-text">Transaction en cours...</div>
             </div>
           )}
@@ -380,7 +381,7 @@ const ATM: React.FC<ATMProps> = ({ visible, onClose, primaryColor }) => {
           {screen === 'success' && lastOp && (
             <div className="atm-view atm-success">
               <div className="atm-success-icon">
-                <Check size={36} />
+                <Icon name="check" size={36} />
               </div>
               <div className="atm-success-title">
                 {lastOp.type === 'withdraw' ? 'Retrait validé' : 'Dépôt validé'}
@@ -405,7 +406,7 @@ const ATM: React.FC<ATMProps> = ({ visible, onClose, primaryColor }) => {
 
         {feedback && (
           <div className={`atm-toast ${feedback.type}`}>
-            {feedback.type === 'success' ? <Check size={14} /> : <X size={14} />}
+            {feedback.type === 'success' ? <Icon name="check" size={14} /> : <Icon name="close" size={14} />}
             <span>{feedback.message}</span>
           </div>
         )}

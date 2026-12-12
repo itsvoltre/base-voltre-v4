@@ -108,7 +108,7 @@ const TerritoriesView: React.FC = () => {
         </div>
         <div className="idev-terr-controls">
           <button onClick={zoomOut} title="Dézoomer">−</button>
-          <button onClick={reset} title="Recentrer">Reset</button>
+          <button onClick={reset} title="Recentrer">Recentrer</button>
           <button onClick={zoomIn} title="Zoomer">+</button>
         </div>
       </div>

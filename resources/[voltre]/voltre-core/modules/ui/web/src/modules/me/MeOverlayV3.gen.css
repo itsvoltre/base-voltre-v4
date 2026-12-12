@@ -1,0 +1,14 @@
+/* Généré par refonte-ui/outils/neutralise.py depuis MeOverlay.css — surcharge DA Voltre (11/12/2026). Retouches à la main en bas du fichier. */
+
+#root .me-overlay {
+  font-family: var(--vt-font);
+}
+
+#root .me-bubble {
+  background: var(--vt-surface);
+  box-shadow: none;
+}
+
+#root .me-bubble-admin {
+  background: var(--vt-surface);
+}

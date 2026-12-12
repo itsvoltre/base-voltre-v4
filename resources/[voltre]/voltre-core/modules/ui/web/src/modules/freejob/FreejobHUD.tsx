@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { generateAccentVars } from '@/utils/accentColors';
-import { Axe, Waves, Forklift, Briefcase, CheckCircle, TrendingUp, DollarSign } from 'lucide-react';
 import { FreejobHUDProps, FreejobHUDData } from './types';
+import { Icon } from '@/kit';
 import './Freejob.css';
 
 const ICON_MAP: Record<string, React.ReactNode> = {
-  axe: <Axe size={16} />,
-  pool: <Waves size={16} />,
-  forklift: <Forklift size={16} />,
+  axe: <Icon name="carpenter" size={16} />,
+  pool: <Icon name="waves" size={16} />,
+  forklift: <Icon name="forklift" size={16} />,
 };
 
 const FreejobHUD: React.FC<FreejobHUDProps> = ({ visible, primaryColor, serverIcon }) => {
@@ -49,7 +49,7 @@ const FreejobHUD: React.FC<FreejobHUDProps> = ({ visible, primaryColor, serverIc
           {serverIcon ? (
             <img src={serverIcon} alt="" style={{ width: 30, height: 30, objectFit: 'contain' }} />
           ) : (
-            ICON_MAP[data?.jobIcon || ''] || <Briefcase size={16} />
+            ICON_MAP[data?.jobIcon || ''] || <Icon name="work" size={16} />
           )}
         </div>
         <span className="fjhud-title">{data?.jobName || 'Emploi'}</span>

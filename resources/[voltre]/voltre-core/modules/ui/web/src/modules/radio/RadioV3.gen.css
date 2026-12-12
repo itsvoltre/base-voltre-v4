@@ -1,0 +1,181 @@
+/* Généré par refonte-ui/outils/neutralise.py depuis Radio.css — surcharge DA Voltre (11/12/2026). Retouches à la main en bas du fichier. */
+
+#root .rw-body {
+  border-color: transparent;
+  box-shadow: none;
+  font-family: var(--vt-font);
+}
+
+#root .rw-antenna {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#root .rw-led {
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--vt-on-accent);
+}
+
+#root .rw-led.rw-led-rx {
+  background: var(--vt-surface);
+  box-shadow: none;
+}
+
+#root .rw-led.rw-led-tx {
+  background: var(--vt-surface);
+  box-shadow: none;
+}
+
+#root .rw-lcd {
+  background: var(--vt-surface);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#root .rw-lcd-label {
+  color: var(--vt-text);
+}
+
+#root .rw-lcd-freq {
+  color: var(--vt-text);
+  text-shadow: none;
+}
+
+#root .rw-lcd-unit {
+  color: var(--vt-text);
+}
+
+#root .rw-lcd-scan {
+  color: var(--vt-text);
+}
+
+#root .rw-lcd-off {
+  color: var(--vt-text);
+}
+
+#root .rw-lcd-bars span {
+  background: var(--vt-surface);
+}
+
+#root .rw-side-btn {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#root .rw-ptt-ready {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+  border-color: transparent;
+}
+
+#root .rw-side-btn:active {
+  box-shadow: none;
+}
+
+#root .rw-knob {
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--vt-on-accent);
+}
+
+#root .rw-vol-slider {
+  background: var(--vt-surface);
+}
+
+#root .rw-vol-slider::-webkit-slider-thumb {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#root .rw-vol-slider::-moz-range-thumb {
+  border-color: transparent;
+}
+
+#root .rw-btn {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#root .rw-btn:hover {
+  border-color: transparent;
+}
+
+#root .rw-btn:active {
+  box-shadow: none;
+}
+
+#root .rw-btn-power {
+  border-color: transparent;
+  color: var(--vt-text);
+}
+
+#root .rw-btn-power.rw-btn-on {
+  background: var(--vt-surface);
+  border-color: transparent;
+  color: var(--vt-text);
+  box-shadow: none;
+}
+
+#root .rw-btn-active {
+  border-color: transparent;
+  color: var(--vt-text);
+}
+
+#root .rw-freq-zone {
+  border-color: transparent;
+}
+
+#root .rw-freq-active-label {
+  color: var(--vt-text);
+}
+
+#root .rw-freq-clr {
+  color: var(--vt-text);
+  background: var(--vt-surface);
+  border-color: transparent;
+}
+
+#root .rw-freq-clr:hover {
+  background: var(--vt-surface-hover);
+  color: var(--vt-text);
+}
+
+#root .rw-freq-input {
+  border-color: transparent;
+  color: var(--vt-text);
+  font-family: var(--vt-font);
+}
+
+#root .rw-freq-input::placeholder {
+  color: var(--vt-text);
+}
+
+#root .rw-freq-input:focus {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#root .rw-freq-ok {
+  color: var(--vt-text);
+  background: var(--vt-surface);
+  border-color: transparent;
+}
+
+#root .rw-freq-ok:hover {
+  background: var(--vt-surface-hover);
+}
+
+#root .rw-freq-err {
+  color: var(--vt-text);
+}
+
+#root .rw-speaker {
+  border-color: transparent;
+}
+
+#root .rw-speaker-dot {
+  background: var(--vt-surface);
+  box-shadow: none;
+  border-color: transparent;
+}

@@ -2,7 +2,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import { hudPositionManager } from '../../utils/hudPositionManager';
 import { getAnchorTransform } from '../../utils/anchorPositioning';
 import { HUD_MODULES } from '../hud-editor/HUDModulesConfig';
+import { KeyCap } from '@/kit';
 import './HelpNotification.css';
+import './HelpNotificationV3.css';
 
 interface HelpNotificationProps {
   hudEditorOpen?: boolean;
@@ -166,7 +168,7 @@ const HelpNotification: React.FC<HelpNotificationProps> = ({
         className={cardClass}
         style={{ ['--hn-accent' as any]: accent }}
       >
-        {data.key && <span className="hn-key">{data.key}</span>}
+        {data.key && <KeyCap>{data.key}</KeyCap>}
         <span className="hn-message">{renderStyledMessage(data.message)}</span>
       </div>
     </div>

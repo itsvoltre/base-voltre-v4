@@ -1,0 +1,305 @@
+/* ============================================================================
+   ÉCRAN DE CHARGEMENT v3 — DA du 11/12/2026 (refonte-ui/DA-VOLTRE.md)
+
+   Chargé après style.css (index.html). Même déroulé (chargement, volets,
+   « Entrer en jeu », passage au jeu) : script.js n'est pas touché, seul
+   l'habillage change.
+   - Police Outfit (lien Google Fonts déjà présent dans index.html : aucun
+     fichier Outfit n'existe dans le dépôt) ; à défaut, police système locale.
+   - Accent = --primary (config.js ou convar hexcolor) : seulement la barre de
+     progression et le bouton « Entrer en jeu ».
+   - Panneaux noirs translucides, aucune bordure, aucun halo ni lueur colorée.
+   - Tailles en --u (1/1600 de l'écran), comme le reste de l'interface.
+   ============================================================================ */
+
+:root {
+    --u: min(calc(100vw / 1600), calc(100vh / 900));
+    --vt-font: 'Outfit', 'Segoe UI', Arial, sans-serif;
+    --vt-on-accent: #041220;
+    --vt-panel: rgba(0, 0, 0, 0.6);
+    --vt-surface: rgba(255, 255, 255, 0.06);
+    --vt-surface-hover: rgba(255, 255, 255, 0.1);
+    --vt-surface-sel: rgba(255, 255, 255, 0.16);
+    --vt-track: rgba(255, 255, 255, 0.12);
+    --vt-text: #fff;
+    --vt-text-2: rgba(255, 255, 255, 0.7);
+    --vt-text-3: rgba(255, 255, 255, 0.5);
+    --vt-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --text-secondary: var(--vt-text-2);
+}
+
+body,
+html,
+.server-info h1,
+.server-info .subtitle,
+.enter-panel,
+.enter-panel h2,
+.enter-panel p,
+.enter-key-btn,
+.sm-panel-window,
+.sm-tab {
+    font-family: var(--vt-font);
+}
+
+/* Ombre du bord bas : le texte reste lisible sur l'image de fond
+   (portée par l'image : elle disparaît avec elle quand le jeu apparaît) */
+.bg-image::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 45%;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.82), transparent);
+    pointer-events: none;
+}
+
+.content-wrapper { padding: calc(var(--u) * 56) calc(var(--u) * 64); }
+
+/* ---- En-tête : logo et nom du serveur ---- */
+.header { gap: calc(var(--u) * 18); }
+.logo-area { gap: calc(var(--u) * 20); }
+#server-logo { height: calc(var(--u) * 72); filter: none; }
+.server-info h1 {
+    font-size: calc(var(--u) * 40);
+    font-weight: 800;
+    letter-spacing: 0;
+    line-height: 1.05;
+    text-shadow: none;
+}
+.server-info .subtitle {
+    display: block;
+    margin-top: calc(var(--u) * 4);
+    font-size: calc(var(--u) * 13);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--vt-text-3);
+}
+
+/* ---- Panneaux posés sur l'image ---- */
+.glass-card,
+.no-blur .glass-card {
+    background: var(--vt-panel);
+    border: 0;
+    border-radius: calc(var(--u) * 22);
+    box-shadow: none;
+}
+
+/* ---- Lecteur de musique ---- */
+.music-player {
+    gap: calc(var(--u) * 16);
+    min-width: calc(var(--u) * 380);
+    padding: calc(var(--u) * 14) calc(var(--u) * 20) calc(var(--u) * 14) calc(var(--u) * 14);
+}
+.album-art {
+    width: calc(var(--u) * 56);
+    height: calc(var(--u) * 56);
+    border-radius: calc(var(--u) * 12);
+    background: var(--vt-surface);
+}
+.music-content { gap: calc(var(--u) * 6); }
+#track-name { font-size: calc(var(--u) * 14); font-weight: 700; color: var(--vt-text); }
+#track-artist { font-size: calc(var(--u) * 12); font-weight: 500; color: var(--vt-text-3); }
+.music-controls { gap: calc(var(--u) * 14); }
+.control-btn {
+    font-size: calc(var(--u) * 13);
+    color: var(--vt-text-2);
+    transition: color 0.12s ease-in-out;
+}
+.control-btn:hover { color: var(--vt-text); transform: none; }
+.play-pause { font-size: calc(var(--u) * 15); color: var(--vt-text); }
+.volume-wrap { gap: calc(var(--u) * 8); margin-left: calc(var(--u) * 6); }
+.volume-wrap i { font-size: calc(var(--u) * 11); color: var(--vt-text-3); }
+.volume-slider {
+    width: calc(var(--u) * 80);
+    height: calc(var(--u) * 4);
+    border-radius: 999px;
+    background: var(--vt-track);
+}
+.volume-slider::-webkit-slider-thumb {
+    width: calc(var(--u) * 12);
+    height: calc(var(--u) * 12);
+    background: #fff;
+    box-shadow: none;
+}
+.volume-slider::-moz-range-thumb { background: #fff; box-shadow: none; }
+
+/* ---- Réseaux ---- */
+.socials { gap: calc(var(--u) * 12); padding: calc(var(--u) * 16) calc(var(--u) * 22); }
+.social-item { gap: calc(var(--u) * 12); font-size: calc(var(--u) * 14); font-weight: 600; color: var(--vt-text-2); }
+.social-item i { width: calc(var(--u) * 22); font-size: calc(var(--u) * 18); color: var(--vt-text); }
+
+/* ---- Astuce, état, progression ---- */
+#loading-phase .tips-container {
+    bottom: calc(var(--u) * 64);
+    max-width: calc(var(--u) * 620);
+    padding: calc(var(--u) * 12) calc(var(--u) * 20);
+    border: 0;
+    border-radius: calc(var(--u) * 16);
+    background: var(--vt-panel);
+    color: var(--vt-text-2);
+    font-size: calc(var(--u) * 13);
+    font-weight: 500;
+}
+#loading-phase .tips-container i { margin-right: calc(var(--u) * 4); color: var(--vt-text); }
+#loading-phase .loading-details-left { bottom: calc(var(--u) * 14); padding-left: calc(var(--u) * 20); }
+#loading-phase #status-text {
+    margin-bottom: 0;
+    font-size: calc(var(--u) * 13);
+    font-weight: 600;
+    color: var(--vt-text-2);
+    text-shadow: none;
+}
+#loading-phase .progress-track {
+    height: calc(var(--u) * 6);
+    border: 0;
+    background: var(--vt-track);
+}
+#loading-phase .progress-fill {
+    border-radius: 0 999px 999px 0;
+    background: var(--primary);
+    box-shadow: none;
+    transition: width 0.45s var(--vt-ease);
+}
+
+/* ============================================================================
+   PHASE « ENTRER EN JEU »
+   ============================================================================ */
+
+/* Volets : noir translucide, sans trait d'accent ni lueur ; seule une ombre
+   noire adoucit leur bord sur le jeu. */
+.shutter-top { border-bottom: 0; box-shadow: 0 calc(var(--u) * 10) calc(var(--u) * 80) rgba(0, 0, 0, 0.7); }
+.shutter-bottom { border-top: 0; box-shadow: 0 calc(var(--u) * -10) calc(var(--u) * 80) rgba(0, 0, 0, 0.7); }
+.shutters-visible .shutter { background: rgba(0, 0, 0, 0.82); }
+
+.enter-panel {
+    padding: calc(var(--u) * 34) calc(var(--u) * 40) calc(var(--u) * 32);
+    border: 0;
+    border-radius: calc(var(--u) * 22);
+    background: var(--vt-panel);
+    box-shadow: none;
+    animation: vtEnterIn 0.45s var(--vt-ease);
+}
+@keyframes vtEnterIn { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: none; } }
+.enter-panel::before,
+.enter-accent-line { display: none; }
+.enter-panel h2 {
+    margin: 0 0 calc(var(--u) * 8);
+    font-size: calc(var(--u) * 30);
+    font-weight: 800;
+    letter-spacing: 0;
+    line-height: 1.15;
+    text-shadow: none;
+}
+/* Le nom du serveur reste blanc : l'accent est réservé au bouton */
+.enter-panel h2 .enter-accent {
+    background: none;
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+    color: var(--vt-text);
+    filter: none;
+}
+.enter-panel p {
+    margin: 0 0 calc(var(--u) * 22);
+    font-size: calc(var(--u) * 15);
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--vt-text-2);
+}
+
+/* Bouton principal : accent, à sa taille, avec la touche Entrée */
+.enter-key-btn {
+    gap: calc(var(--u) * 10);
+    height: calc(var(--u) * 48);
+    margin: 0;
+    padding: 0 calc(var(--u) * 22) 0 calc(var(--u) * 12);
+    border: 0;
+    border-radius: calc(var(--u) * 12);
+    background: var(--primary);
+    color: var(--vt-on-accent);
+    animation: none;
+    box-shadow: none;
+    transition: opacity 0.12s ease-in-out;
+}
+.enter-key-btn:hover,
+.enter-key-btn:focus,
+.enter-key-btn:focus-visible,
+.enter-key-btn:active { transform: none; opacity: 0.88; }
+.enter-key-cap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: calc(var(--u) * 24);
+    height: calc(var(--u) * 24);
+    padding: 0 calc(var(--u) * 7);
+    border-radius: calc(var(--u) * 7);
+    background: rgba(4, 18, 32, 0.85);
+    color: #fff;
+    font-family: var(--vt-font);
+    font-size: calc(var(--u) * 12);
+    font-weight: 800;
+    line-height: 1;
+}
+.enter-key-btn-text { text-shadow: none; }
+.enter-key-btn-label {
+    font-size: calc(var(--u) * 15);
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--vt-on-accent);
+}
+/* La touche affichée remplace la consigne « cliquez pour rejoindre » */
+.enter-key-btn-text small { display: none; }
+
+/* ---- Infos du personnage (en-tête et pied de page) ---- */
+.player-info-header,
+.player-info-footer { align-items: flex-start; gap: calc(var(--u) * 32); }
+.player-info-item { gap: calc(var(--u) * 4); }
+.player-info-item .info-label {
+    font-size: calc(var(--u) * 11);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--vt-text-3);
+}
+.player-info-item .info-value {
+    font-size: calc(var(--u) * 16);
+    font-weight: 700;
+    letter-spacing: 0;
+    color: var(--vt-text);
+}
+.player-info-item .info-value.money { color: var(--vt-text); font-weight: 800; font-variant-numeric: tabular-nums; }
+.player-info-item .info-sublabel { font-size: calc(var(--u) * 11); font-weight: 500; letter-spacing: 0; color: var(--vt-text-3); }
+/* VIP : un statut écrit, sur une surface blanche, sans dégradé ni lueur */
+.player-info-item .vip-badge {
+    align-self: flex-start;
+    padding: calc(var(--u) * 3) calc(var(--u) * 10);
+    border-radius: 999px;
+    background: var(--vt-surface-sel);
+    box-shadow: none;
+    font-size: calc(var(--u) * 12);
+    font-weight: 800;
+    letter-spacing: 0.04em;
+}
+.vip-item { padding-left: 0; border-left: 0; }
+
+/* ============================================================================
+   PANNEAU « VOIR PLUS » (patch notes, équipe, galerie), s'il est réactivé
+   ============================================================================ */
+.sm-panel-window {
+    border: 0;
+    border-radius: calc(var(--u) * 22);
+    background: rgba(0, 0, 0, 0.85);
+    box-shadow: none;
+}
+.sm-panel-window::before,
+.sm-panel-header::after { display: none; }
+.sm-panel-header,
+.sm-panel-tabs { border-bottom: 0; }
+.sm-panel-close { border: 0; background: var(--vt-surface-hover); }
+.sm-panel-close:hover { border: 0; background: var(--vt-surface-sel); color: #fff; }
+.sm-tab { border-bottom: 0; border-radius: 999px; }
+.sm-tab.active { background: var(--primary); color: var(--vt-on-accent); }
+.sm-pn-change-tag.added,
+.sm-pn-change-tag.changed,
+.sm-pn-change-tag.fixed { background: var(--vt-surface-hover); color: var(--vt-text); }
+.sm-pn-change-tag.removed { background: var(--vt-surface-hover); color: #ff5a5a; }

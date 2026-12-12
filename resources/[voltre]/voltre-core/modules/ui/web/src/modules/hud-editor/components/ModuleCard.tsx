@@ -1,5 +1,5 @@
 import React from 'react';
-import { RotateCcw, Settings, ChevronRight } from 'lucide-react';
+import { Icon } from '@/kit';
 import { HUDModule } from '../HUDModulesConfig';
 
 interface ModuleCardProps {
@@ -26,17 +26,7 @@ const ModuleCard: React.FC<ModuleCardProps> = ({
   return (
     <div
       onClick={handleCardClick}
-      className="rounded-xl overflow-hidden transition-all cursor-pointer group flex flex-col"
-      style={{
-        backgroundColor: 'var(--bg-secondary)',
-        border: '1px solid transparent',
-      }}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.borderColor = 'var(--bg-tertiary)';
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.borderColor = 'transparent';
-      }}
+      className="hde-card rounded-xl overflow-hidden transition-all cursor-pointer group flex flex-col"
     >
       <div className="flex flex-col p-3.5 gap-3 flex-1" 
       style={{justifyContent: 'space-between'}}>
@@ -53,7 +43,8 @@ const ModuleCard: React.FC<ModuleCardProps> = ({
               {isEnabled && (
                 <span
                   className="w-1.5 h-1.5 rounded-full shrink-0"
-                  style={{ backgroundColor: primaryColor }}
+                  style={{ backgroundColor: 'var(--text-secondary)' }}
+                  title="Actif"
                 />
               )}
             </div>
@@ -65,17 +56,15 @@ const ModuleCard: React.FC<ModuleCardProps> = ({
             </p>
           </div>
 
-          <ChevronRight
-            size={16}
+          <Icon name="chevron_right" size={16}
             className="shrink-0 mt-0.5 transition-transform group-hover:translate-x-0.5"
-            style={{ color: 'var(--text-tertiary)' }}
-          />
+            style={{ color: 'var(--text-tertiary)' }} />
         </div>
 
         {/* Footer actions */}
         <div
           className="flex items-center justify-between gap-2 pt-2"
-          style={{ borderTop: '1px solid var(--bg-tertiary)', flexDirection:'row-reverse' }}
+          style={{ flexDirection:'row-reverse' }}
         >
           <div className="flex items-center gap-1">
             {module.isDraggable && (
@@ -96,7 +85,7 @@ const ModuleCard: React.FC<ModuleCardProps> = ({
                   e.currentTarget.style.color = 'var(--text-tertiary)';
                 }}
               >
-                <RotateCcw size={13} />
+                <Icon name="undo" size={13} />
               </button>
             )}
             <button
@@ -117,7 +106,7 @@ const ModuleCard: React.FC<ModuleCardProps> = ({
                 e.currentTarget.style.color = 'var(--text-tertiary)';
               }}
             >
-              <Settings size={13} />
+              <Icon name="settings" size={13} />
             </button>
           </div>
           

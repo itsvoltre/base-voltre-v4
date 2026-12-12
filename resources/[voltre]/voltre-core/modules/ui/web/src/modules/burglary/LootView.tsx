@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Package, Clock, X, AlertTriangle, Banknote, Gem, Watch, Cpu, Smartphone, Briefcase, Wallet as WalletIcon, ImageIcon, Pill, FlaskRound } from 'lucide-react';
+import { Icon } from '@/kit';
 
 export type LootItem = {
   key:   string;
@@ -9,21 +9,21 @@ export type LootItem = {
 };
 
 const ITEM_ICONS: Record<string, JSX.Element> = {
-  cash:                  <Banknote size={28} />,
-  phone:                 <Smartphone size={28} />,
-  laptop:                <Cpu size={28} />,
-  tablet:                <Cpu size={28} />,
-  watch:                 <Watch size={28} />,
-  rolex:                 <Watch size={28} />,
-  jewelry:               <Gem size={28} />,
-  gold:                  <Gem size={28} />,
-  diamond:               <Gem size={28} />,
-  painting:              <ImageIcon size={28} />,
-  wallet:                <WalletIcon size={28} />,
-  weed_pooch:            <FlaskRound size={28} />,
-  coke_pooch:            <FlaskRound size={28} />,
-  meth_pooch:            <Pill size={28} />,
-  electronic_components: <Cpu size={28} />,
+  cash:                  <Icon name="payments" size={28} />,
+  phone:                 <Icon name="smartphone" size={28} />,
+  laptop:                <Icon name="memory" size={28} />,
+  tablet:                <Icon name="memory" size={28} />,
+  watch:                 <Icon name="watch" size={28} />,
+  rolex:                 <Icon name="watch" size={28} />,
+  jewelry:               <Icon name="diamond" size={28} />,
+  gold:                  <Icon name="diamond" size={28} />,
+  diamond:               <Icon name="diamond" size={28} />,
+  painting:              <Icon name="image" size={28} />,
+  wallet:                <Icon name="account_balance_wallet" size={28} />,
+  weed_pooch:            <Icon name="science" size={28} />,
+  coke_pooch:            <Icon name="science" size={28} />,
+  meth_pooch:            <Icon name="pill" size={28} />,
+  electronic_components: <Icon name="memory" size={28} />,
 };
 
 interface Props {
@@ -107,7 +107,7 @@ const LootView: React.FC<Props> = ({
       <div className="burg-loot-card">
         <div className="burg-loot-head">
           <div className="burg-loot-title">
-            <div className="burg-loot-icon"><Package size={22} /></div>
+            <div className="burg-loot-icon"><Icon name="package_2" size={22} /></div>
             <div>
               <h2>Pillage en cours</h2>
               <p>{interiorLabel} • Faites vite, la police arrive…</p>
@@ -115,15 +115,15 @@ const LootView: React.FC<Props> = ({
           </div>
           <div className="burg-loot-meters">
             <div className={`burg-loot-meter time ${danger ? 'danger' : ''}`}>
-              <Clock size={14} />
+              <Icon name="schedule" size={14} />
               <span>{minutes > 0 ? `${minutes}:${String(seconds).padStart(2, '0')}` : `${seconds}s`}</span>
             </div>
             <div className="burg-loot-meter bag">
-              <Package size={14} />
+              <Icon name="package_2" size={14} />
               <span>{taken} / {max}</span>
             </div>
             <button className="burg-loot-close" onClick={onClose} title="Fuir (ESC)">
-              <X size={16} />
+              <Icon name="close" size={16} />
             </button>
           </div>
         </div>
@@ -138,7 +138,7 @@ const LootView: React.FC<Props> = ({
         <div className="burg-loot-grid">
           {items.length === 0 && (
             <div className="burg-loot-empty">
-              <AlertTriangle size={32} />
+              <Icon name="warning" size={32} />
               <p>Plus rien à voler ici.</p>
             </div>
           )}
@@ -150,7 +150,7 @@ const LootView: React.FC<Props> = ({
                 disabled={taken >= max}
                 title={`Voler ${it.label} ×${isRealChest ? (selectedQuantity[it.key] || 1) : it.count}`}
               >
-                <span className="bli-icon">{ITEM_ICONS[it.item] || <Briefcase size={28} />}</span>
+                <span className="bli-icon">{ITEM_ICONS[it.item] || <Icon name="work" size={28} />}</span>
                 <span className="bli-label">{it.label}</span>
                 <span className="bli-count">
                   {isRealChest ? (

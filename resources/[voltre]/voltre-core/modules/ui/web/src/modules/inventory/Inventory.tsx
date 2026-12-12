@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { generateAccentVars } from '@/utils/accentColors';
 import { soundManager } from '@core/SoundManager';
-import { Check, X } from 'lucide-react';
 import {
   InventoryItem, FilterType, CraftRecipe, SettingDef, OptionsData, SocietyInfo,
   OutfitHubData, BackpackData, BackpackPreview, BagInfoMap, MetabolismData,
@@ -16,13 +15,15 @@ import RightPanel from './components/RightPanel';
 import GivePanel, { NearbyPlayer } from './components/GivePanel';
 import HubPanel from './components/HubPanel';
 import ContextMenu from './components/ContextMenu';
+import { Icon } from '@/kit';
 import './Inventory.css';
+import './InventoryV3.css';
 
 /** Au-delà, la disposition est élaguée des items qui ne sont plus en inventaire */
 const SLOT_LAYOUT_MAX_ENTRIES = 200;
 
-/** Nombre de cases de la barre d'utilisation (touches 1-N), sous la grille */
-const HOTBAR_SLOTS = 3;
+/** Nombre de cases de la barre d'utilisation (touches 1-N), sous le personnage */
+const HOTBAR_SLOTS = 5;
 
 /** Les cases d'utilisation vivent dans la même disposition que la grille, sur
  *  une plage d'index qui lui est réservée : un item posé là n'est plus dans la
@@ -69,7 +70,7 @@ const ModalHeader: React.FC<{
           <span className="ni-modal-title">{item.metadata?.title || item.label || item.name}</span>
         </div>
         <button type="button" className="ni-modal-close" onClick={onClose} aria-label="Fermer">
-          <X size={15} />
+          <Icon name="close" size={15} />
         </button>
       </div>
       <div className="ni-modal-sep" aria-hidden />
@@ -84,7 +85,19 @@ const Inventory: React.FC<InventoryProps> = ({ visible, onClose, primaryColor, s
   /* Animation d'entrée terminée : on retire .ni-showing pour libérer les
      calques (will-change) et les animations qui ne servent plus. */
   const [entered, setEntered] = useState(false);
-  const niAccentVars = useMemo(() => generateAccentVars('--ni-accent', primaryColor), [primaryColor]);
+  /* DA du 11/12/2026 : l'accent ne colore que les boutons principaux, les
+     jauges et l'élément choisi. Les teintes --ni-accent-N servaient de fonds de
+     cases et de blocs : elles deviennent des blancs translucides. */
+  const niAccentVars = useMemo(() => {
+    const vars = generateAccentVars('--ni-accent', primaryColor);
+    for (const key of Object.keys(vars)) {
+      const step = /^--ni-accent-(\d+)$/.exec(key);
+      if (step) vars[key] = `rgba(255, 255, 255, ${Math.min(0.04 + Number(step[1]) * 0.004, 0.3).toFixed(3)})`;
+    }
+    vars['--ni-accent-70w'] = 'rgba(255, 255, 255, 0.85)';
+    vars['--vt-accent'] = vars['--ni-accent'];
+    return vars;
+  }, [primaryColor]);
 
   /* ---- Inventory data ---- */
   const [playerSex, setPlayerSex] = useState<'male' | 'female'>('male');
@@ -1331,7 +1344,7 @@ const Inventory: React.FC<InventoryProps> = ({ visible, onClose, primaryColor, s
 
   return (
     <div
-      className={`ni-overlay ${overlayClass} ni-has-hub ${rightVisible ? 'ni-chest-open' : ''}`}
+      className={`ni-overlay ni-v3 ${overlayClass} ni-has-hub ${rightVisible ? 'ni-chest-open' : ''}`}
       style={niAccentVars as React.CSSProperties}
     >
       {SHOW_DEBUG_GRID && <div className="ni-debug-grid" />}
@@ -1364,8 +1377,6 @@ const Inventory: React.FC<InventoryProps> = ({ visible, onClose, primaryColor, s
         serverName={serverName}
         maxSlots={maxSlots}
         slotItems={leftSlots}
-        hotbarItems={hotbarItems}
-        hotbarBase={HOTBAR_SLOT_BASE}
       />
 
       {/* Center Panel — Equipment */}
@@ -1375,54 +1386,19 @@ const Inventory: React.FC<InventoryProps> = ({ visible, onClose, primaryColor, s
         failedImages={failedImages}
         isDragging={isDragging}
         dragItem={dragItem}
+        dragSource={dragSource}
         dropTarget={dropTarget}
         onMouseDown={handleMouseDown}
+        onContextMenu={handleContextMenu}
         onDropTargetChange={setDropTarget}
         onLocalUnequip={(slotKey) => equipLocally(slotKey, null)}
+        hotbarItems={hotbarItems}
+        hotbarBase={HOTBAR_SLOT_BASE}
+        hideWeight={hideWeight}
       />
 
-      {/* Inventaire secondaire — coffres, véhicules, sacs. Occupe la 3e colonne
-          de la grille, vide le reste du temps (le panneau central reste centré
-          dans les deux cas). */}
-      {rightVisible && (
-        <RightPanel
-          inventory={rightInventory}
-          slotItems={rightSlots}
-          title={rightTitle}
-          weight={rightWeight}
-          maxWeight={rightMaxWeight}
-          maxSlots={rightMaxSlots}
-          playerSex={playerSex}
-          failedImages={failedImages}
-          isDragging={isDragging}
-          dragItem={dragItem}
-          dragSource={dragSource}
-          dropTarget={dropTarget}
-          onMouseDown={handleMouseDown}
-          onContextMenu={handleContextMenu}
-          onDropTargetChange={setDropTarget}
-          hideWeight={hideWeight}
-          bagMode={bagMode.enabled}
-          onCloseBag={handleCloseBag}
-          serverIcon={serverIcon}
-          serverName={serverName}
-        />
-      )}
-
-      {/* Don rapide — occupe la colonne de droite quand aucun coffre n'est
-          ouvert : le ped du joueur d'à côté y est dessiné par le Lua, la zone
-          de dépôt se pose dessus. */}
-      {!rightVisible && nearbyPlayers.length > 0 && (
-        <GivePanel
-          players={nearbyPlayers}
-          isDragging={isDragging}
-          dropTarget={dropTarget}
-          onDropTargetChange={setDropTarget}
-        />
-      )}
-
-      {/* Hub (catégories, craft, tenues…) — désactivé en attendant son rework */}
-      {false && (
+      {/* Hub — troisième bloc : coffre, accueil, sac, entreprises, craft,
+          options. Le coffre ouvert et le don rapide y sont des onglets. */}
       <HubPanel
         serverIcon={serverIcon}
         serverName={serverName}
@@ -1473,8 +1449,38 @@ const Inventory: React.FC<InventoryProps> = ({ visible, onClose, primaryColor, s
         bagMode={bagMode.enabled}
         onCloseBag={handleCloseBag}
         metabolismData={metabolismData}
+        chestNode={rightVisible ? (
+          <RightPanel
+            inventory={rightInventory}
+            slotItems={rightSlots}
+            title={rightTitle}
+            weight={rightWeight}
+            maxWeight={rightMaxWeight}
+            maxSlots={rightMaxSlots}
+            playerSex={playerSex}
+            failedImages={failedImages}
+            isDragging={isDragging}
+            dragItem={dragItem}
+            dragSource={dragSource}
+            dropTarget={dropTarget}
+            onMouseDown={handleMouseDown}
+            onContextMenu={handleContextMenu}
+            onDropTargetChange={setDropTarget}
+            hideWeight={hideWeight}
+            bagMode={bagMode.enabled}
+            onCloseBag={handleCloseBag}
+          />
+        ) : null}
+        giveNode={!rightVisible && nearbyPlayers.length > 0 ? (
+          <GivePanel
+            players={nearbyPlayers}
+            isDragging={isDragging}
+            dropTarget={dropTarget}
+            onDropTargetChange={setDropTarget}
+          />
+        ) : null}
+        giveCount={rightVisible ? 0 : nearbyPlayers.length}
       />
-      )}
 
       {/* Drag Ghost */}
       {isDragging && dragItem && (
@@ -1533,7 +1539,7 @@ const Inventory: React.FC<InventoryProps> = ({ visible, onClose, primaryColor, s
             </div>
             <div className="ni-rename-actions">
               <button className="ni-rename-cancel" onClick={close}>Annuler</button>
-              <button className="ni-rename-confirm" onClick={submitRename}><Check size={14} /> Confirmer</button>
+              <button className="ni-rename-confirm" onClick={submitRename}><Icon name="check" size={14} /> Confirmer</button>
             </div>
           </div>
         </div>
@@ -1602,7 +1608,7 @@ const Inventory: React.FC<InventoryProps> = ({ visible, onClose, primaryColor, s
                   <div className="ni-rename-actions">
                     <button className="ni-rename-cancel" onClick={close}>Annuler</button>
                     <button className="ni-rename-confirm" onClick={submitQuantityTransfer} disabled={qty <= 0 || qty > hardMax}>
-                      <Check size={14} /> Confirmer
+                      <Icon name="check" size={14} /> Confirmer
                     </button>
                   </div>
                 </>

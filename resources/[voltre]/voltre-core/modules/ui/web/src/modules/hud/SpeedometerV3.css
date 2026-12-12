@@ -1,0 +1,32 @@
+/* ============================================================================
+   Compteur de vitesse 2D — DA Voltre (refonte-ui/DA-VOLTRE.md)
+
+   Mêmes tailles et même placement (en vh) : seul l'habillage change.
+   - Arcs : piste noire translucide, remplissage à la couleur du compteur
+     (accent par défaut), sans halo.
+   - Chiffres en Outfit, à chasse fixe pour que la vitesse ne « danse » pas.
+   - Voyants : blancs quand ils sont allumés, blanc 35 % sinon ; le rouge
+     seulement pour l'essence presque vide et un moteur très abîmé.
+   - Pas de panneau : une ombre noire diffuse derrière le cadran (comme
+     l'ombre du bord de l'écran) garde chiffres et voyants lisibles sur un sol
+     ou un ciel clair.
+   ============================================================================ */
+
+#root .spd-v3 {
+  font-family: var(--vt-font);
+  font-variant-numeric: tabular-nums;
+  color: var(--vt-text);
+}
+#root .spd-v3::before {
+  content: '';
+  position: absolute;
+  inset: -12% -6%;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.3) 60%, rgba(0, 0, 0, 0));
+  pointer-events: none;
+}
+#root .spd-v3 .spd-gear { font-weight: 700; }
+#root .spd-v3 .spd-speed { font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
+#root .spd-v3 .spd-unit { font-weight: 600; color: var(--vt-text-2); letter-spacing: 0.06em; }
+#root .spd-v3 .spd-light { transition: fill 0.3s var(--vt-ease), color 0.3s var(--vt-ease); }
+#root .spd-v3 .vt-icon.spd-light { line-height: 1; }

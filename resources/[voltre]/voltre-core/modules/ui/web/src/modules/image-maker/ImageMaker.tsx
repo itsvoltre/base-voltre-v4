@@ -1,27 +1,23 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef, memo } from 'react';
 import { generateAccentVars } from '@/utils/accentColors';
 import {
-  Camera, Car, Shirt, Crosshair, Users, Box, Settings, Play, Square,
-  RefreshCw, CheckCircle, XCircle, Clock, Search, Image, RotateCcw,
-  Eye, Loader2, CheckSquare, ChevronRight, X, Sliders, Move, Trash2, Scissors
-} from 'lucide-react';
-import {
   TabType, CaptureType, ImageMakerConfig, ExistingImages, GameScanData,
   CaptureQueueItem, CaptureSettings, ItemEntry, CaptureProgress
 } from './types';
 import './ImageMaker.css';
 import { cacheImg, useCacheVersion } from '@shared/cacheVersion';
 
+import { Icon } from '@/kit';
 const GetParentResourceName = () => 'voltre-core';
 
 const TABS: { key: TabType; label: string; icon: React.ReactNode }[] = [
-  { key: 'vehicles', label: 'Véhicules', icon: <Car size={16} /> },
-  { key: 'clothing', label: 'Vêtements', icon: <Shirt size={16} /> },
-  { key: 'weapons', label: 'Armes', icon: <Crosshair size={16} /> },
-  { key: 'peds', label: 'Peds', icon: <Users size={16} /> },
-  { key: 'props', label: 'Props', icon: <Box size={16} /> },
-  { key: 'utils', label: 'Utils', icon: <Scissors size={16} /> },
-  { key: 'custom', label: 'Personnalisé', icon: <Move size={16} /> },
+  { key: 'vehicles', label: 'Véhicules', icon: <Icon name="directions_car" size={16} /> },
+  { key: 'clothing', label: 'Vêtements', icon: <Icon name="apparel" size={16} /> },
+  { key: 'weapons', label: 'Armes', icon: <Icon name="my_location" size={16} /> },
+  { key: 'peds', label: 'Peds', icon: <Icon name="group" size={16} /> },
+  { key: 'props', label: 'Props', icon: <Icon name="package_2" size={16} /> },
+  { key: 'utils', label: 'Utils', icon: <Icon name="content_cut" size={16} /> },
+  { key: 'custom', label: 'Personnalisé', icon: <Icon name="open_with" size={16} /> },
 ];
 
 const ITEMS_PER_CHUNK = 60;
@@ -45,23 +41,23 @@ const GridCard = memo<GridCardProps>(({ item, isSelected, justCaptured, imgUrl, 
       {imgUrl ? (
         <img src={imgUrl} alt={item.label} loading="lazy" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
       ) : (
-        <div className="imgm-card-placeholder"><Camera size={20} /></div>
+        <div className="imgm-card-placeholder"><Icon name="photo_camera" size={20} /></div>
       )}
       <div className={`imgm-card-badge ${item.hasImage ? 'imgm-badge-ok' : 'imgm-badge-miss'}`}>
-        {item.hasImage ? <CheckCircle size={10} /> : <XCircle size={10} />}
+        {item.hasImage ? <Icon name="check_circle" size={10} /> : <Icon name="cancel" size={10} />}
       </div>
       {isSelected && (
-        <div className="imgm-card-check"><CheckSquare size={16} /></div>
+        <div className="imgm-card-check"><Icon name="check_box" size={16} /></div>
       )}
     </div>
     <div className="imgm-card-label" title={item.id}>{item.label}</div>
     {item.hasImage && (
       <div className="imgm-card-actions">
         <button className="imgm-card-action" title="Voir" onClick={(e) => { e.stopPropagation(); onPreview(imgUrl); }}>
-          <Eye size={11} />
+          <Icon name="visibility" size={11} />
         </button>
         <button className="imgm-card-action imgm-action-retake" title="Reprendre" onClick={(e) => { e.stopPropagation(); onRetake(item.id); }}>
-          <RotateCcw size={11} />
+          <Icon name="undo" size={11} />
         </button>
       </div>
     )}
@@ -657,15 +653,15 @@ const ImageMaker: React.FC<ImageMakerProps> = ({ visible, serverColor }) => {
           {/* Header */}
           <div className="imgm-custom-float-header">
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Move size={16} style={{ color: accentColor }} />
+              <Icon name="open_with" size={16} style={{ color: accentColor }} />
               <span className="imgm-custom-float-title">Capture personnalisée</span>
             </div>
             <div style={{ display: 'flex', gap: 4 }}>
               <button className="imgm-icon-btn" onClick={() => changeTab('vehicles')} title="Retour">
-                <ChevronRight size={14} style={{ transform: 'rotate(180deg)' }} />
+                <Icon name="chevron_right" size={14} style={{ transform: 'rotate(180deg)' }} />
               </button>
               <button className="imgm-icon-btn" onClick={handleClose} title="Fermer">
-                <X size={14} />
+                <Icon name="close" size={14} />
               </button>
             </div>
           </div>
@@ -730,7 +726,7 @@ const ImageMaker: React.FC<ImageMakerProps> = ({ visible, serverColor }) => {
               disabled={customSpawning || (customEntityType !== 'clothing' && !customModel.trim())}
               onClick={customSpawn}
             >
-              {customSpawning ? <><Loader2 size={14} className="imgm-spin" /> Chargement...</> : <><Eye size={14} /> Prévisualiser</>}
+              {customSpawning ? <><Icon name="progress_activity" size={14} className="imgm-spin" /> Chargement...</> : <><Icon name="visibility" size={14} /> Prévisualiser</>}
             </button>
           </div>
 
@@ -791,10 +787,10 @@ const ImageMaker: React.FC<ImageMakerProps> = ({ visible, serverColor }) => {
                     disabled={customCapturing || !customSaveName.trim()}
                     onClick={customCapture}
                   >
-                    {customCapturing ? <><Loader2 size={14} className="imgm-spin" /> Capture...</> : <><Camera size={14} /> Capturer</>}
+                    {customCapturing ? <><Icon name="progress_activity" size={14} className="imgm-spin" /> Capture...</> : <><Icon name="photo_camera" size={14} /> Capturer</>}
                   </button>
                   <button className="imgm-custom-clear-btn" onClick={customClear}>
-                    <Trash2 size={14} />
+                    <Icon name="delete" size={14} />
                   </button>
                 </div>
                 {customStatus && (
@@ -818,7 +814,7 @@ const ImageMaker: React.FC<ImageMakerProps> = ({ visible, serverColor }) => {
         <div className="imgm-sidebar">
           <div className="imgm-sidebar-header">
             <div className="imgm-sidebar-icon" style={{ background: `${accentColor}20`, color: accentColor }}>
-              <Camera size={18} />
+              <Icon name="photo_camera" size={18} />
             </div>
             <div className="imgm-sidebar-title">
               <h1>Image Maker</h1>
@@ -840,7 +836,7 @@ const ImageMaker: React.FC<ImageMakerProps> = ({ visible, serverColor }) => {
               >
                 {tab.icon}
                 {tab.label}
-                <ChevronRight size={14} className="imgm-sidebar-arrow" />
+                <Icon name="chevron_right" size={14} className="imgm-sidebar-arrow" />
               </button>
             ))}
           </nav>
@@ -848,25 +844,25 @@ const ImageMaker: React.FC<ImageMakerProps> = ({ visible, serverColor }) => {
           {/* Stats */}
           <div className="imgm-sidebar-stats">
             <div className="imgm-sidebar-stat">
-              <Image size={12} />
+              <Icon name="image" size={12} />
               <span>{stats.total} items</span>
             </div>
             <div className="imgm-sidebar-stat" style={{ color: '#22c55e' }}>
-              <CheckCircle size={12} />
+              <Icon name="check_circle" size={12} />
               <span>{stats.existing} capturés</span>
             </div>
             <div className="imgm-sidebar-stat" style={{ color: '#ef4444' }}>
-              <XCircle size={12} />
+              <Icon name="cancel" size={12} />
               <span>{stats.missing} manquants</span>
             </div>
             {stats.selectedCount > 0 && (
               <>
                 <div className="imgm-sidebar-stat" style={{ color: accentColor }}>
-                  <CheckSquare size={12} />
+                  <Icon name="check_box" size={12} />
                   <span>{stats.selectedCount} sélectionnés</span>
                 </div>
                 <div className="imgm-sidebar-stat" style={{ color: '#f59e0b' }}>
-                  <Clock size={12} />
+                  <Icon name="schedule" size={12} />
                   <span>~{formatTime(stats.estimatedTime)}</span>
                 </div>
               </>
@@ -875,7 +871,7 @@ const ImageMaker: React.FC<ImageMakerProps> = ({ visible, serverColor }) => {
 
           <div className="imgm-sidebar-footer">
             <button className="imgm-sidebar-close" onClick={handleClose}>
-              <X size={16} />
+              <Icon name="close" size={16} />
               Fermer (ESC)
             </button>
           </div>
@@ -896,10 +892,10 @@ const ImageMaker: React.FC<ImageMakerProps> = ({ visible, serverColor }) => {
             </div>
             <div className="imgm-content-header-actions">
               <button className="imgm-icon-btn" onClick={() => triggerScanImages()} title="Actualiser">
-                <RefreshCw size={14} />
+                <Icon name="refresh" size={14} />
               </button>
               <button className={`imgm-icon-btn ${showSettings ? 'active' : ''}`} onClick={() => setShowSettings(!showSettings)} title="Paramètres">
-                <Sliders size={14} />
+                <Icon name="tune" size={14} />
               </button>
             </div>
           </div>
@@ -934,7 +930,7 @@ const ImageMaker: React.FC<ImageMakerProps> = ({ visible, serverColor }) => {
           {isCapturing && progress && (
             <div className="imgm-progress-bar">
               <div className="imgm-progress-info">
-                <Loader2 size={14} className="imgm-spin" />
+                <Icon name="progress_activity" size={14} className="imgm-spin" />
                 <span>Capture en cours... {progress.current}/{progress.total}</span>
                 {progress.itemLabel && <span className="imgm-progress-item">{progress.itemLabel}</span>}
               </div>
@@ -945,7 +941,7 @@ const ImageMaker: React.FC<ImageMakerProps> = ({ visible, serverColor }) => {
                 />
               </div>
               <button className="imgm-stop-btn" onClick={stopCapture}>
-                <Square size={12} /> Arrêter
+                <Icon name="check_box_outline_blank" size={12} /> Arrêter
               </button>
             </div>
           )}
@@ -1021,7 +1017,7 @@ const ImageMaker: React.FC<ImageMakerProps> = ({ visible, serverColor }) => {
               )}
 
               <div className="imgm-search-box">
-                <Search size={13} />
+                <Icon name="search" size={13} />
                 <input
                   type="text"
                   placeholder="Rechercher..."
@@ -1048,7 +1044,7 @@ const ImageMaker: React.FC<ImageMakerProps> = ({ visible, serverColor }) => {
             <div className="imgm-sel-spacer" />
             {stats.selectedCount > 0 && !isCapturing && (
               <button className="imgm-capture-btn" onClick={startCapture} style={{ background: `linear-gradient(135deg, ${accentColor}, #7c3aed)` }}>
-                <Play size={14} />
+                <Icon name="play_arrow" size={14} />
                 Capturer {stats.selectedCount} image{stats.selectedCount > 1 ? 's' : ''}
               </button>
             )}
@@ -1058,19 +1054,19 @@ const ImageMaker: React.FC<ImageMakerProps> = ({ visible, serverColor }) => {
           <div className="imgm-grid-container" ref={gridContainerRef} onScroll={handleGridScroll}>
             {loading || scanning ? (
               <div className="imgm-loading">
-                <Loader2 size={24} className="imgm-spin" />
+                <Icon name="progress_activity" size={24} className="imgm-spin" />
                 <span>{loading ? 'Chargement...' : 'Scan en cours...'}</span>
               </div>
             ) : currentItems.length === 0 ? (
               <div className="imgm-empty">
                 {activeTab === 'props' ? (
                   <>
-                    <Box size={32} />
+                    <Icon name="package_2" size={32} />
                     <span>Ajoutez des noms de props ci-dessus</span>
                   </>
                 ) : (
                   <>
-                    <Image size={32} />
+                    <Icon name="image" size={32} />
                     <span>Aucun item trouvé</span>
                   </>
                 )}
@@ -1091,7 +1087,7 @@ const ImageMaker: React.FC<ImageMakerProps> = ({ visible, serverColor }) => {
                 ))}
                 {visibleCount < currentItems.length && (
                   <div className="imgm-load-more">
-                    <Loader2 size={16} className="imgm-spin" />
+                    <Icon name="progress_activity" size={16} className="imgm-spin" />
                     <span>{currentItems.length - visibleCount} restants</span>
                   </div>
                 )}
@@ -1107,7 +1103,7 @@ const ImageMaker: React.FC<ImageMakerProps> = ({ visible, serverColor }) => {
           <div className="imgm-preview-content" onClick={e => e.stopPropagation()}>
             <img src={previewImage} alt="Preview" />
             <button className="imgm-preview-close" onClick={() => setPreviewImage(null)}>
-              <X size={14} />
+              <Icon name="close" size={14} />
             </button>
           </div>
         </div>

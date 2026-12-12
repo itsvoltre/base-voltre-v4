@@ -1,0 +1,134 @@
+/* Carte d'identité / permis / port d'arme v3 — DA du 11/12/2026 (refonte-ui/DA-VOLTRE.md).
+   IDCardV3.gen.css est produit par refonte-ui/outils/neutralise.py (ne pas le retoucher) ;
+   les retouches à la main sont ici. La carte reste un document, à la même place,
+   sans couleur : le type se lit dans le titre. Tailles en --vt-u (1/1920 de l'écran). */
+
+#root .idcard-overlay { animation: idcardV3Fade var(--vt-t-in) var(--vt-ease); }
+#root .idcard-overlay.idcard-hiding { animation: idcardV3FadeOut 0.3s var(--vt-ease) forwards; }
+@keyframes idcardV3Fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes idcardV3FadeOut { from { opacity: 1; } to { opacity: 0; } }
+
+/* ---- La carte : panneau noir, coins de panneau, sans contour ni effet ---- */
+#root .idcard-card,
+#root .idcard-type-identity_card,
+#root .idcard-type-drive,
+#root .idcard-type-weapon {
+  width: calc(var(--vt-u) * 430);
+  border-radius: var(--vt-r-panel);
+  background: rgba(0, 0, 0, 0.78);
+  box-shadow: none;
+  color: var(--vt-text);
+  font-family: var(--vt-font);
+  animation: idcardV3In var(--vt-t-in) var(--vt-ease) backwards;
+}
+/* Entre depuis le bord droit, où elle est posée */
+@keyframes idcardV3In { from { opacity: 0; transform: translate3d(calc(var(--vt-u) * 24), 0, 0); } to { opacity: 1; transform: none; } }
+#root .idcard-hiding .idcard-card { animation: idcardV3Out 0.3s var(--vt-ease) forwards; }
+@keyframes idcardV3Out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translate3d(calc(var(--vt-u) * 24), 0, 0); } }
+/* Reflet et trame de sécurité retirés : pas d'effet sur un panneau */
+#root .idcard-card::before,
+#root .idcard-card::after { display: none; }
+
+/* ---- En-tête : État, type de document, emblème ---- */
+#root .idcard-top-band {
+  gap: calc(var(--vt-u) * 12);
+  padding: calc(var(--vt-u) * 20) calc(var(--vt-u) * 22) calc(var(--vt-u) * 4);
+  border: 0;
+}
+#root .idcard-top-band::after { display: none; }
+#root .idcard-subtitle {
+  font-size: var(--vt-fs-small);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--vt-text-3);
+}
+#root .idcard-title,
+#root .idcard-type-identity_card .idcard-title,
+#root .idcard-type-drive .idcard-title,
+#root .idcard-type-weapon .idcard-title {
+  margin-top: calc(var(--vt-u) * 3);
+  font-size: calc(var(--vt-u) * 19);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--vt-text);
+}
+#root .idcard-emblem,
+#root .idcard-type-identity_card .idcard-emblem,
+#root .idcard-type-drive .idcard-emblem,
+#root .idcard-type-weapon .idcard-emblem { color: var(--vt-text-3); }
+#root .idcard-emblem .vt-icon { font-size: calc(var(--vt-u) * 30); }
+
+/* ---- Corps : photo et champs ---- */
+#root .idcard-body {
+  gap: calc(var(--vt-u) * 18);
+  padding: calc(var(--vt-u) * 16) calc(var(--vt-u) * 22) calc(var(--vt-u) * 20);
+}
+#root .idcard-photo,
+#root .idcard-type-identity_card .idcard-photo,
+#root .idcard-type-drive .idcard-photo,
+#root .idcard-type-weapon .idcard-photo {
+  width: calc(var(--vt-u) * 92);
+  height: calc(var(--vt-u) * 116);
+  align-items: flex-end;
+  border: 0;
+  border-radius: var(--vt-r-case);
+  background: var(--vt-surface);
+  color: var(--vt-text-4);
+}
+#root .idcard-photo .vt-icon { font-size: calc(var(--vt-u) * 96); margin-bottom: calc(var(--vt-u) * -10); }
+
+#root .idcard-fields { gap: calc(var(--vt-u) * 10); }
+#root .idcard-field { gap: calc(var(--vt-u) * 2); }
+#root .idcard-field-label {
+  font-size: var(--vt-fs-small);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--vt-text-3);
+}
+#root .idcard-field-value {
+  font-size: calc(var(--vt-u) * 14.5);
+  font-weight: 700;
+  color: var(--vt-text);
+}
+#root .idcard-field-name {
+  font-size: calc(var(--vt-u) * 19);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+#root .idcard-field-row { gap: calc(var(--vt-u) * 16); }
+
+/* Catégories du permis : pastilles en surface, texte blanc */
+#root .idcard-categories { gap: calc(var(--vt-u) * 6); margin-top: calc(var(--vt-u) * 4); }
+#root .idcard-category-badge,
+#root .idcard-type-identity_card .idcard-category-badge,
+#root .idcard-type-drive .idcard-category-badge,
+#root .idcard-type-weapon .idcard-category-badge {
+  padding: calc(var(--vt-u) * 4) calc(var(--vt-u) * 11);
+  border: 0;
+  border-radius: var(--vt-r-pill);
+  background: var(--vt-surface-hover);
+  color: var(--vt-text);
+  font-size: var(--vt-fs-label);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+/* ---- Bande lisible par machine : discrète, en bas ---- */
+#root .idcard-mrz {
+  gap: calc(var(--vt-u) * 2);
+  padding: calc(var(--vt-u) * 10) calc(var(--vt-u) * 22) calc(var(--vt-u) * 14);
+  border: 0;
+  background: var(--vt-surface-empty);
+  font-family: var(--vt-font);
+  font-size: calc(var(--vt-u) * 11);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--vt-text-4);
+}
+
+/* Filigrane du nom : à peine visible */
+#root .idcard-watermark {
+  font-size: calc(var(--vt-u) * 44);
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.025);
+}

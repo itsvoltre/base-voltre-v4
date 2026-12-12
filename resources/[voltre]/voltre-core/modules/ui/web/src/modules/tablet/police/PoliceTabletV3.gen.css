@@ -1,0 +1,336 @@
+/* Généré par refonte-ui/outils/neutralise.py depuis PoliceTablet.css — surcharge DA Voltre (11/12/2026). Retouches à la main en bas du fichier. */
+
+.vt-tablet .police-container {
+  background: var(--vt-surface);
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--vt-text);
+}
+
+.vt-tablet .police-sidebar {
+  border-right-color: transparent;
+}
+
+.vt-tablet .police-brand-hero {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .police-brand-logo-fallback {
+  color: var(--vt-text);
+}
+
+.vt-tablet .police-brand-text h1 {
+  text-shadow: none;
+}
+
+.vt-tablet .police-agent-avatar {
+  color: var(--vt-text);
+}
+
+.vt-tablet .police-nav-item {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .police-nav-indicator {
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .police-close-btn {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .police-close-btn:hover {
+  background: var(--vt-surface-hover);
+}
+
+.vt-tablet .police-page-header {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .police-input,
+.vt-tablet .police-search input,
+.vt-tablet .police-field input,
+.vt-tablet .police-field textarea,
+.vt-tablet .police-modal-right input,
+.vt-tablet .police-modal-right textarea,
+.vt-tablet .police-penal-row input,
+.vt-tablet .police-penal-add input {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .police-input:focus,
+.vt-tablet .police-search input:focus,
+.vt-tablet .police-field input:focus,
+.vt-tablet .police-field textarea:focus,
+.vt-tablet .police-modal-right input:focus,
+.vt-tablet .police-modal-right textarea:focus,
+.vt-tablet .police-penal-row input:focus,
+.vt-tablet .police-penal-add input:focus {
+  border-color: transparent;
+}
+
+.vt-tablet .police-search {
+  border-color: transparent;
+}
+
+.vt-tablet .police-color {
+  border-color: transparent;
+}
+
+.vt-tablet .police-btn {
+  font-family: var(--vt-font);
+  border-color: transparent;
+}
+
+.vt-tablet .police-btn-primary {
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .police-btn-primary:hover {
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .police-btn-secondary {
+  border-color: transparent;
+}
+
+.vt-tablet .police-btn-danger {
+  border-color: transparent;
+}
+
+.vt-tablet .police-icon-btn {
+  border-color: transparent;
+}
+
+.vt-tablet .police-icon-danger {
+  border-color: transparent;
+}
+
+.vt-tablet .police-link {
+  color: var(--vt-text);
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .police-board {
+  border-color: transparent;
+}
+
+.vt-tablet .police-card {
+  background: var(--vt-surface);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.vt-tablet .police-card.mine {
+  box-shadow: none;
+}
+
+.vt-tablet .police-group {
+  background: var(--vt-surface);
+  border-color: transparent;
+  border-top-color: transparent;
+  box-shadow: none;
+}
+
+.vt-tablet .police-group.hover {
+  box-shadow: none;
+}
+
+.vt-tablet .police-group-empty {
+  border-color: transparent;
+}
+
+.vt-tablet .police-group-slot {
+  border-left-color: transparent;
+}
+
+.vt-tablet .police-result-card {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .police-result-avatar {
+  color: var(--vt-text);
+}
+
+.vt-tablet .police-detail-card {
+  border-color: transparent;
+}
+
+.vt-tablet .police-detail-card-icon {
+  color: var(--vt-text);
+}
+
+.vt-tablet .police-section-header {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .police-mini-card {
+  border-color: transparent;
+}
+
+.vt-tablet .police-mini-card > svg {
+  color: var(--vt-text);
+}
+
+.vt-tablet .police-mini-action {
+  border-color: transparent;
+  color: var(--vt-text);
+}
+
+.vt-tablet .police-casier-item {
+  border-color: transparent;
+}
+
+.vt-tablet .police-tag-money {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+}
+
+.vt-tablet .police-tag-jail {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+}
+
+.vt-tablet .police-casier-offenses li svg {
+  color: var(--vt-text);
+}
+
+.vt-tablet .police-casier-notes {
+  border-left-color: transparent;
+}
+
+.vt-tablet .police-modal {
+  background: rgba(0, 0, 0, 0.85);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.vt-tablet .police-modal-header {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .police-modal-left {
+  border-right-color: transparent;
+}
+
+.vt-tablet .police-modal-cats {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .police-modal-cat {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .police-modal-cat.active {
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .police-offense-row {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .police-offense-row svg {
+  color: var(--vt-text);
+}
+
+.vt-tablet .police-field textarea {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .police-selected-row button {
+  background: var(--vt-accent);
+  color: var(--vt-text);
+}
+
+.vt-tablet .police-modal-edit {
+  background: rgba(0, 0, 0, 0.85);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.vt-tablet .police-modal-head {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .police-modal-form input {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .police-modal-form input:focus {
+  border-color: transparent;
+}
+
+.vt-tablet .police-modal-foot {
+  border-top-color: transparent;
+}
+
+.vt-tablet .police-toggle.on {
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .police-penal-newcat input {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .police-penal-empty-cats {
+  border-color: transparent;
+}
+
+.vt-tablet .police-penal-cat {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .police-penal-cat.active::before {
+  color: var(--vt-on-accent);
+}
+
+.vt-tablet .police-penal-toolbar {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .police-radio-toolbar {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .police-radio-filters button {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .police-radio-card.urgent {
+  background: var(--vt-surface);
+}
+
+.vt-tablet .police-radio-card.urgent:hover {
+  background: var(--vt-surface-hover);
+}
+
+.vt-tablet .police-radio-card.urgent::before {
+  background: var(--vt-surface);
+}
+
+.vt-tablet .police-radio-tag {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .police-radio-card.urgent .police-radio-tag {
+  background: var(--vt-surface);
+  color: var(--vt-text);
+}
+
+.vt-tablet .police-radio-badge {
+  color: var(--vt-text);
+}
+
+.vt-tablet .police-preview-label em {
+  color: var(--vt-text);
+}
+
+.vt-tablet .police-card:not(.dragging):hover {
+  box-shadow: none;
+}

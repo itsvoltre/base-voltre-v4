@@ -1,0 +1,90 @@
+/* Chat v3 — DA du 11/12/2026 (refonte-ui/DA-VOLTRE.md).
+   Posé sur le jeu en permanence : la lisibilité d'abord. Chaque message est sur une
+   bande noire translucide, en blanc ; le champ de saisie et les suggestions sur le
+   même fond. Aucune couleur : les codes couleur GTA (^1…^9) et les couleurs des
+   modèles de messages sont ignorés. Tailles en --vt-u (1/1920 de l'écran). */
+
+#root .vt-chat { font-family: var(--vt-font); color: var(--vt-text); }
+
+/* ---- Messages ---- */
+#root .vt-chat-list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--vt-u) * 4);
+  max-height: 24vh;
+  margin-bottom: calc(var(--vt-u) * 8);
+  padding-right: calc(var(--vt-u) * 6);
+}
+#root .vt-chat-list::-webkit-scrollbar { width: calc(var(--vt-u) * 4); }
+#root .vt-chat-list::-webkit-scrollbar-track { background: transparent; }
+#root .vt-chat-list::-webkit-scrollbar-thumb { background: var(--vt-surface-sel); border-radius: 99px; }
+
+#root .vt-chat-msg {
+  max-width: 100%;
+  margin: 0;
+  padding: calc(var(--vt-u) * 6) calc(var(--vt-u) * 11);
+  border-radius: calc(var(--vt-u) * 10);
+  background: var(--vt-panel);
+  color: var(--vt-text);
+  font-family: var(--vt-font);
+  font-size: calc(var(--vt-u) * 14);
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+/* Couleurs des modèles de messages ramenées au blanc */
+#root .vt-chat-msg * { color: inherit !important; background: none !important; font-family: inherit !important; }
+#root .vt-chat-msg strong,
+#root .vt-chat-msg b,
+#root .vt-chat-msg .chat-author { font-weight: 800; }
+#root .vt-chat-msg code { font-family: inherit; }
+
+/* ---- Saisie ---- */
+#root .vt-chat-input {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--vt-u) * 8);
+  min-height: calc(var(--vt-u) * 42);
+  padding: calc(var(--vt-u) * 6) calc(var(--vt-u) * 12);
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-panel);
+  cursor: text;
+}
+#root .vt-chat-input > .vt-icon { font-size: calc(var(--vt-u) * 18); color: var(--vt-text-3); }
+#root .vt-chat-input textarea {
+  flex: 1;
+  min-height: calc(var(--vt-u) * 22);
+  max-height: calc(var(--vt-u) * 120);
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--vt-text);
+  font-family: var(--vt-font);
+  font-size: calc(var(--vt-u) * 14);
+  font-weight: 500;
+  line-height: 1.5;
+  resize: none;
+}
+#root .vt-chat-input textarea::placeholder { color: var(--vt-text-3); }
+
+/* ---- Suggestions de commandes ---- */
+#root .vt-chat-suggs {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--vt-u) * 4);
+  margin-top: calc(var(--vt-u) * 6);
+  padding: calc(var(--vt-u) * 6);
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-panel);
+}
+#root .vt-chat-sugg {
+  padding: calc(var(--vt-u) * 7) calc(var(--vt-u) * 10);
+  border-radius: calc(var(--vt-u) * 8);
+  background: var(--vt-surface);
+}
+#root .vt-chat-sugg:first-child { background: var(--vt-surface-hover); }
+#root .vt-chat-sugg-name { font-size: calc(var(--vt-u) * 14); font-weight: 800; color: var(--vt-text); }
+#root .vt-chat-sugg-param { margin-left: calc(var(--vt-u) * 6); font-size: calc(var(--vt-u) * 13); font-weight: 600; color: var(--vt-text-2); }
+#root .vt-chat-sugg-help { margin-top: calc(var(--vt-u) * 2); font-size: calc(var(--vt-u) * 12); font-weight: 500; color: var(--vt-text-2); }

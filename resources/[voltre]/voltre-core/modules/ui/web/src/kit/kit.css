@@ -1,0 +1,103 @@
+/* Kit commun Voltre : icône, touche, bouton, panneau, onglets. Classes préfixées vt-. */
+@import 'material-symbols/rounded.css';
+
+/* ---- Icône (Material Symbols Rounded, version pleine) ---- */
+.vt-icon {
+  font-family: 'Material Symbols Rounded';
+  font-weight: normal;
+  font-style: normal;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  direction: ltr;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+  font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+  user-select: none;
+}
+
+/* ---- Touche affichée ---- */
+.vt-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: calc(var(--vt-u) * 22);
+  height: calc(var(--vt-u) * 22);
+  padding: 0 calc(var(--vt-u) * 6);
+  border-radius: var(--vt-r-key);
+  background: #fff;
+  color: #041220; /* la touche reste blanche quel que soit l'accent */
+  font-family: var(--vt-font);
+  font-size: var(--vt-fs-label);
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+.vt-btn-primary .vt-key { background: rgba(4, 18, 32, 0.85); color: #fff; }
+
+/* ---- Bouton ---- */
+.vt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--vt-u) * 8);
+  height: calc(var(--vt-u) * 42);
+  padding: 0 calc(var(--vt-u) * 16);
+  border: 0;
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface-hover);
+  color: var(--vt-text);
+  font-family: var(--vt-font);
+  font-size: calc(var(--vt-u) * 14);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--vt-t-hover) ease-in-out, opacity var(--vt-t-hover) ease-in-out;
+}
+.vt-btn:hover { background: var(--vt-surface-sel); }
+.vt-btn .vt-icon { font-size: calc(var(--vt-u) * 18); }
+.vt-btn-primary { background: var(--vt-accent); color: var(--vt-on-accent); }
+.vt-btn-primary:hover { background: var(--vt-accent); opacity: 0.88; }
+.vt-btn-grow { flex: 1; }
+.vt-btn:disabled { opacity: 0.4; cursor: default; }
+
+/* ---- Panneau ---- */
+.vt-panel {
+  background: var(--vt-panel);
+  border-radius: var(--vt-r-panel);
+  color: var(--vt-text);
+  font-family: var(--vt-font);
+}
+
+/* ---- Onglets en pilules : l'onglet actif prend l'accent ---- */
+.vt-tabs { display: flex; gap: calc(var(--vt-u) * 2); }
+.vt-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--vt-u) * 6);
+  height: calc(var(--vt-u) * 36);
+  padding: 0 calc(var(--vt-u) * 11);
+  border: 0;
+  border-radius: var(--vt-r-pill);
+  background: transparent;
+  color: var(--vt-text-2);
+  font-family: var(--vt-font);
+  font-size: calc(var(--vt-u) * 12.5);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--vt-t-hover) ease-in-out, color var(--vt-t-hover) ease-in-out;
+}
+.vt-tab:hover { background: var(--vt-surface); color: var(--vt-text); }
+.vt-tab .vt-icon { font-size: calc(var(--vt-u) * 16); }
+.vt-tab.active { background: var(--vt-accent); color: var(--vt-on-accent); font-weight: 800; }
+
+/* ---- Jauge ---- */
+.vt-bar { height: calc(var(--vt-u) * 6); border-radius: var(--vt-r-pill); background: var(--vt-track); overflow: hidden; }
+.vt-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--vt-accent); transition: width var(--vt-t-in) var(--vt-ease); }

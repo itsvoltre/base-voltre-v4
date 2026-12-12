@@ -1,0 +1,135 @@
+/* Généré par refonte-ui/outils/neutralise.py depuis ShopUI.css — surcharge DA Voltre (11/12/2026). Retouches à la main en bas du fichier. */
+
+.vt-tablet .shopui-container {
+  background: var(--vt-surface);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.vt-tablet .shopui-brand-hero {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .shopui-brand-logo-fallback {
+  color: var(--vt-text);
+}
+
+.vt-tablet .shopui-brand-hero-text h1 {
+  text-shadow: none;
+}
+
+.vt-tablet .shopui-sidebar {
+  background: var(--vt-surface);
+  border-right-color: transparent;
+}
+
+.vt-tablet .shopui-sidebar-header {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .shopui-money-section {
+  border-bottom-color: transparent;
+}
+
+.vt-tablet .shopui-sidebar-item {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .shopui-sidebar-footer {
+  border-top-color: transparent;
+}
+
+.vt-tablet .shopui-cart-btn {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .shopui-close-btn {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .shopui-close-btn:hover {
+  background: var(--vt-surface-hover);
+}
+
+.vt-tablet .shopui-search {
+  border-color: transparent;
+}
+
+.vt-tablet .shopui-search:focus-within {
+  border-color: transparent;
+}
+
+.vt-tablet .shopui-search input {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .shopui-item-card {
+  background: var(--vt-surface);
+  border-color: transparent;
+}
+
+.vt-tablet .shopui-item-card:hover {
+  border-color: transparent;
+}
+
+.vt-tablet .shopui-item-add-btn {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .shopui-cart-item {
+  border-color: transparent;
+}
+
+.vt-tablet .shopui-cart-footer {
+  border-top-color: transparent;
+}
+
+.vt-tablet .shopui-pay-btn {
+  font-family: var(--vt-font);
+}
+
+.vt-tablet .shopui-pay-btn.cash:hover:not(:disabled) {
+  background: var(--vt-surface-hover);
+}
+
+.vt-tablet .shopui-pay-btn.bank:hover:not(:disabled) {
+  background: var(--vt-surface-hover);
+}
+
+.vt-tablet .shopui-notification.success {
+  background: var(--vt-surface);
+  border-color: transparent;
+}
+
+.vt-tablet .shopui-notification.success svg {
+  color: var(--vt-text);
+}
+
+.vt-tablet .shopui-notification.error {
+  border-color: transparent;
+}
+
+.vt-tablet .shopui-repair-card {
+  border-color: transparent;
+}
+
+.vt-tablet .shopui-repair-card:hover {
+  border-color: transparent;
+}
+
+.vt-tablet .shopui-repair-card.repair-ready {
+  border-color: transparent;
+  background: var(--vt-surface);
+}
+
+.vt-tablet .shopui-repair-card.repair-progress {
+  border-color: transparent;
+}
+
+.vt-tablet .shopui-repair-card-label {
+  color: var(--vt-text);
+}
+
+.vt-tablet .shopui-repair-ready-text {
+  color: var(--vt-text);
+}

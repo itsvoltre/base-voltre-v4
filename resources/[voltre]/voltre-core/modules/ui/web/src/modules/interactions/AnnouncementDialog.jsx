@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { AlertCircle, Shield, Megaphone } from 'lucide-react';
+import { Icon } from '@/kit';
 import './styles/AnnouncementDialog.css';
+import './styles/InteractionsV3.css';
 import { hudPositionManager } from '../../utils/hudPositionManager';
 import { applyAnchorPosition } from '../../utils/anchorPositioning';
 
@@ -94,31 +95,31 @@ function AnnouncementDialog({ serverConfig, primaryColor, previewMode = false, p
     switch (data.announcementType) {
       case 'staff':
         return {
-          icon: Shield,
+          icon: 'shield_person',
           title: 'Annonce Staff',
           color: '#f59e0b',
         };
       case 'warning':
         return {
-          icon: AlertCircle,
+          icon: 'warning',
           title: 'Avertissement',
           color: '#ef4444',
         };
       default: // global
         return {
-          icon: Megaphone,
+          icon: 'campaign',
           title: 'Annonce',
           color: primaryColor || serverConfig?.serverColor || '#646464',
         };
     }
   };
 
+  // Le type se lit à l'icône et au libellé ; seul l'avertissement garde un rouge discret
   const config = getAnnouncementConfig();
-  const Icon = config.icon;
 
   return (
     <div 
-      className={`announcement-dialog-container ${visible ? 'visible' : 'hiding'}`}
+      className={`announcement-dialog-container ${visible ? 'visible' : 'hiding'} announcement-${data.announcementType || 'global'}`}
       style={{
         display: (hudEditorOpen && !previewMode) ? 'none' : undefined,
         '--announcement-color': config.color,
@@ -143,17 +144,12 @@ function AnnouncementDialog({ serverConfig, primaryColor, previewMode = false, p
             onError={(e) => e.target.style.display = 'none'} 
           />
           <div className="announcement-titles">
-            <div 
-              className="announcement-server-name"
-              style={{ 
-                textShadow: "0 0 20px var(--text-tertiary)"
-              }}
-            >
+            <div className="announcement-server-name">
               {serverConfig?.serverName || 'Voltre'}
             </div>
             <div className="announcement-type-row">
-               <Icon size={14} color={config.color} />
-               <div className="announcement-type-title" style={{ color: config.color }}>
+               <Icon name={config.icon} size={15} />
+               <div className="announcement-type-title">
                  {config.title}
                </div>
             </div>
@@ -174,9 +170,7 @@ function AnnouncementDialog({ serverConfig, primaryColor, previewMode = false, p
         <div 
           className="announcement-progress-bar"
           style={{ 
-            width: `${progress}%`,
-            backgroundColor: config.color,
-            boxShadow: `0 0 12px ${config.color}60`
+            width: `${progress}%`
           }}
         />
       </div>

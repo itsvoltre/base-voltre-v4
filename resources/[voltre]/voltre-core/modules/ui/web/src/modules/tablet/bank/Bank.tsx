@@ -1,15 +1,13 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { cacheImg } from '@/shared/cacheVersion';
 import { generateAccentVars } from '@/utils/accentColors';
-import {
-  Landmark, X, LayoutDashboard, ArrowLeftRight, History, CreditCard,
-  Wallet, ArrowDownToLine, ArrowUpFromLine, Send, Search,
-  ChevronRight, Check, Copy, MoreHorizontal, ShoppingCart, Briefcase,
-  Gavel, RefreshCw, AlertTriangle, ShieldCheck, ShieldOff, KeyRound,
-} from 'lucide-react';
+import { Icon, useScreenScale } from '@/kit';
+import TabletShell from '@/kit/TabletShell';
 import type { BankProps, BankData, TabType, Transaction, BankBrand } from './types';
 import WaveBackground from '@/components/WaveBackground';
 import './Bank.css';
+import './BankV3.gen.css';
+import './BankV3.css';
 
 const GetParentResourceName = () => 'voltre-core';
 
@@ -28,15 +26,15 @@ function formatMoney(n: number): string {
 const MONTH_LABELS = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc'];
 
 const CATEGORY_ICONS: Record<string, React.ReactNode> = {
-  deposit: <ArrowDownToLine size={16} />,
-  withdraw: <ArrowUpFromLine size={16} />,
-  transfer: <Send size={16} />,
-  purchase: <ShoppingCart size={16} />,
-  salary: <Briefcase size={16} />,
-  fine: <Gavel size={16} />,
-  loan: <CreditCard size={16} />,
-  repayment: <RefreshCw size={16} />,
-  other: <MoreHorizontal size={16} />,
+  deposit: <Icon name="download" size={16} />,
+  withdraw: <Icon name="upload" size={16} />,
+  transfer: <Icon name="send" size={16} />,
+  purchase: <Icon name="shopping_cart" size={16} />,
+  salary: <Icon name="work" size={16} />,
+  fine: <Icon name="gavel" size={16} />,
+  loan: <Icon name="credit_card" size={16} />,
+  repayment: <Icon name="refresh" size={16} />,
+  other: <Icon name="more_horiz" size={16} />,
 };
 
 const Bank: React.FC<BankProps> = ({ visible, onClose, primaryColor }) => {
@@ -72,6 +70,8 @@ const Bank: React.FC<BankProps> = ({ visible, onClose, primaryColor }) => {
   const brandAccent = accentColor;
   const brandLogo = brand?.logo ? cacheImg(brand.logo) : null;
 
+  /* Pages écrites en px : mises à l'échelle de l'écran, comme le cadre */
+  const screenScale = useScreenScale();
   const accentVars = useMemo(() => generateAccentVars('--bank-accent', accentColor), [accentColor]);
   const brandVars = useMemo(() => ({
     '--bank-brand-bg': brandBg,
@@ -333,10 +333,7 @@ const Bank: React.FC<BankProps> = ({ visible, onClose, primaryColor }) => {
     return (
       <div
         className="bank-tx-icon"
-        style={{
-          background: isIncome ? 'rgba(34, 197, 94, 0.1)' : 'rgba(239, 68, 68, 0.08)',
-          color: isIncome ? '#4ade80' : '#f87171',
-        }}
+
       >
         {icon}
       </div>
@@ -365,15 +362,15 @@ const Bank: React.FC<BankProps> = ({ visible, onClose, primaryColor }) => {
       <div className="bank-content-header">
         <div className="bank-content-header-info">
           <h2>Tableau de bord</h2>
-          <p>Bienvenue, {data.playerName} — IBAN <span style={{ fontFamily: "'JetBrains Mono', monospace", color: accentColor, cursor: 'pointer' }} onClick={handleCopyIban}>{data.iban}</span></p>
+          <p>Bienvenue, {data.playerName} — IBAN <span style={{ cursor: 'pointer' }} onClick={handleCopyIban}>{data.iban}</span></p>
         </div>
       </div>
 
       {/* Compact balance strip (3 columns) */}
       <div className="bank-balance-strip">
         <div className="bank-strip-card">
-          <div className="bank-strip-icon" style={{ background: `rgba(${accentRgb}, 0.12)`, color: accentColor }}>
-            <Landmark size={18} />
+          <div className="bank-strip-icon">
+            <Icon name="account_balance" size={18} />
           </div>
           <div className="bank-strip-body">
             <div className="bank-strip-label">Compte bancaire</div>
@@ -381,8 +378,8 @@ const Bank: React.FC<BankProps> = ({ visible, onClose, primaryColor }) => {
           </div>
         </div>
         <div className="bank-strip-card">
-          <div className="bank-strip-icon" style={{ background: 'rgba(34, 197, 94, 0.1)', color: '#4ade80' }}>
-            <Wallet size={18} />
+          <div className="bank-strip-icon">
+            <Icon name="account_balance_wallet" size={18} />
           </div>
           <div className="bank-strip-body">
             <div className="bank-strip-label">Espèces</div>
@@ -390,11 +387,8 @@ const Bank: React.FC<BankProps> = ({ visible, onClose, primaryColor }) => {
           </div>
         </div>
         <div className="bank-strip-card">
-          <div className="bank-strip-icon" style={{
-            background: totalDebt > 0 ? 'rgba(239, 68, 68, 0.1)' : 'rgba(34, 197, 94, 0.08)',
-            color: totalDebt > 0 ? '#f87171' : '#4ade80',
-          }}>
-            <CreditCard size={18} />
+          <div className="bank-strip-icon">
+            <Icon name="credit_card" size={18} />
           </div>
           <div className="bank-strip-body">
             <div className="bank-strip-label">Crédit en cours</div>
@@ -408,8 +402,8 @@ const Bank: React.FC<BankProps> = ({ visible, onClose, primaryColor }) => {
       {/* Quick actions */}
       <div className="bank-quick-actions">
         <div className="bank-quick-card">
-          <div className="bank-quick-icon" style={{ background: 'rgba(34, 197, 94, 0.1)', color: '#4ade80' }}>
-            <ArrowDownToLine size={18} />
+          <div className="bank-quick-icon">
+            <Icon name="download" size={18} />
           </div>
           <div className="bank-quick-body">
             <div className="bank-quick-label">Déposer</div>
@@ -424,18 +418,18 @@ const Bank: React.FC<BankProps> = ({ visible, onClose, primaryColor }) => {
               />
               <button
                 className="bank-btn bank-btn-icon"
-                style={{ background: `rgba(${accentRgb}, 0.15)`, color: accentColor, borderColor: `rgba(${accentRgb}, 0.25)` }}
+
                 onClick={handleDeposit}
               >
-                <Check size={14} />
+                <Icon name="check" size={14} />
               </button>
             </div>
           </div>
         </div>
 
         <div className="bank-quick-card">
-          <div className="bank-quick-icon" style={{ background: 'rgba(239, 68, 68, 0.1)', color: '#f87171' }}>
-            <ArrowUpFromLine size={18} />
+          <div className="bank-quick-icon">
+            <Icon name="upload" size={18} />
           </div>
           <div className="bank-quick-body">
             <div className="bank-quick-label">Retirer</div>
@@ -450,10 +444,10 @@ const Bank: React.FC<BankProps> = ({ visible, onClose, primaryColor }) => {
               />
               <button
                 className="bank-btn bank-btn-icon"
-                style={{ background: `rgba(${accentRgb}, 0.15)`, color: accentColor, borderColor: `rgba(${accentRgb}, 0.25)` }}
+
                 onClick={handleWithdraw}
               >
-                <Check size={14} />
+                <Icon name="check" size={14} />
               </button>
             </div>
           </div>
@@ -473,9 +467,7 @@ const Bank: React.FC<BankProps> = ({ visible, onClose, primaryColor }) => {
                 <div
                   className="bank-chart-bar-fill"
                   style={{
-                    height: `${Math.max((m.total / maxMonthly) * 100, 3)}%`,
-                    background: `rgba(${accentRgb}, ${0.4 + (i / 5) * 0.5})`,
-                  }}
+                    height: `${Math.max((m.total / maxMonthly) * 100, 3)}%` }}
                 />
               </div>
               <div className="bank-chart-bar-label">{m.label}</div>
@@ -489,7 +481,7 @@ const Bank: React.FC<BankProps> = ({ visible, onClose, primaryColor }) => {
         <span className="bank-section-title">Transactions récentes</span>
         <button
           className="bank-section-link"
-          style={{ color: accentColor }}
+
           onClick={() => setActiveTab('history')}
         >
           Voir tout
@@ -547,10 +539,10 @@ const Bank: React.FC<BankProps> = ({ visible, onClose, primaryColor }) => {
         </div>
         <button
           className="bank-btn bank-btn-accent"
-          style={{ background: `rgba(${accentRgb}, 0.18)`, color: accentColor, borderColor: `rgba(${accentRgb}, 0.3)` }}
+
           onClick={handleTransfer}
         >
-          <Send size={15} /> Envoyer le virement
+          <Icon name="send" size={15} /> Envoyer le virement
         </button>
       </div>
 
@@ -561,7 +553,7 @@ const Bank: React.FC<BankProps> = ({ visible, onClose, primaryColor }) => {
       </div>
       <div className="bank-iban-box" onClick={handleCopyIban}>
         <div className="bank-iban-text">{data.iban}</div>
-        <Copy size={14} style={{ color: 'var(--text-secondary)' }} />
+        <Icon name="content_copy" size={14} style={{ color: 'var(--text-secondary)' }} />
       </div>
 
       {data.pendingTransfers.length > 0 && (
@@ -573,8 +565,8 @@ const Bank: React.FC<BankProps> = ({ visible, onClose, primaryColor }) => {
           <div className="bank-pending-list">
             {data.pendingTransfers.map(pt => (
               <div className="bank-pending-item" key={pt.id}>
-                <div className="bank-tx-icon" style={{ background: 'rgba(34,197,94,0.1)', color: '#4ade80' }}>
-                  <ArrowDownToLine size={16} />
+                <div className="bank-tx-icon">
+                  <Icon name="download" size={16} />
                 </div>
                 <div className="bank-pending-info">
                   <div className="bank-pending-from">De: {pt.fromIban}</div>
@@ -584,10 +576,10 @@ const Bank: React.FC<BankProps> = ({ visible, onClose, primaryColor }) => {
                 <div className="bank-pending-amount">+{formatMoney(pt.amount)}</div>
                 <button
                   className="bank-btn bank-btn-sm bank-btn-accent"
-                  style={{ background: `rgba(${accentRgb}, 0.18)`, color: accentColor, borderColor: `rgba(${accentRgb}, 0.3)` }}
+
                   onClick={() => handleAcceptTransfer(pt.id)}
                 >
-                  <Check size={14} /> Accepter
+                  <Icon name="check" size={14} /> Accepter
                 </button>
               </div>
             ))}
@@ -609,7 +601,7 @@ const Bank: React.FC<BankProps> = ({ visible, onClose, primaryColor }) => {
 
       <div className="bank-history-filters">
         <div className="bank-filter-search">
-          <Search size={14} />
+          <Icon name="search" size={14} />
           <input
             placeholder="Rechercher..."
             value={historySearch}
@@ -645,10 +637,7 @@ const Bank: React.FC<BankProps> = ({ visible, onClose, primaryColor }) => {
               <div className="bank-cat-item" key={cat.key}>
                 <div
                   className="bank-cat-icon"
-                  style={{
-                    background: cat.total >= 0 ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.08)',
-                    color: cat.total >= 0 ? '#4ade80' : '#f87171',
-                  }}
+
                 >
                   {CATEGORY_ICONS[cat.key] || CATEGORY_ICONS.other}
                 </div>
@@ -656,7 +645,7 @@ const Bank: React.FC<BankProps> = ({ visible, onClose, primaryColor }) => {
                   <div className="bank-cat-label">{cat.label}</div>
                   <div className="bank-cat-count">{cat.count} transaction{cat.count > 1 ? 's' : ''}</div>
                 </div>
-                <div className="bank-cat-amount" style={{ color: cat.total >= 0 ? '#4ade80' : '#f87171' }}>
+                <div className="bank-cat-amount">
                   {cat.total >= 0 ? '+' : ''}{formatMoney(cat.total)}
                 </div>
               </div>
@@ -746,7 +735,7 @@ const Bank: React.FC<BankProps> = ({ visible, onClose, primaryColor }) => {
                   </div>
                   <div className="bank-credit-stat">
                     <div className="bank-credit-stat-label">Intérêts ({(data.creditConfig.interestRate * 100).toFixed(0)}%)</div>
-                    <div className="bank-credit-stat-value" style={{ color: '#f87171' }}>
+                    <div className="bank-credit-stat-value">
                       +{formatMoney(Math.ceil(parseInt(loanAmount) * data.creditConfig.interestRate))}
                     </div>
                   </div>
@@ -761,10 +750,10 @@ const Bank: React.FC<BankProps> = ({ visible, onClose, primaryColor }) => {
 
               <button
                 className="bank-btn bank-btn-accent"
-                style={{ background: `rgba(${accentRgb}, 0.18)`, color: accentColor, borderColor: `rgba(${accentRgb}, 0.3)` }}
+
                 onClick={handleRequestLoan}
               >
-                <CreditCard size={15} /> Demander le crédit
+                <Icon name="credit_card" size={15} /> Demander le crédit
               </button>
             </div>
             <div className="bank-divider" />
@@ -773,7 +762,7 @@ const Bank: React.FC<BankProps> = ({ visible, onClose, primaryColor }) => {
 
         {!canRequestLoan && data.creditConfig && (
           <div className="bank-warning-box">
-            <AlertTriangle size={16} /> Vous avez déjà un crédit actif. Remboursez-le avant d'en demander un nouveau.
+            <Icon name="warning" size={16} /> Vous avez déjà un crédit actif. Remboursez-le avant d'en demander un nouveau.
           </div>
         )}
 
@@ -798,11 +787,11 @@ const Bank: React.FC<BankProps> = ({ visible, onClose, primaryColor }) => {
                     </div>
                     <div>
                       <div className="bank-loan-detail-label">Intérêts</div>
-                      <div className="bank-loan-detail-value" style={{ color: '#f87171' }}>+{formatMoney(loan.interest)}</div>
+                      <div className="bank-loan-detail-value">+{formatMoney(loan.interest)}</div>
                     </div>
                     <div>
                       <div className="bank-loan-detail-label">Payé</div>
-                      <div className="bank-loan-detail-value" style={{ color: '#4ade80' }}>{formatMoney(loan.paid)}</div>
+                      <div className="bank-loan-detail-value">{formatMoney(loan.paid)}</div>
                     </div>
                     <div>
                       <div className="bank-loan-detail-label">Restant</div>
@@ -815,7 +804,7 @@ const Bank: React.FC<BankProps> = ({ visible, onClose, primaryColor }) => {
                   <div style={{ display: 'flex', gap: 8 }}>
                     <button
                       className="bank-btn bank-btn-sm bank-btn-accent"
-                      style={{ background: `rgba(${accentRgb}, 0.18)`, color: accentColor, borderColor: `rgba(${accentRgb}, 0.3)`, flex: 1 }}
+                      style={{ flex: 1 }}
                       onClick={() => handleRepayLoan(loan.id, loan.perInstallment)}
                     >
                       Payer {formatMoney(Math.min(loan.perInstallment, remaining))}
@@ -865,7 +854,7 @@ const Bank: React.FC<BankProps> = ({ visible, onClose, primaryColor }) => {
                   </div>
                 </div>
                 <div className="bank-loan-progress">
-                  <div className="bank-loan-progress-fill" style={{ width: '100%', background: '#4ade80' }} />
+                  <div className="bank-loan-progress-fill" style={{ width: '100%' }} />
                 </div>
               </div>
             ))}
@@ -894,7 +883,7 @@ const Bank: React.FC<BankProps> = ({ visible, onClose, primaryColor }) => {
         <div className="bank-card-page">
           <div
             className="bank-card"
-            style={{ background: `linear-gradient(135deg, ${accentColor}, rgba(${accentRgb}, 0.6))` }}
+
           >
             <div className="bank-card-bg" />
             <div className="bank-card-chip" />
@@ -914,7 +903,7 @@ const Bank: React.FC<BankProps> = ({ visible, onClose, primaryColor }) => {
           <div className="bank-card-side">
             <div className={`bank-card-status ${data.hasCard ? 'owned' : 'missing'}`}>
               <div className="bank-card-status-icon">
-                {data.hasCard ? <ShieldCheck size={18} /> : <ShieldOff size={18} />}
+                {data.hasCard ? <Icon name="verified_user" size={18} /> : <Icon name="remove_moderator" size={18} />}
               </div>
               <div className="bank-card-status-body">
                 <div className="bank-card-status-title">
@@ -929,7 +918,7 @@ const Bank: React.FC<BankProps> = ({ visible, onClose, primaryColor }) => {
               {!data.hasCard && (
                 <button
                   className="bank-btn bank-btn-sm bank-btn-accent"
-                  style={{ background: `rgba(${accentRgb}, 0.18)`, color: accentColor, borderColor: `rgba(${accentRgb}, 0.3)` }}
+
                   onClick={handleBuyCard}
                   disabled={data.bank < cardConfig.price}
                 >
@@ -941,13 +930,13 @@ const Bank: React.FC<BankProps> = ({ visible, onClose, primaryColor }) => {
             <div className="bank-card-meta">
               <div className="bank-card-meta-item">
                 <div className="bank-card-meta-label">Numéro</div>
-                <div className="bank-card-meta-value" style={{ fontFamily: "'JetBrains Mono', monospace", letterSpacing: 1 }}>
+                <div className="bank-card-meta-value" style={{ letterSpacing: 1 }}>
                   {data.cardNumber}
                 </div>
               </div>
               <div className="bank-card-meta-item">
                 <div className="bank-card-meta-label">Statut code</div>
-                <div className="bank-card-meta-value" style={{ color: data.hasPin ? '#4ade80' : '#f87171' }}>
+                <div className="bank-card-meta-value">
                   {data.hasPin ? 'Défini' : 'Non défini'}
                 </div>
               </div>
@@ -996,16 +985,16 @@ const Bank: React.FC<BankProps> = ({ visible, onClose, primaryColor }) => {
               </div>
               {pinFeedback && (
                 <div className={`bank-pin-info ${pinFeedback.type}`}>
-                  {pinFeedback.type === 'error' ? <AlertTriangle size={12} /> : <Check size={12} />}
+                  {pinFeedback.type === 'error' ? <Icon name="warning" size={12} /> : <Icon name="check" size={12} />}
                   <span>{pinFeedback.message}</span>
                 </div>
               )}
               <button
                 className="bank-btn bank-btn-accent"
-                style={{ background: `rgba(${accentRgb}, 0.18)`, color: accentColor, borderColor: `rgba(${accentRgb}, 0.3)` }}
+
                 onClick={handleSetPin}
               >
-                <KeyRound size={15} /> {data.hasPin ? 'Modifier le code' : 'Enregistrer le code'}
+                <Icon name="key" size={15} /> {data.hasPin ? 'Modifier le code' : 'Enregistrer le code'}
               </button>
             </div>
           </div>
@@ -1015,108 +1004,50 @@ const Bank: React.FC<BankProps> = ({ visible, onClose, primaryColor }) => {
   };
 
   // ---- MAIN RENDER ----
-  const tabs: { id: TabType; label: string; icon: React.ReactNode }[] = [
-    { id: 'dashboard', label: 'Tableau de bord', icon: <LayoutDashboard size={16} /> },
-    { id: 'transfers', label: 'Virements', icon: <ArrowLeftRight size={16} /> },
-    { id: 'history', label: 'Historique', icon: <History size={16} /> },
-    { id: 'credits', label: 'Crédits', icon: <CreditCard size={16} /> },
-    { id: 'card', label: 'Carte', icon: <KeyRound size={16} /> },
+  const tabs: { id: TabType; label: string; icon: string }[] = [
+    { id: 'dashboard', label: 'Tableau de bord', icon: 'dashboard' },
+    { id: 'transfers', label: 'Virements', icon: 'swap_horiz' },
+    { id: 'history', label: 'Historique', icon: 'history' },
+    { id: 'credits', label: 'Crédits', icon: 'credit_card' },
+    { id: 'card', label: 'Carte', icon: 'key' },
   ];
 
+  const tabLabel = tabs.find(t => t.id === activeTab)?.label || 'Banque';
+
   return (
-    <div className={`bank-overlay ${hiding ? 'bank-hiding' : ''}`}>
-      <div
-        className={`bank-container ${brand ? `bank-brand-${brand.id}` : ''}`}
-        style={{ ...accentVars, ...brandVars } as React.CSSProperties}
+    <>
+      <TabletShell
+        className="bank-v3"
+        apps={tabs.map(t => ({
+          id: t.id,
+          label: t.id === 'dashboard' ? 'Accueil' : t.label,
+          icon: t.icon,
+        }))}
+        active={activeTab}
+        onSelect={(id) => setActiveTab(id as TabType)}
+        logo={brandLogo || undefined}
+        eyebrow={<>{brand?.name || 'Banque'} · {data.playerName}</>}
+        title={tabLabel}
+        hiding={hiding}
+        accent={accentColor}
       >
-        <WaveBackground accentColor={accentColor} opacity={0.5} />
-        {/* Sidebar */}
-        <div className="bank-sidebar">
-          {brand ? (
-            <div
-              className="bank-brand-hero"
-              style={{ background: `linear-gradient(160deg, ${brandBg} 0%, ${brandBg}dd 60%, rgba(0,0,0,0.4) 100%)` }}
-            >
-              <div className="bank-brand-hero-shine" />
-              <div className="bank-brand-hero-inner">
-                {brandLogo ? (
-                  <img
-                    className="bank-brand-logo"
-                    src={brandLogo}
-                    alt={brand.name}
-                    onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
-                  />
-                ) : (
-                  <div className="bank-brand-logo-fallback"><Landmark size={28} /></div>
-                )}
-                <div className="bank-brand-hero-text">
-                  {brand.tagline && <p>{brand.tagline}</p>}
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div className="bank-sidebar-header">
-              <div className="bank-sidebar-icon" style={{ background: `linear-gradient(135deg, ${accentColor}, ${accentColor}88)` }}>
-                <Landmark size={20} />
-              </div>
-              <div className="bank-sidebar-title">
-                <h1>Banque</h1>
-                <p>Gestion de compte</p>
-              </div>
-            </div>
-          )}
-
-          {/* Nav */}
-          <nav className="bank-sidebar-nav">
-            {tabs.map(tab => (
-              <button
-                key={tab.id}
-                className={`bank-sidebar-item ${activeTab === tab.id ? 'active' : ''}`}
-                onClick={() => setActiveTab(tab.id)}
-              >
-                {activeTab === tab.id && <div className="bank-sidebar-indicator" style={{ background: accentColor }} />}
-                {tab.icon}
-                <span>{tab.label}</span>
-                {tab.id === 'transfers' && data.pendingTransfers.length > 0 && (
-                  <span className="bank-nav-badge">{data.pendingTransfers.length}</span>
-                )}
-                <ChevronRight size={14} className="bank-sidebar-arrow" />
-              </button>
-            ))}
-          </nav>
-
-          {/* Footer */}
-          <div className="bank-sidebar-footer">
-            <button className="bank-close-btn" onClick={handleClose}>
-              <X size={16} />
-              <span>Fermer</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Content */}
-        <div className="bank-content">
-          {/* {brand && (
-            <div
-              className="bank-brand-ambient"
-              style={{ background: `radial-gradient(circle at 0% 0%, ${brandBg}55 0%, transparent 55%)` }}
-              aria-hidden
-            />
-          )} */}
+        <div
+          className={`bank-v3-legacy ${brand ? `bank-brand-${brand.id}` : ''}`}
+          style={{ zoom: screenScale, ...accentVars, ...brandVars } as React.CSSProperties}
+        >
           {activeTab === 'dashboard' && renderDashboard()}
           {activeTab === 'transfers' && renderTransfers()}
           {activeTab === 'history' && renderHistory()}
           {activeTab === 'credits' && renderCredits()}
           {activeTab === 'card' && renderCard()}
         </div>
-
-        {toast && (
-          <div className="bank-toast">
-            <Check size={16} /> <span>{toast}</span>
-          </div>
-        )}
-      </div>
-    </div>
+      </TabletShell>
+      {toast && (
+        <div className="bank-toast vt-tablet-toast">
+          <Icon name="check" size={16} /> <span>{toast}</span>
+        </div>
+      )}
+    </>
   );
 };
 

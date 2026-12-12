@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { generateAccentVars } from '@/utils/accentColors';
-import { DollarSign, Route, User, Car, CheckCircle } from 'lucide-react';
+import { Icon } from '@/kit';
 import './Taxi.css';
 
 interface RideStartPayload {
@@ -68,7 +68,7 @@ const TaxiRideHUD: React.FC<TaxiRideHUDProps> = ({ primaryColor }) => {
         <div className="taxiride-card">
           <div className="taxiride-head">
             <span className="taxiride-pill">
-              {role === 'driver' ? <Car size={12} /> : <User size={12} />}
+              {role === 'driver' ? <Icon name="directions_car" size={12} /> : <Icon name="person" size={12} />}
               <span>{role === 'driver' ? 'Course en cours' : 'Vous êtes en course'}</span>
             </span>
             <span className="taxiride-sub">
@@ -80,12 +80,12 @@ const TaxiRideHUD: React.FC<TaxiRideHUDProps> = ({ primaryColor }) => {
 
           <div className="taxiride-stats">
             <div className="taxiride-stat">
-              <span className="taxiride-stat-icon"><Route size={12} /></span>
+              <span className="taxiride-stat-icon"><Icon name="route" size={12} /></span>
               <span className="taxiride-stat-label">Distance</span>
               <span className="taxiride-stat-value">{km} km</span>
             </div>
             <div className="taxiride-stat taxiride-stat-fare">
-              <span className="taxiride-stat-icon"><DollarSign size={12} /></span>
+              <span className="taxiride-stat-icon"><Icon name="attach_money" size={12} /></span>
               <span className="taxiride-stat-label">Tarif</span>
               <span className="taxiride-stat-value">${price}</span>
             </div>
@@ -102,7 +102,7 @@ const TaxiRideHUD: React.FC<TaxiRideHUDProps> = ({ primaryColor }) => {
       {summary && !active && (
         <div className="taxiride-summary">
           <div className="taxiride-summary-head">
-            <CheckCircle size={18} />
+            <Icon name="check_circle" size={18} />
             <span>Course terminée</span>
           </div>
           <div className="taxiride-summary-row">

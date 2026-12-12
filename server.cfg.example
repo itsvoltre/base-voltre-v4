@@ -45,16 +45,16 @@ setr jsColor "^5"
 setr bannerUrl ""
 
 setr serverCHAR "https://raw.githubusercontent.com/itsvoltre/base-voltre-v4/main/docs/images/logo.png" # logo des interfaces : remplacez par le lien direct de votre image
-setr backgroundBanner ""
+setr backgroundBanner "nui://voltre-core/modules/ui/web/dist/assets/brand/banniere.webp" # banniere des menus
 
 setr discordAPI "000000000000"
 setr boutiqueLink "voltre.tebex.io"
 setr serverDiscord "discord.gg/voltre"
 setr serverDiscord2 "https://discord.gg/voltre"
-setr r "44"
-setr g "156" 
-setr b "247"
-setr hexcolor "#C300F0"
+setr r "108"
+setr g "184" 
+setr b "255"
+setr hexcolor "#6CB8FF"
 setr ox:primaryColor "blue"
 setr ox:primaryShade 8 
 setr FivemHudIndex "22"

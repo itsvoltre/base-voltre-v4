@@ -1,24 +1,22 @@
 import React, { useMemo } from 'react';
-import {
-  Activity, Droplet, HeartPulse, Gauge, Wind, AlertTriangle, Sparkles, Utensils,
-} from 'lucide-react';
 import { MetabolismData } from '../types';
 
+import { Icon } from '@/kit';
 interface Props {
   data: MetabolismData | null;
 }
 
 const fmt = (n: number, digits = 1) => (isFinite(n) ? n.toFixed(digits) : '—');
 
-const Bar: React.FC<{ label: string; value: number; icon: React.FC<any>; hint?: string }> = (
-  { label, value, icon: Icon, hint }
+const Bar: React.FC<{ label: string; value: number; icon: string; hint?: string }> = (
+  { label, value, icon, hint }
 ) => {
   const pct = Math.max(0, Math.min(100, value));
   const tone = pct < 33 ? 'bad' : pct < 66 ? 'mid' : 'good';
   return (
     <div className="ni-meta-stat">
       <div className="ni-meta-stat-head">
-        <div className="ni-meta-stat-label"><Icon size={14} /><span>{label}</span></div>
+        <div className="ni-meta-stat-label"><Icon name={icon} size={14} /><span>{label}</span></div>
         <div className="ni-meta-stat-value">{Math.round(pct)}<span className="ni-meta-stat-unit">%</span></div>
       </div>
       <div className="ni-meta-stat-track">
@@ -44,7 +42,7 @@ const MetabolismTab: React.FC<Props> = ({ data }) => {
   if (!data) {
     return (
       <div className="ni-meta-empty">
-        <Activity size={28} />
+        <Icon name="monitor_heart" size={28} />
         <div className="ni-meta-empty-title">Forme indisponible</div>
         <div className="ni-meta-empty-sub">Les données n'ont pas encore été synchronisées.</div>
       </div>
@@ -82,9 +80,9 @@ const MetabolismTab: React.FC<Props> = ({ data }) => {
       {/* ---- Deux stats secondaires ---- */}
       <div className="ni-meta-section-title">Détail</div>
       <div className="ni-meta-grid">
-        <Bar label="Hydratation" value={data.hydration} icon={Droplet}
+        <Bar label="Hydratation" value={data.hydration} icon={'water_drop'}
              hint="Boire régulièrement améliore l'endurance." />
-        <Bar label="Alimentation" value={data.fitness} icon={Utensils}
+        <Bar label="Alimentation" value={data.fitness} icon={'restaurant'}
              hint="Repas en restaurant pour progresser plus vite." />
       </div>
 
@@ -94,21 +92,21 @@ const MetabolismTab: React.FC<Props> = ({ data }) => {
           <div className="ni-meta-section-title">Effets sur le personnage</div>
           <div className="ni-meta-effects">
             <div className="ni-meta-effect">
-              <Gauge size={14} />
+              <Icon name="speed" size={14} />
               <div className="ni-meta-effect-body">
                 <div className="ni-meta-effect-label">Multiplicateur de course</div>
                 <div className="ni-meta-effect-value">×{fmt(effects.sprint)}</div>
               </div>
             </div>
             <div className="ni-meta-effect">
-              <Wind size={14} />
+              <Icon name="air" size={14} />
               <div className="ni-meta-effect-body">
                 <div className="ni-meta-effect-label">Endurance maximale</div>
                 <div className="ni-meta-effect-value">{fmt(effects.stamina, 0)}/100</div>
               </div>
             </div>
             <div className="ni-meta-effect">
-              <HeartPulse size={14} />
+              <Icon name="ecg_heart" size={14} />
               <div className="ni-meta-effect-body">
                 <div className="ni-meta-effect-label">Régénération de PV</div>
                 <div className="ni-meta-effect-value">+{fmt(effects.regen)}/s</div>
@@ -123,25 +121,25 @@ const MetabolismTab: React.FC<Props> = ({ data }) => {
       <div className="ni-meta-tips">
         {score < 40 && (
           <div className="ni-meta-tip ni-meta-tip-warn">
-            <AlertTriangle size={14} />
+            <Icon name="warning" size={14} />
             <div>Votre forme est faible. Mangez et buvez régulièrement.</div>
           </div>
         )}
         {data.hydration < 35 && (
           <div className="ni-meta-tip">
-            <Droplet size={14} />
+            <Icon name="water_drop" size={14} />
             <div>Hydratation faible — buvez de l'eau ou du jus.</div>
           </div>
         )}
         {data.fitness < 35 && (
           <div className="ni-meta-tip">
-            <Utensils size={14} />
+            <Icon name="restaurant" size={14} />
             <div>Alimentation insuffisante — un repas en restaurant vous aidera.</div>
           </div>
         )}
         {score >= 75 && (
           <div className="ni-meta-tip ni-meta-tip-good">
-            <Sparkles size={14} />
+            <Icon name="star_shine" size={14} />
             <div>Excellente forme — vos performances sont au top.</div>
           </div>
         )}

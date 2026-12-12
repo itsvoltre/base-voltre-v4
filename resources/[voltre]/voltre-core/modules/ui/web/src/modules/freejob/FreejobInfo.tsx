@@ -1,16 +1,16 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { X, Keyboard, Info, ArrowUp, ArrowDown, Hand } from 'lucide-react';
 import { FreejobInfoProps, FreejobInfoData } from './types';
+import { Icon } from '@/kit';
 import './Freejob.css';
 
 const GetParentResourceName = () => 'voltre-core';
 
 const ICON_MAP: Record<string, React.ReactNode> = {
-  up: <ArrowUp size={14} />,
-  down: <ArrowDown size={14} />,
-  hand: <Hand size={14} />,
-  info: <Info size={14} />,
-  keyboard: <Keyboard size={14} />,
+  up: <Icon name="arrow_upward" size={14} />,
+  down: <Icon name="arrow_downward" size={14} />,
+  hand: <Icon name="back_hand" size={14} />,
+  info: <Icon name="info" size={14} />,
+  keyboard: <Icon name="keyboard" size={14} />,
 };
 
 const FreejobInfo: React.FC<FreejobInfoProps> = ({ visible, onClose }) => {
@@ -58,7 +58,7 @@ const FreejobInfo: React.FC<FreejobInfoProps> = ({ visible, onClose }) => {
         <div className="fjinfo-header">
           <h2>{data.title || 'Informations'}</h2>
           <button className="fjinfo-close" onClick={handleClose}>
-            <X size={16} />
+            <Icon name="close" size={16} />
           </button>
         </div>
 

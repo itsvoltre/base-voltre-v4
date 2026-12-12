@@ -1,0 +1,75 @@
+/* Pad de code d'une porte v3 — DA du 11/12/2026 (refonte-ui/DA-VOLTRE.md).
+   DoorCodePadV3.gen.css est produit par refonte-ui/outils/neutralise.py (ne pas le retoucher) ;
+   les retouches à la main sont ici. Le pad est écrit en px et suit l'écran par zoom
+   (useScreenScale) : à l'intérieur, --vt-u vaut 1 px. */
+
+#root .dcp-overlay {
+  background: rgba(0, 0, 0, 0.45);
+  font-family: var(--vt-font);
+  animation: dcpV3Fade var(--vt-t-in) var(--vt-ease);
+}
+@keyframes dcpV3Fade { from { opacity: 0; } to { opacity: 1; } }
+
+#root .dcp-pad {
+  --vt-u: 1px;
+  width: 300px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--vt-panel);
+  box-shadow: none;
+  color: var(--vt-text);
+  animation: dcpV3In var(--vt-t-in) var(--vt-ease) backwards;
+}
+@keyframes dcpV3In { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: none; } }
+
+#root .dcp-header { gap: 12px; padding: 18px 18px 6px; border: 0; }
+#root .dcp-header-icon {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--vt-surface);
+  color: var(--vt-text);
+}
+#root .dcp-title { font-size: 15px; font-weight: 800; }
+#root .dcp-sub { margin-top: 2px; font-size: 12px; font-weight: 600; color: var(--vt-text-3); }
+#root .dcp-close {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--vt-surface);
+  color: var(--vt-text-2);
+}
+#root .dcp-close:hover { background: var(--vt-surface-hover); color: var(--vt-text); }
+
+/* Code saisi : ronds blancs */
+#root .dcp-display { gap: 10px; padding: 18px 18px 4px; }
+#root .dcp-dot { width: 11px; height: 11px; background: var(--vt-surface-sel); }
+#root .dcp-dot.filled { background: var(--vt-text); box-shadow: none; transform: none; }
+
+#root .dcp-keys { gap: 8px; padding: 16px 18px 18px; }
+#root .dcp-key {
+  height: 52px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--vt-surface);
+  color: var(--vt-text);
+  font-family: var(--vt-font);
+  font-size: 20px;
+  font-weight: 700;
+}
+#root .dcp-key:hover { background: var(--vt-surface-hover); }
+#root .dcp-key:active { background: var(--vt-surface-sel); transform: scale(0.97); }
+#root .dcp-key-action { background: transparent; color: var(--vt-text-3); }
+#root .dcp-key-action .vt-icon,
+#root .dcp-key-confirm .vt-icon { font-size: 22px; }
+/* Valider : le bouton principal */
+#root .dcp-key-confirm,
+#root .dcp-key-confirm:hover {
+  background: var(--vt-accent);
+  color: var(--vt-on-accent);
+  box-shadow: none;
+  filter: none;
+}
+#root .dcp-key-confirm:hover { opacity: 0.88; }

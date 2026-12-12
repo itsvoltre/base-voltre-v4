@@ -1,20 +1,17 @@
-import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import {
-  X, Shield, LayoutDashboard, Users, Home as HomeIcon, Car, Scale,
-  Search, MapPin, Trash2, Plus, BookOpen, ChevronRight, Edit2,
-  CreditCard, Briefcase, Phone, BadgeCheck, ArrowLeft, AlertTriangle, Save,
-  Radio, AlertOctagon, FolderPlus
-} from 'lucide-react';
-const IdCard = BadgeCheck;
+import React, { useState, useEffect, useCallback, useMemo, useRef, useContext } from 'react';
+import { createPortal } from 'react-dom';
+import { Icon, useScreenScale } from '@/kit';
+import TabletShell from '@/kit/TabletShell';
 import { cacheImg } from '@/shared/cacheVersion';
 import { generateAccentVars } from '@/utils/accentColors';
-import WaveBackground from '@/components/WaveBackground';
 import type {
   PoliceTabletProps, PoliceTabletData, DispatchState, DispatchCard, DispatchGroup,
   PenalCode, PenalOffense, PlayerSummary, PlayerDetails, OwnedVehicle, OwnedProperty,
   CasierEntry, RadioCode
 } from './types';
 import './PoliceTablet.css';
+import './PoliceTabletV3.gen.css';
+import './PoliceTabletV3.css';
 
 const Res = () => 'voltre-core';
 const post = (event: string, body: any = {}) =>
@@ -24,13 +21,26 @@ const post = (event: string, body: any = {}) =>
 
 type Page = 'dispatch' | 'players' | 'properties' | 'vehicles' | 'casier' | 'penal' | 'radio';
 
-const PAGES: Array<{ id: Page; label: string; icon: React.ReactNode }> = [
-  { id: 'dispatch',   label: 'Dispatch',   icon: <LayoutDashboard size={16} /> },
-  { id: 'players',    label: 'Citoyens',   icon: <Users size={16} /> },
-  { id: 'properties', label: 'Propriétés', icon: <HomeIcon size={16} /> },
-  { id: 'vehicles',   label: 'Véhicules',  icon: <Car size={16} /> },
-  { id: 'casier',     label: 'Casier',     icon: <Scale size={16} /> },
+// Sections de la barre du cadre : libellé court (10 caractères au plus), icône Material,
+// titre complet affiché dans l'en-tête.
+const PAGES: Array<{ id: Page; label: string; icon: string; title: string }> = [
+  { id: 'dispatch',   label: 'Dispatch',   icon: 'dashboard',      title: 'Centre de dispatch' },
+  { id: 'players',    label: 'Citoyens',   icon: 'group',          title: 'Recherche citoyens' },
+  { id: 'properties', label: 'Propriétés', icon: 'home',           title: 'Propriétés' },
+  { id: 'vehicles',   label: 'Véhicules',  icon: 'directions_car', title: 'Véhicules' },
+  { id: 'casier',     label: 'Casier',     icon: 'balance',        title: 'Casier judiciaire' },
+  { id: 'penal',      label: 'Code pénal', icon: 'menu_book',      title: 'Code pénal' },
+  { id: 'radio',      label: 'Radio',      icon: 'radio',          title: 'Codes radio' },
 ];
+
+// Les fenêtres (dossier, infraction, code radio) s'ouvrent par-dessus tout le cadre :
+// la zone de contenu du cadre est animée et retiendrait leur position fixe.
+const ModalHostContext = React.createContext<{ host: HTMLElement | null; style: React.CSSProperties }>({ host: null, style: {} });
+const ModalPortal: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { host, style } = useContext(ModalHostContext);
+  if (!host) return <>{children}</>;
+  return createPortal(<div className="police-v3-modals" style={style}>{children}</div>, host);
+};
 
 const PoliceTablet: React.FC<PoliceTabletProps> = ({ visible, onClose, primaryColor }) => {
   const [data, setData] = useState<PoliceTabletData | null>(null);
@@ -39,6 +49,11 @@ const PoliceTablet: React.FC<PoliceTabletProps> = ({ visible, onClose, primaryCo
   const [dispatch, setDispatch] = useState<DispatchState>({ cards: {}, groups: {} });
   const [penalCode, setPenalCode] = useState<PenalCode>({});
   const [radioCodes, setRadioCodes] = useState<RadioCode[]>([]);
+  const screenScale = useScreenScale();
+  const [modalHost, setModalHost] = useState<HTMLElement | null>(null);
+  const legacyRef = useCallback((el: HTMLDivElement | null) => {
+    setModalHost(el ? (el.closest('.vt-tablet') as HTMLElement | null) : null);
+  }, []);
 
   useEffect(() => {
     const handler = (e: MessageEvent) => {
@@ -86,7 +101,7 @@ const PoliceTablet: React.FC<PoliceTabletProps> = ({ visible, onClose, primaryCo
     return () => window.removeEventListener('keydown', onKey);
   }, [visible, handleClose]);
 
-  const accent = primaryColor || data?.brand.accentColor || '#1e40af';
+  const accent = data?.brand.accentColor || primaryColor || '#1e40af';
   const brandBg = data?.brand.bgColor || '#0a0f1e';
   const accentVars = useMemo(() => generateAccentVars('--police-accent', accent), [accent]);
   const brandVars = useMemo(() => ({
@@ -96,80 +111,33 @@ const PoliceTablet: React.FC<PoliceTabletProps> = ({ visible, onClose, primaryCo
 
   if (!visible || !data) return null;
 
+  const pageInfo = PAGES.find(p => p.id === page) || PAGES[0];
+  const agentName = `${data.agent.firstname} ${data.agent.lastname}`;
+  const grade = data.gradeLabel || data.grade;
+  // Le tableau de dispatch place ses cartes en pixels (glisser-déposer partagé entre agents) :
+  // il n'est pas mis à l'échelle, seul l'en-tête de sa page l'est (--police-zoom, voir V3.css).
+  const zoom = page === 'dispatch' ? 1 : screenScale;
+
   return (
-    <div className={`police-overlay ${hiding ? 'police-hiding' : ''}`}>
-      <div
-        className="police-container"
-        style={{ ...accentVars, ...brandVars } as React.CSSProperties}
-      >
-        <WaveBackground accentColor={accent} opacity={0.35} />
-
-        {/* Sidebar */}
-        <aside className="police-sidebar">
-          <div className="police-brand-hero" style={{ background: `linear-gradient(160deg, ${brandBg} 0%, ${brandBg}dd 60%, rgba(0,0,0,0.4) 100%)` }}>
-            <div className="police-brand-shine" />
-            <div className="police-brand-inner">
-              {data.brand.logo ? (
-                <img className="police-brand-logo" src={cacheImg(data.brand.logo)} alt={data.brand.name}
-                  onError={(e) => { (e.target as HTMLImageElement).src = 'nui://voltre-cache/images/shopui/brands/lspd.png'; }} />
-              ) : (
-                <img className="police-brand-logo" src="nui://voltre-cache/images/shopui/brands/lspd.png" alt="Police" />
-              )}
-              <div className="police-brand-text">
-                <h1>{data.brand.name}</h1>
-                <p>Tablette de service</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="police-agent-card">
-            <div className="police-agent-meta">
-              <strong>{data.agent.firstname} {data.agent.lastname}</strong>
-              <span>{data.gradeLabel || data.grade}</span>
-            </div>
-          </div>
-
-          <nav className="police-nav">
-            {PAGES.map(p => (
-              <button
-                key={p.id}
-                className={`police-nav-item ${page === p.id ? 'active' : ''}`}
-                onClick={() => setPage(p.id)}
-              >
-                {page === p.id && <div className="police-nav-indicator" />}
-                {p.icon}
-                <span>{p.label}</span>
-                <ChevronRight size={14} className="police-nav-arrow" />
-              </button>
-            ))}
-            <button
-              className={`police-nav-item ${page === 'penal' ? 'active' : ''}`}
-              onClick={() => setPage('penal')}
-            >
-              {page === 'penal' && <div className="police-nav-indicator" />}
-              <BookOpen size={16} />
-              <span>Code Pénal</span>
-              <ChevronRight size={14} className="police-nav-arrow" />
-            </button>
-            <button
-              className={`police-nav-item ${page === 'radio' ? 'active' : ''}`}
-              onClick={() => setPage('radio')}
-            >
-              {page === 'radio' && <div className="police-nav-indicator" />}
-              <Radio size={16} />
-              <span>Codes Radio</span>
-              <ChevronRight size={14} className="police-nav-arrow" />
-            </button>
-          </nav>
-
-          <button className="police-close-btn" onClick={handleClose}>
-            <X size={16} />
-            <span>Fermer</span>
-          </button>
-        </aside>
-
-        {/* Main */}
-        <main className="police-main">
+    <TabletShell
+      className="police-v3"
+      apps={PAGES.map(p => ({ id: p.id, label: p.label, icon: p.icon }))}
+      active={page}
+      onSelect={(id) => setPage(id as Page)}
+      logo={data.brand.logo ? cacheImg(data.brand.logo) : 'nui://voltre-cache/images/shopui/brands/lspd.png'}
+      eyebrow={page === 'dispatch'
+        ? <>Tablette de service · {grade} · {agentName}</>
+        : <>{data.brand.name} · {grade} · {agentName}</>}
+      title={page === 'dispatch' ? data.brand.name : pageInfo.title}
+      hiding={hiding}
+      accent={accent}
+    >
+      <ModalHostContext.Provider value={{ host: modalHost, style: { '--police-zoom': screenScale, ...accentVars, ...brandVars } as React.CSSProperties }}>
+        <div
+          ref={legacyRef}
+          className="police-v3-legacy"
+          style={{ zoom, '--police-zoom': screenScale, ...accentVars, ...brandVars } as React.CSSProperties}
+        >
           {page === 'dispatch' && (
             <DispatchPage data={data} dispatch={dispatch} />
           )}
@@ -179,9 +147,9 @@ const PoliceTablet: React.FC<PoliceTabletProps> = ({ visible, onClose, primaryCo
           {page === 'casier' && <CasierPage penalCode={penalCode} data={data} />}
           {page === 'penal' && <PenalCodePage penalCode={penalCode} canEdit={data.isBoss} />}
           {page === 'radio' && <RadioCodesPage radioCodes={radioCodes} canEdit={data.isBoss} />}
-        </main>
-      </div>
-    </div>
+        </div>
+      </ModalHostContext.Provider>
+    </TabletShell>
   );
 };
 
@@ -335,8 +303,8 @@ const DispatchPage: React.FC<{ data: PoliceTabletData; dispatch: DispatchState }
           {showGroupForm ? (
             <>
               <input className="police-input" placeholder="Nom du groupement" value={groupName} onChange={(e) => setGroupName(e.target.value)} />
-              <button className="police-btn police-btn-primary" onClick={handleCreateGroup}><Save size={14} /></button>
-              <button className="police-btn police-btn-ghost" onClick={() => setShowGroupForm(false)}><X size={14} /></button>
+              <button className="police-btn police-btn-primary" onClick={handleCreateGroup}><Icon name="save" size={14} /></button>
+              <button className="police-btn police-btn-ghost" onClick={() => setShowGroupForm(false)}><Icon name="close" size={14} /></button>
             </>
           ) : (
             <button className="police-btn police-btn-secondary" onClick={() => setShowGroupForm(true)}>
@@ -354,7 +322,7 @@ const DispatchPage: React.FC<{ data: PoliceTabletData; dispatch: DispatchState }
       >
         {groups.length === 0 && cards.length === 0 && (
           <div className="police-empty-board">
-            <LayoutDashboard size={40} />
+            <Icon name="dashboard" size={40} />
             <h3>Tableau vide</h3>
             <p>Créez votre carte agent pour commencer puis formez une patrouille.</p>
           </div>
@@ -366,19 +334,19 @@ const DispatchPage: React.FC<{ data: PoliceTabletData; dispatch: DispatchState }
             <div
               key={g.id}
               className={`police-group ${hoverGroup === g.id ? 'hover' : ''}`}
-              style={{ left: g.x, top: g.y, borderColor: g.color }}
+              style={{ left: g.x, top: g.y, '--police-unit-color': g.color } as React.CSSProperties}
             >
               <div
                 className="police-group-header"
-                style={{ background: `linear-gradient(135deg, ${g.color}, ${g.color}99)` }}
+
                 onPointerDown={(e) => onPointerDownGroup(e, g)}
               >
-                <Users size={14} />
+                <Icon name="group" size={14} />
                 <span>{g.name}</span>
                 <span className="police-group-count">{groupCards.length}</span>
                 {(g.createdBy === data.agent.identifier || data.isBoss) && (
                   <button className="police-group-delete" onPointerDown={(e) => e.stopPropagation()} onClick={() => post('policeTablet:deleteGroup', { id: g.id })}>
-                    <X size={12} />
+                    <Icon name="close" size={12} />
                   </button>
                 )}
               </div>
@@ -386,7 +354,7 @@ const DispatchPage: React.FC<{ data: PoliceTabletData; dispatch: DispatchState }
                 {groupCards.length === 0 ? (
                   <div className="police-group-empty">Glissez une carte ici</div>
                 ) : groupCards.map(c => (
-                  <div key={c.identifier} className="police-group-slot" style={{ borderLeftColor: c.color }}>
+                  <div key={c.identifier} className="police-group-slot" style={{ '--police-unit-color': c.color } as React.CSSProperties}>
                     <strong>#{c.matricule}</strong>
                     <span>{c.firstname} {c.lastname}</span>
                   </div>
@@ -400,11 +368,11 @@ const DispatchPage: React.FC<{ data: PoliceTabletData; dispatch: DispatchState }
           <div
             key={c.identifier}
             className={`police-card ${c.identifier === data.agent.identifier ? 'mine' : ''}`}
-            style={{ left: c.x, top: c.y, borderColor: c.color }}
+            style={{ left: c.x, top: c.y, '--police-unit-color': c.color } as React.CSSProperties}
             onPointerDown={(e) => onPointerDownCard(e, c)}
           >
-            <div className="police-card-header" style={{ background: c.color }}>
-              <Shield size={12} />
+            <div className="police-card-header">
+              <Icon name="shield" size={12} />
               <span>#{c.matricule}</span>
             </div>
             <div className="police-card-body">
@@ -481,7 +449,7 @@ const PlayersPage: React.FC<{ data: PoliceTabletData; penalCode: PenalCode }> = 
         </div>
         <div className="police-toolbar">
           <div className="police-search">
-            <Search size={14} />
+            <Icon name="search" size={14} />
             <input
               placeholder="Prénom, nom ou ID"
               value={query}
@@ -496,19 +464,19 @@ const PlayersPage: React.FC<{ data: PoliceTabletData; penalCode: PenalCode }> = 
       <div className="police-results">
         {loading && <div className="police-loading">Recherche en cours…</div>}
         {!loading && results.length === 0 && (
-          <EmptyState icon={<Users size={36} />} title="Aucun résultat" subtitle="Tapez un nom ou prénom pour commencer." />
+          <EmptyState icon={<Icon name="group" size={36} />} title="Aucun résultat" subtitle="Tapez un nom ou prénom pour commencer." />
         )}
         {!loading && isPreview && results.length > 0 && (
           <PreviewLabel text="Citoyens récents" />
         )}
         {results.map((r, i) => (
           <button key={r.identifier} className="police-result-card police-anim-in" style={{ animationDelay: `${i * 0.035}s` }} onClick={() => loadDetails(r.identifier)}>
-            <div className="police-result-avatar"><Users size={18} /></div>
+            <div className="police-result-avatar"><Icon name="group" size={18} /></div>
             <div className="police-result-info">
               <strong>{r.firstname} {r.lastname}</strong>
               <span>ID: {r.idunique} · {r.job}</span>
             </div>
-            <ChevronRight size={14} className="police-result-arrow" />
+            <Icon name="chevron_right" size={14} className="police-result-arrow" />
           </button>
         ))}
       </div>
@@ -528,32 +496,32 @@ const PlayerDetailsView: React.FC<{
     <div className="police-page police-page-details">
       <header className="police-page-header">
         <div className="police-details-top">
-          <button className="police-btn police-btn-ghost" onClick={onBack}><ArrowLeft size={14} /> Retour</button>
+          <button className="police-btn police-btn-ghost" onClick={onBack}><Icon name="arrow_back" size={14} /> Retour</button>
           <div>
             <h2>{summary.firstname} {summary.lastname}</h2>
             <p>ID: {summary.idunique} · {summary.sex === 'm' ? 'Homme' : 'Femme'} · Né(e) le {summary.dateofbirth || '—'}</p>
           </div>
         </div>
         <button className="police-btn police-btn-primary" onClick={onAddCasier}>
-          <Plus size={14} /> Ajouter au casier
+          <Icon name="add" size={14} /> Ajouter au casier
         </button>
       </header>
 
       <div className="police-detail-grid">
         <div className="police-detail-card police-anim-in" style={{ animationDelay: '0s' }}>
-          <div className="police-detail-card-icon"><CreditCard size={16} /></div>
+          <div className="police-detail-card-icon"><Icon name="credit_card" size={16} /></div>
           <div><span>Compte bancaire</span><strong>${summary.bank.toLocaleString()}</strong></div>
         </div>
         <div className="police-detail-card police-anim-in" style={{ animationDelay: '0.05s' }}>
-          <div className="police-detail-card-icon"><Briefcase size={16} /></div>
+          <div className="police-detail-card-icon"><Icon name="work" size={16} /></div>
           <div><span>Métier</span><strong>{summary.job} {summary.jobGrade ? `(${summary.jobGrade})` : ''}</strong></div>
         </div>
         <div className="police-detail-card police-anim-in" style={{ animationDelay: '0.1s' }}>
-          <div className="police-detail-card-icon"><Phone size={16} /></div>
+          <div className="police-detail-card-icon"><Icon name="call" size={16} /></div>
           <div><span>Téléphone</span><strong>{summary.phone || '—'}</strong></div>
         </div>
         <div className="police-detail-card police-anim-in" style={{ animationDelay: '0.15s' }}>
-          <div className="police-detail-card-icon"><Scale size={16} /></div>
+          <div className="police-detail-card-icon"><Icon name="balance" size={16} /></div>
           <div><span>Antécédents</span><strong>{casier.length} entrée(s)</strong></div>
         </div>
       </div>
@@ -587,7 +555,7 @@ const PlayerDetailsView: React.FC<{
           <div className="police-mini-grid">
             {(expandedSection === 'vehicles' ? vehicles : vehicles.slice(0, 4)).map(v => (
               <div key={v.plate} className="police-mini-card">
-                <Car size={14} />
+                <Icon name="directions_car" size={14} />
                 <div>
                   <strong>{v.label || v.vehicle}</strong>
                   <span>Plaque {v.plate} · {v.state === 'out' ? 'En circulation' : 'Au garage'}</span>
@@ -611,14 +579,14 @@ const PlayerDetailsView: React.FC<{
           <div className="police-mini-grid">
             {(expandedSection === 'properties' ? properties : properties.slice(0, 4)).map(p => (
               <div key={p.name} className="police-mini-card">
-                <HomeIcon size={14} />
+                <Icon name="home" size={14} />
                 <div>
                   <strong>{p.label}</strong>
                   <span>${p.price.toLocaleString()}</span>
                 </div>
                 {p.coords && (
                   <button className="police-mini-action" onClick={() => post('policeTablet:setWaypoint', { x: p.coords!.x, y: p.coords!.y })}>
-                    <MapPin size={12} />
+                    <Icon name="location_on" size={12} />
                   </button>
                 )}
               </div>
@@ -688,63 +656,65 @@ const AddCasierModal: React.FC<{
   };
 
   return (
-    <div className="police-modal-overlay" onClick={onClose}>
-      <div className="police-modal" onClick={(e) => e.stopPropagation()}>
-        <header className="police-modal-header">
-          <h3>Nouveau dossier · {target.firstname} {target.lastname}</h3>
-          <button className="police-icon-btn" onClick={onClose}><X size={14} /></button>
-        </header>
-        <div className="police-modal-body">
-          <div className="police-modal-left">
-            <div className="police-modal-cats">
-              {Object.keys(penalCode).map(cat => (
-                <button key={cat} className={`police-modal-cat ${activeCat === cat ? 'active' : ''}`} onClick={() => setActiveCat(cat)}>
-                  {cat}
-                </button>
-              ))}
-            </div>
-            <div className="police-modal-offenses">
-              {(penalCode[activeCat || ''] || []).map(o => (
-                <button key={o.id} className="police-offense-row" onClick={() => setSelected(s => [...s, o])}>
-                  <span>{o.label}</span>
-                  <em>${o.price}{o.jail > 0 ? ` · ${o.jail}s` : ''}</em>
-                  <Plus size={12} />
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="police-modal-right">
-            <label className="police-field">
-              <span>Votre matricule</span>
-              <input value={matricule} onChange={(e) => setMatricule(e.target.value)} placeholder="ex: 113" />
-            </label>
-            <div className="police-selected">
-              <h4>Infractions retenues</h4>
-              {selected.length === 0 ? <p className="police-empty-mini">Aucune infraction sélectionnée</p> :
-                selected.map((o, i) => (
-                  <div key={i} className="police-selected-row">
+    <ModalPortal>
+      <div className="police-modal-overlay" onClick={onClose}>
+        <div className="police-modal" onClick={(e) => e.stopPropagation()}>
+          <header className="police-modal-header">
+            <h3>Nouveau dossier · {target.firstname} {target.lastname}</h3>
+            <button className="police-icon-btn" onClick={onClose}><Icon name="close" size={14} /></button>
+          </header>
+          <div className="police-modal-body">
+            <div className="police-modal-left">
+              <div className="police-modal-cats">
+                {Object.keys(penalCode).map(cat => (
+                  <button key={cat} className={`police-modal-cat ${activeCat === cat ? 'active' : ''}`} onClick={() => setActiveCat(cat)}>
+                    {cat}
+                  </button>
+                ))}
+              </div>
+              <div className="police-modal-offenses">
+                {(penalCode[activeCat || ''] || []).map(o => (
+                  <button key={o.id} className="police-offense-row" onClick={() => setSelected(s => [...s, o])}>
                     <span>{o.label}</span>
                     <em>${o.price}{o.jail > 0 ? ` · ${o.jail}s` : ''}</em>
-                    <button onClick={() => setSelected(s => s.filter((_, j) => j !== i))}><X size={11} /></button>
-                  </div>
-                ))
-              }
+                    <Icon name="add" size={12} />
+                  </button>
+                ))}
+              </div>
             </div>
-            <label className="police-field">
-              <span>Notes</span>
-              <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} />
-            </label>
-            <div className="police-modal-totals">
-              <div><span>Total amende</span><strong>${total.toLocaleString()}</strong></div>
-              <div><span>Total prison</span><strong>{jail}s</strong></div>
+            <div className="police-modal-right">
+              <label className="police-field">
+                <span>Votre matricule</span>
+                <input value={matricule} onChange={(e) => setMatricule(e.target.value)} placeholder="ex: 113" />
+              </label>
+              <div className="police-selected">
+                <h4>Infractions retenues</h4>
+                {selected.length === 0 ? <p className="police-empty-mini">Aucune infraction sélectionnée</p> :
+                  selected.map((o, i) => (
+                    <div key={i} className="police-selected-row">
+                      <span>{o.label}</span>
+                      <em>${o.price}{o.jail > 0 ? ` · ${o.jail}s` : ''}</em>
+                      <button onClick={() => setSelected(s => s.filter((_, j) => j !== i))}><Icon name="close" size={11} /></button>
+                    </div>
+                  ))
+                }
+              </div>
+              <label className="police-field">
+                <span>Notes</span>
+                <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} />
+              </label>
+              <div className="police-modal-totals">
+                <div><span>Total amende</span><strong>${total.toLocaleString()}</strong></div>
+                <div><span>Total prison</span><strong>{jail}s</strong></div>
+              </div>
+              <button className="police-btn police-btn-primary" onClick={submit} disabled={selected.length === 0}>
+                <Icon name="save" size={14} /> Valider le dossier
+              </button>
             </div>
-            <button className="police-btn police-btn-primary" onClick={submit} disabled={selected.length === 0}>
-              <Save size={14} /> Valider le dossier
-            </button>
           </div>
         </div>
       </div>
-    </div>
+    </ModalPortal>
   );
 };
 
@@ -782,7 +752,7 @@ const PropertiesPage: React.FC = () => {
         <div><h2>Propriétés</h2><p>Recherchez par nom de propriété ou propriétaire.</p></div>
         <div className="police-toolbar">
           <div className="police-search">
-            <Search size={14} />
+            <Icon name="search" size={14} />
             <input placeholder="Nom propriété ou propriétaire" value={query} onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') search(); }} />
           </div>
@@ -791,18 +761,18 @@ const PropertiesPage: React.FC = () => {
       </header>
       <div className="police-results">
         {loading && <div className="police-loading">Recherche…</div>}
-        {!loading && results.length === 0 && <EmptyState icon={<HomeIcon size={36} />} title="Aucun résultat" subtitle="Tapez un nom de propriété ou propriétaire." />}
+        {!loading && results.length === 0 && <EmptyState icon={<Icon name="home" size={36} />} title="Aucun résultat" subtitle="Tapez un nom de propriété ou propriétaire." />}
         {!loading && isPreview && results.length > 0 && <PreviewLabel text="Propriétés récentes" />}
         {results.map((p, i) => (
           <div key={p.name} className="police-result-card police-anim-in" style={{ animationDelay: `${i * 0.035}s` }}>
-            <div className="police-result-avatar"><HomeIcon size={18} /></div>
+            <div className="police-result-avatar"><Icon name="home" size={18} /></div>
             <div className="police-result-info">
               <strong>{p.label}</strong>
               <span>Propriétaire: {p.ownerName || p.owner || '—'} · ${p.price.toLocaleString()}</span>
             </div>
             {p.coords && (
               <button className="police-btn police-btn-secondary" onClick={() => post('policeTablet:setWaypoint', { x: p.coords!.x, y: p.coords!.y })}>
-                <MapPin size={12} /> GPS
+                <Icon name="location_on" size={12} /> GPS
               </button>
             )}
           </div>
@@ -846,7 +816,7 @@ const VehiclesPage: React.FC = () => {
         <div><h2>Véhicules</h2><p>Recherchez par plaque ou propriétaire.</p></div>
         <div className="police-toolbar">
           <div className="police-search">
-            <Search size={14} />
+            <Icon name="search" size={14} />
             <input placeholder="Plaque ou nom du propriétaire" value={query} onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') search(); }} />
           </div>
@@ -855,11 +825,11 @@ const VehiclesPage: React.FC = () => {
       </header>
       <div className="police-results">
         {loading && <div className="police-loading">Recherche…</div>}
-        {!loading && results.length === 0 && <EmptyState icon={<Car size={36} />} title="Aucun véhicule" subtitle="Tapez une plaque ou un nom de propriétaire." />}
+        {!loading && results.length === 0 && <EmptyState icon={<Icon name="directions_car" size={36} />} title="Aucun véhicule" subtitle="Tapez une plaque ou un nom de propriétaire." />}
         {!loading && isPreview && results.length > 0 && <PreviewLabel text="Véhicules récents" />}
         {results.map((v, i) => (
           <div key={v.plate} className="police-result-card police-anim-in" style={{ animationDelay: `${i * 0.035}s` }}>
-            <div className="police-result-avatar"><Car size={18} /></div>
+            <div className="police-result-avatar"><Icon name="directions_car" size={18} /></div>
             <div className="police-result-info">
               <strong>{v.label || v.vehicle}</strong>
               <span>Plaque <code>{v.plate}</code> · {v.ownerName || v.owner || '—'} · {v.state === 'out' ? 'En circulation' : 'Au garage'}</span>
@@ -914,7 +884,7 @@ const CasierPage: React.FC<{ penalCode: PenalCode; data: PoliceTabletData }> = (
         <header className="police-page-header">
           <div className="police-details-top">
             <button className="police-btn police-btn-ghost" onClick={() => { setSelected(null); setEntries([]); }}>
-              <ArrowLeft size={14} /> Retour
+              <Icon name="arrow_back" size={14} /> Retour
             </button>
             <div>
               <h2>Casier · {selected.firstname} {selected.lastname}</h2>
@@ -922,21 +892,21 @@ const CasierPage: React.FC<{ penalCode: PenalCode; data: PoliceTabletData }> = (
             </div>
           </div>
           <button className="police-btn police-btn-primary" onClick={() => setShowAdd(true)}>
-            <Plus size={14} /> Nouveau dossier
+            <Icon name="add" size={14} /> Nouveau dossier
           </button>
         </header>
 
         <div className="police-results">
           {loading && <div className="police-loading">Chargement…</div>}
           {!loading && entries.length === 0 && (
-            <EmptyState icon={<Scale size={36} />} title="Casier vierge" subtitle="Aucun antécédent n'a été enregistré." />
+            <EmptyState icon={<Icon name="balance" size={36} />} title="Casier vierge" subtitle="Aucun antécédent n'a été enregistré." />
           )}
           {entries.map(e => (
             <div key={e.id} className="police-casier-full">
               <CasierItem entry={e} />
               {data.isBoss && (
                 <button className="police-btn police-btn-danger police-btn-small" onClick={() => post('policeTablet:deleteCasier', { id: e.id })}>
-                  <Trash2 size={12} /> Supprimer
+                  <Icon name="delete" size={12} /> Supprimer
                 </button>
               )}
             </div>
@@ -961,7 +931,7 @@ const CasierPage: React.FC<{ penalCode: PenalCode; data: PoliceTabletData }> = (
         <div><h2>Casier judiciaire</h2><p>Recherchez un citoyen pour consulter ou enrichir son casier.</p></div>
         <div className="police-toolbar">
           <div className="police-search">
-            <Search size={14} />
+            <Icon name="search" size={14} />
             <input placeholder="Prénom ou nom" value={query} onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') search(); }} />
           </div>
@@ -970,16 +940,16 @@ const CasierPage: React.FC<{ penalCode: PenalCode; data: PoliceTabletData }> = (
       </header>
       <div className="police-results">
         {loading && <div className="police-loading">Recherche…</div>}
-        {!loading && searched && results.length === 0 && <EmptyState icon={<Scale size={36} />} title="Aucun résultat" subtitle="Tapez un nom pour consulter un casier." />}
-        {!loading && !searched && recent.length === 0 && <EmptyState icon={<Scale size={36} />} title="Aucun dossier récent" subtitle="Recherchez un citoyen pour consulter son casier." />}
+        {!loading && searched && results.length === 0 && <EmptyState icon={<Icon name="balance" size={36} />} title="Aucun résultat" subtitle="Tapez un nom pour consulter un casier." />}
+        {!loading && !searched && recent.length === 0 && <EmptyState icon={<Icon name="balance" size={36} />} title="Aucun dossier récent" subtitle="Recherchez un citoyen pour consulter son casier." />}
         {!loading && searched && results.map((r, i) => (
           <button key={r.identifier} className="police-result-card police-anim-in" style={{ animationDelay: `${i * 0.035}s` }} onClick={() => loadCasier(r)}>
-            <div className="police-result-avatar"><Scale size={18} /></div>
+            <div className="police-result-avatar"><Icon name="balance" size={18} /></div>
             <div className="police-result-info">
               <strong>{r.firstname} {r.lastname}</strong>
               <span>ID: {r.idunique}</span>
             </div>
-            <ChevronRight size={14} className="police-result-arrow" />
+            <Icon name="chevron_right" size={14} className="police-result-arrow" />
           </button>
         ))}
         {!loading && !searched && recent.length > 0 && <PreviewLabel text="Derniers dossiers" />}
@@ -993,7 +963,7 @@ const CasierPage: React.FC<{ penalCode: PenalCode; data: PoliceTabletData }> = (
               lastname: (e.targetName || '').split(' ').slice(1).join(' '), bank: 0, job: '', jobGrade: 0, sex: 'm', dateofbirth: '', phone: '',
             })}
           >
-            <div className="police-result-avatar"><Scale size={18} /></div>
+            <div className="police-result-avatar"><Icon name="balance" size={18} /></div>
             <div className="police-result-info">
               <strong>{e.targetName || 'Inconnu'}</strong>
               <span>Agent #{e.agentMatricule} · {new Date(e.createdAt).toLocaleDateString('fr-FR')}</span>
@@ -1051,7 +1021,7 @@ const PenalCodePage: React.FC<{ penalCode: PenalCode; canEdit: boolean }> = ({ p
         </div>
         {canEdit && (
           <button className="police-btn police-btn-primary" onClick={() => setCreating(true)} disabled={!activeCat}>
-            <Plus size={14} /> Nouvelle infraction
+            <Icon name="add" size={14} /> Nouvelle infraction
           </button>
         )}
       </header>
@@ -1062,7 +1032,7 @@ const PenalCodePage: React.FC<{ penalCode: PenalCode; canEdit: boolean }> = ({ p
             <span>Catégories</span>
             {canEdit && (
               <button className="police-icon-btn" onClick={() => setShowNewCat(v => !v)} title="Nouvelle catégorie">
-                <FolderPlus size={14} />
+                <Icon name="create_new_folder" size={14} />
               </button>
             )}
           </div>
@@ -1073,8 +1043,8 @@ const PenalCodePage: React.FC<{ penalCode: PenalCode; canEdit: boolean }> = ({ p
                 value={newCatName} onChange={e => setNewCatName(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && handleCreateCat()}
               />
-              <button className="police-icon-btn" onClick={handleCreateCat}><Save size={12} /></button>
-              <button className="police-icon-btn" onClick={() => { setShowNewCat(false); setNewCatName(''); }}><X size={12} /></button>
+              <button className="police-icon-btn" onClick={handleCreateCat}><Icon name="save" size={12} /></button>
+              <button className="police-icon-btn" onClick={() => { setShowNewCat(false); setNewCatName(''); }}><Icon name="close" size={12} /></button>
             </div>
           )}
           {categories.length === 0 && !showNewCat && (
@@ -1103,7 +1073,7 @@ const PenalCodePage: React.FC<{ penalCode: PenalCode; canEdit: boolean }> = ({ p
                   <span>{penalCode[activeCat]?.length || 0} infractions</span>
                 </div>
                 <div className="police-search police-penal-search">
-                  <Search size={14} />
+                  <Icon name="search" size={14} />
                   <input
                     placeholder="Rechercher une infraction…"
                     value={search} onChange={e => setSearch(e.target.value)}
@@ -1114,7 +1084,7 @@ const PenalCodePage: React.FC<{ penalCode: PenalCode; canEdit: boolean }> = ({ p
               <div className="police-penal-grid">
                 {offenses.length === 0 ? (
                   <EmptyState
-                    icon={<BookOpen size={28} />}
+                    icon={<Icon name="menu_book" size={28} />}
                     title="Aucune infraction"
                     subtitle={search ? "Aucun résultat pour cette recherche." : "Cliquez sur « Nouvelle infraction » pour en ajouter une."}
                   />
@@ -1129,8 +1099,8 @@ const PenalCodePage: React.FC<{ penalCode: PenalCode; canEdit: boolean }> = ({ p
                     </div>
                     {canEdit && (
                       <div className="police-penal-card-actions">
-                        <button className="police-icon-btn" onClick={() => setEditing(o)}><Edit2 size={12} /></button>
-                        <button className="police-icon-btn police-icon-danger" onClick={() => post('policeTablet:deletePenal', { id: o.id })}><Trash2 size={12} /></button>
+                        <button className="police-icon-btn" onClick={() => setEditing(o)}><Icon name="edit" size={12} /></button>
+                        <button className="police-icon-btn police-icon-danger" onClick={() => post('policeTablet:deletePenal', { id: o.id })}><Icon name="delete" size={12} /></button>
                       </div>
                     )}
                   </article>
@@ -1139,7 +1109,7 @@ const PenalCodePage: React.FC<{ penalCode: PenalCode; canEdit: boolean }> = ({ p
             </>
           ) : (
             <EmptyState
-              icon={<BookOpen size={28} />}
+              icon={<Icon name="menu_book" size={28} />}
               title="Sélectionnez une catégorie"
               subtitle="Choisissez ou créez une catégorie pour gérer les infractions."
             />
@@ -1179,48 +1149,50 @@ const PenalEditModal: React.FC<{
   };
 
   return (
-    <div className="police-modal-overlay" onClick={onClose}>
-      <div className="police-modal police-modal-edit" onClick={e => e.stopPropagation()}>
-        <header className="police-modal-head">
-          <div>
-            <span className="police-eyebrow">{isEdit ? 'Modification' : 'Création'}</span>
-            <h3>{isEdit ? 'Modifier l\'infraction' : 'Nouvelle infraction'}</h3>
-          </div>
-          <button className="police-icon-btn" onClick={onClose}><X size={14} /></button>
-        </header>
+    <ModalPortal>
+      <div className="police-modal-overlay" onClick={onClose}>
+        <div className="police-modal police-modal-edit" onClick={e => e.stopPropagation()}>
+          <header className="police-modal-head">
+            <div>
+              <span className="police-eyebrow">{isEdit ? 'Modification' : 'Création'}</span>
+              <h3>{isEdit ? 'Modifier l\'infraction' : 'Nouvelle infraction'}</h3>
+            </div>
+            <button className="police-icon-btn" onClick={onClose}><Icon name="close" size={14} /></button>
+          </header>
 
-        <div className="police-modal-form">
-          <label>
-            <span>Catégorie</span>
-            <input list="penal-cats" value={cat} onChange={e => setCat(e.target.value)} />
-            <datalist id="penal-cats">
-              {categories.map(c => <option key={c} value={c} />)}
-            </datalist>
-          </label>
-          <label>
-            <span>Libellé</span>
-            <input autoFocus value={label} onChange={e => setLabel(e.target.value)} placeholder="Ex: Excès de vitesse" />
-          </label>
-          <div className="police-modal-form-row">
+          <div className="police-modal-form">
             <label>
-              <span>Amende ($)</span>
-              <input type="number" value={price} onChange={e => setPrice(e.target.value)} />
+              <span>Catégorie</span>
+              <input list="penal-cats" value={cat} onChange={e => setCat(e.target.value)} />
+              <datalist id="penal-cats">
+                {categories.map(c => <option key={c} value={c} />)}
+              </datalist>
             </label>
             <label>
-              <span>Prison (s)</span>
-              <input type="number" value={jail} onChange={e => setJail(e.target.value)} />
+              <span>Libellé</span>
+              <input autoFocus value={label} onChange={e => setLabel(e.target.value)} placeholder="Ex: Excès de vitesse" />
             </label>
+            <div className="police-modal-form-row">
+              <label>
+                <span>Amende ($)</span>
+                <input type="number" value={price} onChange={e => setPrice(e.target.value)} />
+              </label>
+              <label>
+                <span>Prison (s)</span>
+                <input type="number" value={jail} onChange={e => setJail(e.target.value)} />
+              </label>
+            </div>
           </div>
+
+          <footer className="police-modal-foot">
+            <button className="police-btn" onClick={onClose}>Annuler</button>
+            <button className="police-btn police-btn-primary" onClick={save}>
+              <Icon name="save" size={13} /> {isEdit ? 'Enregistrer' : 'Créer'}
+            </button>
+          </footer>
         </div>
-
-        <footer className="police-modal-foot">
-          <button className="police-btn" onClick={onClose}>Annuler</button>
-          <button className="police-btn police-btn-primary" onClick={save}>
-            <Save size={13} /> {isEdit ? 'Enregistrer' : 'Créer'}
-          </button>
-        </footer>
       </div>
-    </div>
+    </ModalPortal>
   );
 };
 
@@ -1255,20 +1227,20 @@ const RadioCodesPage: React.FC<{ radioCodes: RadioCode[]; canEdit: boolean }> = 
         </div>
         {canEdit && (
           <button className="police-btn police-btn-primary" onClick={() => setCreating(true)}>
-            <Plus size={14} /> Nouveau code
+            <Icon name="add" size={14} /> Nouveau code
           </button>
         )}
       </header>
 
       <div className="police-radio-toolbar">
         <div className="police-search police-radio-search">
-          <Search size={14} />
+          <Icon name="search" size={14} />
           <input placeholder="Rechercher un code ou libellé…" value={search} onChange={e => setSearch(e.target.value)} />
         </div>
         <div className="police-radio-filters">
           <button className={filter === 'all' ? 'active' : ''} onClick={() => setFilter('all')}>Tous</button>
           <button className={filter === 'urgent' ? 'active' : ''} onClick={() => setFilter('urgent')}>
-            <AlertOctagon size={11} /> Prioritaires
+            <Icon name="report" size={11} /> Prioritaires
           </button>
           <button className={filter === 'normal' ? 'active' : ''} onClick={() => setFilter('normal')}>Standards</button>
         </div>
@@ -1277,7 +1249,7 @@ const RadioCodesPage: React.FC<{ radioCodes: RadioCode[]; canEdit: boolean }> = 
       <div className="police-radio-grid">
         {filtered.length === 0 ? (
           <EmptyState
-            icon={<Radio size={28} />}
+            icon={<Icon name="radio" size={28} />}
             title="Aucun code"
             subtitle={search || filter !== 'all' ? "Aucun résultat avec ces filtres." : "Ajoutez un premier code radio."}
           />
@@ -1286,12 +1258,12 @@ const RadioCodesPage: React.FC<{ radioCodes: RadioCode[]; canEdit: boolean }> = 
             <div className="police-radio-tag">{rc.code}</div>
             <div className="police-radio-card-body">
               <strong>{rc.label}</strong>
-              {rc.priority === 1 && <span className="police-radio-badge"><AlertOctagon size={10} /> Prioritaire</span>}
+              {rc.priority === 1 && <span className="police-radio-badge"><Icon name="report" size={10} /> Prioritaire</span>}
             </div>
             {canEdit && (
               <div className="police-radio-card-actions">
-                <button className="police-icon-btn" onClick={() => setEditing(rc)}><Edit2 size={12} /></button>
-                <button className="police-icon-btn police-icon-danger" onClick={() => post('policeTablet:deleteRadio', { id: rc.id })}><Trash2 size={12} /></button>
+                <button className="police-icon-btn" onClick={() => setEditing(rc)}><Icon name="edit" size={12} /></button>
+                <button className="police-icon-btn police-icon-danger" onClick={() => post('policeTablet:deleteRadio', { id: rc.id })}><Icon name="delete" size={12} /></button>
               </div>
             )}
           </article>
@@ -1325,45 +1297,47 @@ const RadioEditModal: React.FC<{ code: RadioCode | null; onClose: () => void }> 
   };
 
   return (
-    <div className="police-modal-overlay" onClick={onClose}>
-      <div className="police-modal police-modal-edit" onClick={e => e.stopPropagation()}>
-        <header className="police-modal-head">
-          <div>
-            <span className="police-eyebrow">{isEdit ? 'Modification' : 'Création'}</span>
-            <h3>{isEdit ? 'Modifier le code radio' : 'Nouveau code radio'}</h3>
+    <ModalPortal>
+      <div className="police-modal-overlay" onClick={onClose}>
+        <div className="police-modal police-modal-edit" onClick={e => e.stopPropagation()}>
+          <header className="police-modal-head">
+            <div>
+              <span className="police-eyebrow">{isEdit ? 'Modification' : 'Création'}</span>
+              <h3>{isEdit ? 'Modifier le code radio' : 'Nouveau code radio'}</h3>
+            </div>
+            <button className="police-icon-btn" onClick={onClose}><Icon name="close" size={14} /></button>
+          </header>
+
+          <div className="police-modal-form">
+            <label>
+              <span>Code</span>
+              <input autoFocus value={codeStr} onChange={e => setCodeStr(e.target.value)} placeholder="10-1" />
+            </label>
+            <label>
+              <span>Libellé</span>
+              <input value={label} onChange={e => setLabel(e.target.value)} placeholder="Ex: Mauvaise réception radio" />
+            </label>
+            <label className="police-modal-toggle">
+              <span>Prioritaire</span>
+              <button
+                className={`police-toggle ${priority === 1 ? 'on' : ''}`}
+                onClick={() => setPriority(p => p === 1 ? 0 : 1)}
+                type="button"
+              >
+                <div className="police-toggle-dot" />
+              </button>
+            </label>
           </div>
-          <button className="police-icon-btn" onClick={onClose}><X size={14} /></button>
-        </header>
 
-        <div className="police-modal-form">
-          <label>
-            <span>Code</span>
-            <input autoFocus value={codeStr} onChange={e => setCodeStr(e.target.value)} placeholder="10-1" />
-          </label>
-          <label>
-            <span>Libellé</span>
-            <input value={label} onChange={e => setLabel(e.target.value)} placeholder="Ex: Mauvaise réception radio" />
-          </label>
-          <label className="police-modal-toggle">
-            <span>Prioritaire</span>
-            <button
-              className={`police-toggle ${priority === 1 ? 'on' : ''}`}
-              onClick={() => setPriority(p => p === 1 ? 0 : 1)}
-              type="button"
-            >
-              <div className="police-toggle-dot" />
+          <footer className="police-modal-foot">
+            <button className="police-btn" onClick={onClose}>Annuler</button>
+            <button className="police-btn police-btn-primary" onClick={save}>
+              <Icon name="save" size={13} /> {isEdit ? 'Enregistrer' : 'Créer'}
             </button>
-          </label>
+          </footer>
         </div>
-
-        <footer className="police-modal-foot">
-          <button className="police-btn" onClick={onClose}>Annuler</button>
-          <button className="police-btn police-btn-primary" onClick={save}>
-            <Save size={13} /> {isEdit ? 'Enregistrer' : 'Créer'}
-          </button>
-        </footer>
       </div>
-    </div>
+    </ModalPortal>
   );
 };
 

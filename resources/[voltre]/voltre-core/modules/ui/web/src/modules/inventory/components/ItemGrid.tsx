@@ -1,11 +1,11 @@
 import React, { useState, useCallback } from 'react';
-import { Backpack, Weight, ArrowDownToLine } from 'lucide-react';
 import { InventoryItem, BagInfoMap, BackpackPreview, isBagItem, getBagMaxWeight } from '../types';
 import { getItemImageSrc, handleImgError, isLicenseItem, LICENSE_TYPE_LABELS, LICENSE_CATEGORY_LABELS, isKevlarItem, KEVLAR_TYPE_LABELS, KEVLAR_TYPE_COLORS, getKevlarDurability, getKevlarProtection } from './utils';
 import SmartTooltip from './SmartTooltip';
 import { cacheImg } from '@shared/cacheVersion';
 import { soundManager } from '@core/SoundManager';
 
+import { Icon } from '@/kit';
 export interface ItemGridProps {
   /** Unique identifier for this grid as a drag source/drop target (e.g. 'left', 'right', 'backpack') */
   id: string;
@@ -135,7 +135,7 @@ const ItemGrid: React.FC<ItemGridProps> = ({
           {item.count > 1 && <span className="ni-item-count">{item.count}</span>}
           {bag && (
             <div className="ni-bag-badge">
-              <Backpack size={10} />
+              <Icon name="backpack" size={10} />
             </div>
           )}
           {bag && (
@@ -182,11 +182,11 @@ const ItemGrid: React.FC<ItemGridProps> = ({
           {preview && (
             <>
               <div className="ni-bag-preview-title">
-                <Backpack size={12} /> {item.label || 'Sac'}
+                <Icon name="backpack" size={12} /> {item.label || 'Sac'}
                 {isEquippedBag && <span className="ni-bag-preview-equipped">Équipé</span>}
               </div>
               <div className="ni-bag-preview-weight">
-                <Weight size={11} /> {preview.weight.toFixed(1)} / {bagMaxW} kg
+                <Icon name="weight" size={11} /> {preview.weight.toFixed(1)} / {bagMaxW} kg
               </div>
               <div className="ni-bag-preview-stats">
                 {preview.itemCount > 0 && <span>{preview.itemCount} objet{preview.itemCount > 1 ? 's' : ''}</span>}
@@ -320,7 +320,7 @@ const ItemGrid: React.FC<ItemGridProps> = ({
       {isDropTarget && (
         <div className="ni-drop-indicator">
           <div className="ni-drop-indicator-content">
-            <ArrowDownToLine size={24} />
+            <Icon name="download" size={24} />
             <span>Déposer ici</span>
           </div>
         </div>

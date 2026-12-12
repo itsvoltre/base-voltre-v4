@@ -1,0 +1,204 @@
+/* Généré par refonte-ui/outils/neutralise.py depuis Shop.css — surcharge DA Voltre (11/12/2026). Retouches à la main en bas du fichier. */
+
+#root .shop-vignette {
+  background: var(--vt-surface);
+}
+
+#root .shop-container,
+#root .shop-cart-panel {
+  background: var(--vt-surface);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#root .shop-banner-close:hover {
+  background: var(--vt-surface-hover);
+}
+
+#root .shop-brand-sep {
+  background: var(--vt-surface);
+  box-shadow: none;
+}
+
+#root .shop-back-btn {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+#root .shop-icon-btn {
+  border-color: transparent;
+}
+
+#root .shop-search {
+  border-color: transparent;
+}
+
+#root .shop-search:focus-within {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#root .shop-search input {
+  font-family: var(--vt-font);
+}
+
+#root .shop-bento-card {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+#root .shop-bento-card:hover {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#root .shop-bento-card.in-cart {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#root .shop-bento-badge {
+  background: var(--vt-surface);
+  box-shadow: none;
+}
+
+#root .shop-section-value {
+  color: var(--vt-text);
+}
+
+#root .shop-items-grid {
+  border-color: transparent;
+}
+
+#root .shop-item-card {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+#root .shop-item-card:hover {
+  border-color: transparent;
+}
+
+#root .shop-item-card.in-cart {
+  border-color: transparent;
+}
+
+#root .shop-item-card.active {
+  border-color: transparent;
+  background: var(--vt-accent);
+  box-shadow: none;
+  color: var(--vt-on-accent);
+}
+
+#root .shop-item-price {
+  color: var(--vt-text);
+}
+
+#root .shop-item-check {
+  background: var(--vt-surface);
+  box-shadow: none;
+}
+
+#root .shop-item-cart-badge {
+  background: var(--vt-surface);
+  border-color: transparent;
+}
+
+#root .shop-item-bag-info {
+  background: var(--vt-surface);
+}
+
+#root .shop-bag-weapon {
+  color: var(--vt-text);
+}
+
+#root .shop-stepper-btn {
+  border-color: transparent;
+}
+
+#root .shop-stepper-btn:hover:not(:disabled) {
+  background: var(--vt-surface-hover);
+  border-color: transparent;
+}
+
+#root .shop-stepper-display {
+  border-color: transparent;
+}
+
+#root .shop-add-bar {
+  border-top-color: transparent;
+}
+
+#root .shop-add-btn {
+  border-color: transparent;
+  background: var(--vt-surface);
+  font-family: var(--vt-font);
+}
+
+#root .shop-add-btn:hover:not(:disabled) {
+  background: var(--vt-surface-hover);
+  box-shadow: none;
+}
+
+#root .shop-add-btn:disabled {
+  border-color: transparent;
+}
+
+#root .shop-cart-item-total {
+  color: var(--vt-text);
+}
+
+#root .shop-cart-footer {
+  border-top-color: transparent;
+}
+
+#root .shop-cart-total-amount {
+  color: var(--vt-text);
+}
+
+#root .shop-pay-btn {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+#root .shop-pay-btn:hover:not(:disabled) {
+  background: var(--vt-surface-hover);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#root .shop-rotation-hint {
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--vt-on-accent);
+}
+
+#root .shop-notification {
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--vt-on-accent);
+}
+
+#root .shop-notification.success svg {
+  color: var(--vt-text);
+}
+
+#root .shop-modal {
+  background: rgba(0, 0, 0, 0.85);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#root .shop-form-input {
+  border-color: transparent;
+  font-family: var(--vt-font);
+}
+
+#root .shop-form-input::placeholder {
+  font-family: var(--vt-font);
+}
+
+#root .shop-form-input:focus {
+  border-color: transparent;
+  box-shadow: none;
+}

@@ -1,0 +1,246 @@
+/* ATM v3 — DA du 11/12/2026 (refonte-ui/DA-VOLTRE.md).
+   ATMV3.gen.css est produit par refonte-ui/outils/neutralise.py (ne pas le retoucher) ;
+   les retouches à la main sont ici. Le distributeur garde sa forme (machine au
+   centre), dans l'esprit de la banque : montants en blanc, bouton principal en accent.
+   La machine est écrite en px et suit l'écran par zoom (useScreenScale) :
+   à l'intérieur, --vt-u vaut 1 px pour que les icônes du kit ne soient pas agrandies deux fois. */
+
+/* ---- Fond et entrée : fondu et léger zoom, jamais de glissement ---- */
+#root .atm-overlay {
+  background: rgba(0, 0, 0, 0.62);
+  font-family: var(--vt-font);
+  animation: atmV3FadeIn var(--vt-t-in) var(--vt-ease);
+}
+#root .atm-overlay.atm-hiding { animation: atmV3FadeOut 0.28s var(--vt-ease) forwards; }
+@keyframes atmV3FadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes atmV3FadeOut { from { opacity: 1; } to { opacity: 0; } }
+
+#root .atm-machine {
+  --vt-u: 1px;
+  width: 460px;
+  padding: 18px;
+  gap: 14px;
+  background: var(--vt-panel);
+  border: 0;
+  border-radius: 22px;
+  animation: atmV3In var(--vt-t-in) var(--vt-ease) backwards;
+}
+@keyframes atmV3In { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: none; } }
+#root .atm-hiding .atm-machine { animation: atmV3Out 0.28s var(--vt-ease) forwards; }
+@keyframes atmV3Out { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(1.02); } }
+
+/* ---- Bandeau du haut : nom de la banque, numéro du distributeur ---- */
+#root .atm-bezel-top { padding: 2px 4px 0; border: 0; }
+#root .atm-brand {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--vt-text);
+}
+#root .atm-brand-dot,
+#root .atm-led { display: none; }
+#root .atm-bezel-info {
+  font-family: var(--vt-font);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--vt-text-3);
+}
+
+/* ---- Écran : surface claire posée dans le panneau, sans effet ---- */
+#root .atm-screen {
+  min-height: 540px;
+  padding: 22px;
+  background: var(--vt-surface);
+  border: 0;
+  border-radius: 16px;
+  box-shadow: none;
+}
+#root .atm-screen-scanline,
+#root .atm-screen-glow { display: none; }
+#root .atm-view { animation: atmV3View 0.3s var(--vt-ease) backwards; }
+@keyframes atmV3View { from { opacity: 0; } to { opacity: 1; } }
+
+/* Petits titres d'écran : libellé gris, sans majuscules forcées */
+#root .atm-screen-header {
+  padding-bottom: 0;
+  border: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--vt-text-3);
+}
+#root .atm-screen-header .vt-icon { font-size: 16px; color: var(--vt-text-3); }
+
+/* ---- Chargement ---- */
+#root .atm-spinner { color: var(--vt-text); }
+#root .atm-boot-text,
+#root .atm-processing-text { font-size: 14px; font-weight: 600; letter-spacing: 0; color: var(--vt-text-2); }
+#root .atm-card-hint { font-size: 12px; letter-spacing: 1px; color: var(--vt-text-4); }
+
+/* ---- Code : ronds vides en surface, remplis en blanc ---- */
+#root .atm-pin-title { font-size: 18px; font-weight: 800; }
+#root .atm-pin-dot { width: 16px; height: 16px; border: 0; background: var(--vt-surface-sel); }
+#root .atm-pin-dot.filled { background: var(--vt-text); box-shadow: none; }
+#root .atm-pin-dot.error { background: var(--vt-danger); }
+
+#root .atm-error,
+#root .atm-warning {
+  border: 0;
+  border-radius: 12px;
+  font-size: 12px;
+}
+#root .atm-error { background: var(--vt-surface); color: var(--vt-danger); }
+/* Pas de code défini : une information, pas une alerte */
+#root .atm-warning { background: var(--vt-surface); color: var(--vt-text-2); }
+
+/* ---- Pavé numérique ---- */
+#root .atm-keypad { gap: 8px; }
+#root .atm-key {
+  height: 50px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--vt-surface);
+  color: var(--vt-text);
+  font-size: 20px;
+  font-weight: 700;
+  transition: background var(--vt-t-hover) ease-in-out, transform var(--vt-t-hover) ease-in-out;
+}
+#root .atm-key:hover { background: var(--vt-surface-hover); }
+#root .atm-key:active { background: var(--vt-surface-sel); color: var(--vt-text); transform: scale(0.97); }
+#root .atm-key-action { background: transparent; font-size: 13px; letter-spacing: 0; color: var(--vt-text-3); }
+#root .atm-key-action .vt-icon { font-size: 20px; }
+
+/* ---- Accueil : solde en grand, en blanc ---- */
+#root .atm-balance-block { padding: 8px 0 6px; border: 0; }
+#root .atm-balance-label { font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--vt-text-3); }
+#root .atm-balance-amount { margin: 6px 0 4px; font-size: 42px; font-weight: 800; letter-spacing: -0.02em; color: var(--vt-text); }
+#root .atm-balance-iban { font-size: 12px; font-weight: 600; letter-spacing: 1px; color: var(--vt-text-4); }
+
+#root .atm-actions { gap: 8px; }
+#root .atm-action {
+  gap: 12px;
+  padding: 14px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--vt-surface);
+  transition: background var(--vt-t-hover) ease-in-out;
+}
+#root .atm-action:hover { background: var(--vt-surface-hover); transform: none; }
+#root .atm-action .vt-icon,
+#root .atm-action-primary .vt-icon,
+#root .atm-action-exit .vt-icon { font-size: 22px; color: var(--vt-text); }
+#root .atm-action div span { font-size: 14px; font-weight: 700; }
+#root .atm-action div small { font-size: 11px; color: var(--vt-text-3); }
+#root .atm-action-exit:hover { background: var(--vt-surface-hover); }
+
+#root .atm-recent {
+  gap: 8px;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--vt-surface);
+}
+#root .atm-recent-title { font-size: 12px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--vt-text-3); }
+#root .atm-recent-row { font-size: 13px; }
+#root .atm-recent-title-text { color: var(--vt-text-2); }
+#root .atm-recent-amount { font-weight: 800; }
+#root .atm-recent-amount.income { color: var(--vt-text); }
+#root .atm-recent-amount.expense { color: var(--vt-text-3); }
+
+/* ---- Retrait / dépôt ---- */
+#root .atm-back {
+  height: 30px;
+  padding: 0 12px 0 6px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--vt-surface);
+  color: var(--vt-text-2);
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+#root .atm-back .vt-icon { font-size: 18px; }
+#root .atm-back:hover { background: var(--vt-surface-hover); color: var(--vt-text); }
+
+#root .atm-amount-display { padding: 14px; border: 0; border-radius: 16px; background: var(--vt-surface); }
+#root .atm-amount-label { font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--vt-text-3); }
+#root .atm-amount-value { font-size: 36px; font-weight: 800; letter-spacing: -0.02em; color: var(--vt-text); }
+#root .atm-amount-sub { font-size: 12px; color: var(--vt-text-3); }
+
+#root .atm-quick { gap: 6px; }
+#root .atm-quick-btn {
+  height: 34px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--vt-surface);
+  color: var(--vt-text-2);
+  font-size: 13px;
+  transition: background var(--vt-t-hover) ease-in-out;
+}
+#root .atm-quick-btn:hover { background: var(--vt-surface-hover); color: var(--vt-text); }
+
+/* Valider : le bouton principal, en accent, à sa taille */
+#root .atm-confirm {
+  align-self: center;
+  min-width: 180px;
+  height: 44px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--vt-accent);
+  color: var(--vt-on-accent);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: none;
+  transition: opacity var(--vt-t-hover) ease-in-out;
+}
+#root .atm-confirm .vt-icon { font-size: 20px; }
+#root .atm-confirm:hover:not(:disabled) { background: var(--vt-accent); color: var(--vt-on-accent); opacity: 0.88; }
+
+/* ---- Dépenses : total en blanc, barres en accent ---- */
+#root .atm-spending-total { padding: 14px 16px; border: 0; border-radius: 16px; background: var(--vt-surface); }
+#root .atm-spending-total-label { font-size: 12px; letter-spacing: 0; text-transform: none; color: var(--vt-text-3); }
+#root .atm-spending-total-value { font-size: 22px; color: var(--vt-text); }
+#root .atm-chart { height: 240px; padding: 14px 12px 12px; border: 0; border-radius: 16px; background: var(--vt-surface); }
+#root .atm-chart-value { height: 13px; font-size: 11px; color: var(--vt-text-2); }
+#root .atm-chart-track { background: var(--vt-surface); border-radius: 8px; }
+#root .atm-chart-fill { background: var(--vt-accent); border-radius: 8px; }
+#root .atm-chart-label { font-size: 11px; letter-spacing: 0; color: var(--vt-text-3); }
+
+/* ---- Succès ---- */
+#root .atm-success-icon {
+  border: 0;
+  background: var(--vt-surface-hover);
+  color: var(--vt-text);
+}
+#root .atm-success-icon .vt-icon { font-size: 40px; }
+#root .atm-success-title { font-size: 18px; font-weight: 800; }
+#root .atm-success-amount { font-size: 36px; font-weight: 800; color: var(--vt-text); }
+#root .atm-success-hint { font-size: 13px; color: var(--vt-text-3); }
+
+/* ---- Bas de la machine : fentes carte et billets ---- */
+#root .atm-bezel-bottom { padding: 2px 4px 0; }
+#root .atm-slot-line { height: 5px; border: 0; background: var(--vt-surface-hover); }
+#root .atm-slot span { font-size: 10px; letter-spacing: 1px; color: var(--vt-text-4); }
+
+/* ---- Message de retour ---- */
+#root .atm-toast {
+  bottom: 54px;
+  gap: 10px;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.85);
+  color: var(--vt-text);
+  font-size: 13px;
+}
+#root .atm-toast .vt-icon { font-size: 18px; }
+#root .atm-toast.success { background: rgba(0, 0, 0, 0.85); color: var(--vt-text); }
+#root .atm-toast.error { background: rgba(0, 0, 0, 0.85); color: var(--vt-text); }
+#root .atm-toast.error .vt-icon { color: var(--vt-danger); }

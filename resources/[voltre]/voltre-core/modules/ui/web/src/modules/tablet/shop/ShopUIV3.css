@@ -1,0 +1,104 @@
+/* Magasin v3 — dans le cadre commun (kit/TabletShell). DA du 11/12/2026.
+   ShopUIV3.gen.css est produit par refonte-ui/outils/neutralise.py (ne pas le retoucher) ;
+   les retouches à la main sont ici. Elles visent .shopui-v3 et pas .vt-tablet :
+   l'agence immobilière (realtor) réutilise les classes shopui-* dans son propre cadre. */
+
+.vt-tablet.shopui-v3 {
+  --bg-secondary: var(--vt-surface);
+  --bg-tertiary: var(--vt-surface-hover);
+  --text-primary: var(--vt-text);
+  --text-secondary: var(--vt-text-2);
+  --text-tertiary: var(--vt-text-3);
+}
+.shopui-v3 .shopui-v3-legacy { font-family: var(--vt-font); color: var(--vt-text); }
+.shopui-v3 .shopui-content { padding: 0; gap: 16px; overflow: visible; }
+
+/* Le titre de la page est dans l'en-tête du cadre */
+.shopui-v3 :is(.shopui-content-header-info h2, .shopui-section-header h2) { display: none; }
+.shopui-v3 :is(.shopui-content-header-info p, .shopui-section-header p) { margin: 0; color: var(--vt-text-3); }
+
+/* Argent du joueur, à droite du titre */
+.shopui-v3 .shopui-v3-money { display: flex; gap: calc(var(--vt-u) * 26); }
+.shopui-v3 .shopui-v3-money > div { display: flex; flex-direction: column; align-items: flex-end; gap: calc(var(--vt-u) * 4); }
+.shopui-v3 .shopui-v3-money span { display: flex; align-items: center; gap: calc(var(--vt-u) * 6); font-size: var(--vt-fs-label); font-weight: 600; color: var(--vt-text-3); }
+.shopui-v3 .shopui-v3-money b { font-size: calc(var(--vt-u) * 24); font-weight: 800; }
+
+/* Recherche */
+.shopui-v3 .shopui-search { background: var(--vt-surface); border: 0; border-radius: 12px; }
+.shopui-v3 .shopui-search:focus-within { background: var(--vt-surface-hover); }
+.shopui-v3 .shopui-search input { background: transparent !important; }
+
+/* Cases d'articles : surface blanche, image gardée sans cadre */
+.shopui-v3 .shopui-item-card { border: 0; border-radius: 16px; background: var(--vt-surface); box-shadow: none; }
+.shopui-v3 .shopui-item-card:hover { background: var(--vt-surface-hover); border-color: transparent; transform: none; box-shadow: none; }
+.shopui-v3 :is(.shopui-item-image, .shopui-cart-item-image, .shopui-repair-card-image) { background: transparent; border: 0; }
+.shopui-v3 .shopui-item-price { color: var(--vt-text); font-weight: 800; }
+.shopui-v3 .shopui-item-add-btn { border: 0; border-radius: 10px; background: var(--vt-surface-hover); color: var(--vt-text); }
+.shopui-v3 .shopui-item-add-btn:hover { background: var(--vt-surface-sel); color: var(--vt-text); }
+/* Article déjà au panier : élément choisi, en accent */
+.shopui-v3 .shopui-item-add-btn.in-cart,
+.shopui-v3 .shopui-item-add-btn.in-cart:hover { background: var(--vt-accent); color: var(--vt-on-accent) !important; font-weight: 700; }
+
+/* Panier */
+.shopui-v3 .shopui-cart-view { height: auto; }
+.shopui-v3 .shopui-cart-header { margin-bottom: 12px; }
+.shopui-v3 .shopui-section-header-icon { display: none; }
+.shopui-v3 .shopui-cart-item { border: 0; border-radius: 14px; background: var(--vt-surface); }
+.shopui-v3 .shopui-cart-item:hover { background: var(--vt-surface-hover); }
+.shopui-v3 .shopui-cart-item-total { color: var(--vt-text); }
+.shopui-v3 .shopui-cart-item-quantity button { background: var(--vt-surface-hover); border: 0; color: var(--vt-text); }
+.shopui-v3 .shopui-cart-item-remove { background: var(--vt-surface-hover); border: 0; color: var(--vt-text-2); }
+.shopui-v3 .shopui-cart-item-remove:hover { color: var(--vt-danger); background: var(--vt-surface-sel); }
+.shopui-v3 .shopui-cart-footer { border-top: 0; }
+.shopui-v3 .shopui-cart-total-amount { color: var(--vt-text); }
+.shopui-v3 .shopui-cart-total { background: var(--vt-surface); border-radius: 14px; }
+.shopui-v3 :is(.shopui-cart-total span:first-child, .shopui-cart-payment-title) {
+  color: var(--vt-text-3);
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.shopui-v3 .shopui-cart-payment-buttons { justify-content: flex-start; }
+/* Payer : l'action de la page, en accent, à sa taille */
+.shopui-v3 .shopui-pay-btn {
+  flex: 0 0 auto;
+  min-width: 200px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--vt-accent);
+  color: var(--vt-on-accent);
+}
+.shopui-v3 .shopui-pay-btn:hover:not(:disabled),
+.shopui-v3 .shopui-pay-btn.cash:hover:not(:disabled),
+.shopui-v3 .shopui-pay-btn.bank:hover:not(:disabled) { background: var(--vt-accent); color: var(--vt-on-accent); opacity: 0.88; }
+.shopui-v3 .shopui-pay-btn div span { font-weight: 700; }
+.shopui-v3 .shopui-pay-btn div small,
+.shopui-v3 .shopui-pay-btn .vt-icon { color: var(--vt-on-accent); }
+.shopui-v3 .shopui-pay-btn:disabled { background: var(--vt-surface); color: var(--vt-text-3); opacity: 1; }
+.shopui-v3 .shopui-pay-btn:disabled :is(div small, .vt-icon) { color: var(--vt-text-3); }
+.shopui-v3 .shopui-pay-btn:disabled .shopui-pay-warning { color: var(--vt-danger); }
+
+/* Réparation d'armes */
+.shopui-v3 .shopui-repair-section-title { color: var(--vt-text-3); text-transform: none; letter-spacing: 0; }
+.shopui-v3 .shopui-repair-card,
+.shopui-v3 .shopui-repair-card.repair-ready,
+.shopui-v3 .shopui-repair-card.repair-progress { border: 0; border-radius: 14px; background: var(--vt-surface); }
+.shopui-v3 .shopui-repair-card:hover { background: var(--vt-surface-hover); }
+.shopui-v3 :is(.shopui-repair-durability-bar, .shopui-repair-progress-bar) { background: var(--vt-track); }
+.shopui-v3 :is(.shopui-repair-durability-fill, .shopui-repair-progress-fill) { background: var(--vt-accent); }
+.shopui-v3 :is(.shopui-repair-card-price, .shopui-repair-ready-text) { color: var(--vt-text); }
+.shopui-v3 :is(.shopui-repair-btn, .shopui-repair-pickup-btn),
+.shopui-v3 :is(.shopui-repair-btn, .shopui-repair-pickup-btn):hover {
+  border: 0;
+  border-radius: 10px;
+  background: var(--vt-accent);
+  color: var(--vt-on-accent);
+  font-weight: 700;
+  box-shadow: none;
+}
+
+/* Message de retour */
+.shopui-notification.vt-tablet-toast.success,
+.shopui-notification.vt-tablet-toast.error { background: rgba(0, 0, 0, 0.85); border: 0; color: var(--vt-text); }
+.shopui-notification.vt-tablet-toast.error .vt-icon { color: var(--vt-danger); }

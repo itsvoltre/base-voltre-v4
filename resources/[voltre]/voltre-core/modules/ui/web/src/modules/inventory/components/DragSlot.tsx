@@ -31,12 +31,14 @@ interface DragSlotProps {
   filledContent?: React.ReactNode;
   /** data-slot attribute for CSS positioning (e.g. "top", "pants") */
   dataSlot?: string;
+  /** Contenu ajouté sous l'image, plein ou vide (ex. le nom de la case) */
+  footer?: React.ReactNode;
 }
 
 const DragSlot: React.FC<DragSlotProps> = ({
   slotId, item, playerSex, failedImages,
   isDragging, dropTarget, onDropTargetChange, onMouseDown,
-  onDoubleClick, className, title, placeholder, filledContent, dataSlot,
+  onDoubleClick, className, title, placeholder, filledContent, dataSlot, footer,
 }) => {
   const isDropHover = isDragging && dropTarget === slotId;
 
@@ -63,6 +65,7 @@ const DragSlot: React.FC<DragSlotProps> = ({
       ) : (
         placeholder || null
       )}
+      {footer}
     </div>
   );
 };

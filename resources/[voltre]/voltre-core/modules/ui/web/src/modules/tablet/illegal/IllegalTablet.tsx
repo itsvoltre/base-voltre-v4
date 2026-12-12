@@ -1,27 +1,14 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { generateAccentVars } from '@/utils/accentColors';
-import {
-  Home, Users, Shield, Target, Trophy, Map,
-  ChevronRight, X, Star, Zap, Lock, Unlock,
-  UserPlus, UserMinus, Check, Clock, Award,
-  TrendingUp, Crown, Swords, Package, Percent,
-  Palette, Activity, Crosshair, HeartHandshake, Heart,
-  Flame, ArrowUpDown, DollarSign, Calendar, CalendarDays, CalendarRange,
-  Search, FileText, Car, CarFront, ShoppingCart, Minus, Plus, AlertTriangle
-} from 'lucide-react';
+import { Icon, useScreenScale } from '@/kit';
+import TabletShell from '@/kit/TabletShell';
 import { cacheImg } from '@shared/cacheVersion';
 import { TabletData, TabletPage, TabletMission, TabletMember, TabletGrade, TabletPermissions, CreateGroupData, GangTier, BlackmarketItem } from './types';
 import './IllegalTablet.css';
+import './IllegalTabletV3.gen.css';
+import './IllegalTabletV3.css';
 
 const GetParentResourceName = () => 'voltre-core';
-
-const CATEGORY_COLORS: Record<string, string> = {
-  territories: '#e74c3c',
-  gofast: '#f39c12',
-  laboratory: '#2ecc71',
-  robbery: '#9b59b6',
-  general: '#3498db',
-};
 
 const CATEGORY_LABELS: Record<string, string> = {
   territories: 'Territoires',
@@ -78,7 +65,7 @@ const BlackmarketCard: React.FC<BlackmarketCardProps> = ({ item, type, canBuy, d
           alt={item.label}
           onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
         />
-        {type === 'weapon' ? <Swords size={20} className="tablet-bm-card-fallback-icon" /> : <Package size={20} className="tablet-bm-card-fallback-icon" />}
+        {type === 'weapon' ? <Icon name="swords" size={20} className="tablet-bm-card-fallback-icon" /> : <Icon name="package_2" size={20} className="tablet-bm-card-fallback-icon" />}
       </div>
       <div className="tablet-bm-card-info">
         <span className="tablet-bm-card-label">{item.label}</span>
@@ -86,7 +73,7 @@ const BlackmarketCard: React.FC<BlackmarketCardProps> = ({ item, type, canBuy, d
           {discount > 0 && (
             <span className="tablet-bm-card-base-price">${item.basePrice.toLocaleString()}</span>
           )}
-          <span className="tablet-bm-card-price" style={{ color: accentColor }}>${item.price.toLocaleString()}</span>
+          <span className="tablet-bm-card-price">${item.price.toLocaleString()}</span>
         </div>
       </div>
       <div className="tablet-bm-card-actions">
@@ -96,7 +83,7 @@ const BlackmarketCard: React.FC<BlackmarketCardProps> = ({ item, type, canBuy, d
             onClick={() => setQuantity(Math.max(1, quantity - 1))}
             disabled={quantity <= 1}
           >
-            <Minus size={12} />
+            <Icon name="remove" size={12} />
           </button>
           <span className="tablet-bm-qty-value">{quantity}</span>
           <button
@@ -104,19 +91,19 @@ const BlackmarketCard: React.FC<BlackmarketCardProps> = ({ item, type, canBuy, d
             onClick={() => setQuantity(Math.min(10, quantity + 1))}
             disabled={quantity >= 10}
           >
-            <Plus size={12} />
+            <Icon name="add" size={12} />
           </button>
         </div>
         <button
           className={`tablet-bm-buy-btn ${buying ? 'buying' : ''}`}
-          style={{ backgroundColor: canBuy ? accentColor : '#555' }}
+
           disabled={!canBuy || buying}
           onClick={handleBuy}
         >
           {buying ? (
-            <><Clock size={14} /> Envoi...</>
+            <><Icon name="schedule" size={14} /> Envoi...</>
           ) : (
-            <><ShoppingCart size={14} /> ${totalPrice.toLocaleString()}</>
+            <><Icon name="shopping_cart" size={14} /> ${totalPrice.toLocaleString()}</>
           )}
         </button>
       </div>
@@ -151,9 +138,11 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
   const cgValidateTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pageTransitionRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const accentColor = data?.gangcolor || '#e74c3c';
+  const screenScale = useScreenScale();
+
+  // Couleur du gang : remplace l'accent du serveur (barre, jauges, bouton principal), rien d'autre
+  const accentColor = data?.gangcolor || primaryColor || '#6CB8FF';
   const tabletAccentVars = useMemo(() => generateAccentVars('--tablet-accent', accentColor), [accentColor]);
-  const tabletCreateVars = useMemo(() => generateAccentVars('--tablet-accent', '#e74c3c'), []);
 
   const PRESET_COLORS = [
     '#e74c3c', '#e91e63', '#9b59b6', '#8b5cf6', '#3498db',
@@ -300,14 +289,14 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
     return (
       <div className="tablet-home">
         <div className="tablet-home-header">
-          <div className="tablet-home-gang-icon" style={{ background: `linear-gradient(135deg, ${accentColor}, ${accentColor}88)` }}>
-            <Crown size={32} />
+          <div className="tablet-home-gang-icon">
+            <Icon name="workspace_premium" size={32} />
           </div>
           <div className="tablet-home-gang-info">
             <h2>{data.ganglabel}</h2>
             <span className="tablet-home-gang-name">@{data.gangname}</span>
           </div>
-          <div className="tablet-home-level-badge" style={{ borderColor: accentColor }}>
+          <div className="tablet-home-level-badge">
             <span className="tablet-home-level-number">{data.level}</span>
             <span className="tablet-home-level-label">Niveau</span>
           </div>
@@ -317,10 +306,10 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
           const ti = data.gangTiers[data.tier - 1];
           return ti ? (
             <div className="tablet-home-tier-section">
-              <div className="tablet-home-tier-badge" style={{ borderColor: ti.color }}>
-                <Crown size={16} style={{ color: ti.color }} />
+              <div className="tablet-home-tier-badge">
+                <Icon name="workspace_premium" size={16} />
                 <div className="tablet-home-tier-info">
-                  <span className="tablet-home-tier-name" style={{ color: ti.color }}>{ti.name}</span>
+                  <span className="tablet-home-tier-name">{ti.name}</span>
                   <span className="tablet-home-tier-spec">Spécialisation : {ti.specialization}</span>
                 </div>
               </div>
@@ -331,11 +320,11 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
 
         <div className="tablet-home-xp-section">
           <div className="tablet-home-xp-header">
-            <span><Zap size={14} /> Expérience</span>
+            <span><Icon name="bolt" size={14} /> Expérience</span>
             <span>{data.xp.toLocaleString()} / {data.requiredXP.toLocaleString()} XP</span>
           </div>
           <div className="tablet-home-xp-bar">
-            <div className="tablet-home-xp-fill" style={{ width: `${xpPercent}%`, background: `linear-gradient(90deg, ${accentColor}, ${accentColor}cc)` }} />
+            <div className="tablet-home-xp-fill" style={{ width: `${xpPercent}%` }} />
           </div>
           {data.level >= data.maxLevel && (
             <span className="tablet-home-max-level">Niveau Maximum Atteint !</span>
@@ -344,28 +333,28 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
 
         <div className="tablet-home-stats">
           <div className="tablet-home-stat">
-            <Users size={18} />
+            <Icon name="group" size={18} />
             <div>
               <span className="tablet-home-stat-value">{data.memberCount} / {data.maxMembers}</span>
               <span className="tablet-home-stat-label">Membres</span>
             </div>
           </div>
           <div className="tablet-home-stat">
-            <Shield size={18} />
+            <Icon name="shield" size={18} />
             <div>
               <span className="tablet-home-stat-value">{data.grades.length} / {data.maxRanks}</span>
               <span className="tablet-home-stat-label">Rangs</span>
             </div>
           </div>
           <div className="tablet-home-stat">
-            <Map size={18} />
+            <Icon name="map" size={18} />
             <div>
               <span className="tablet-home-stat-value">{data.ownedTerritories}</span>
               <span className="tablet-home-stat-label">Territoires</span>
             </div>
           </div>
           <div className="tablet-home-stat">
-            <Percent size={18} />
+            <Icon name="percent" size={18} />
             <div>
               <span className="tablet-home-stat-value">{data.blackmarketDiscount}%</span>
               <span className="tablet-home-stat-label">Réduction</span>
@@ -382,13 +371,13 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
         </div>
 
         <div className="tablet-home-group-stats">
-          <h3><Activity size={14} /> Réputation du groupe</h3>
+          <h3><Icon name="monitoring" size={14} /> Réputation du groupe</h3>
           <div className="tablet-home-group-stats-grid">
             {[
-              { key: 'criminalité', label: 'Criminalité', icon: <Crosshair size={14} /> },
-              { key: 'confiance', label: 'Confiance', icon: <HeartHandshake size={14} /> },
-              { key: 'honneur', label: 'Honneur', icon: <Swords size={14} /> },
-              { key: 'morale', label: 'Morale', icon: <Heart size={14} /> },
+              { key: 'criminalité', label: 'Criminalité', icon: <Icon name="my_location" size={14} /> },
+              { key: 'confiance', label: 'Confiance', icon: <Icon name="volunteer_activism" size={14} /> },
+              { key: 'honneur', label: 'Honneur', icon: <Icon name="swords" size={14} /> },
+              { key: 'morale', label: 'Morale', icon: <Icon name="favorite" size={14} /> },
             ].map(stat => {
               const value = data.groupStats?.[stat.key as keyof typeof data.groupStats] ?? 0;
               return (
@@ -411,13 +400,13 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
         </div>
 
         {/* <div className="tablet-home-dirty-money">
-          <h3><DollarSign size={14} /> Argent sale généré</h3>
+          <h3><Icon name="payments" size={14} /> Argent sale généré</h3>
           <div className="tablet-home-dirty-money-grid">
             {[
-              { key: 'today', label: "Aujourd'hui", icon: <Calendar size={14} /> },
-              { key: 'week', label: 'Cette semaine', icon: <CalendarDays size={14} /> },
-              { key: 'month', label: 'Ce mois', icon: <CalendarRange size={14} /> },
-              { key: 'total', label: 'Total', icon: <DollarSign size={14} /> },
+              { key: 'today', label: "Aujourd'hui", icon: <Icon name="calendar_today" size={14} /> },
+              { key: 'week', label: 'Cette semaine', icon: <Icon name="calendar_month" size={14} /> },
+              { key: 'month', label: 'Ce mois', icon: <Icon name="date_range" size={14} /> },
+              { key: 'total', label: 'Total', icon: <Icon name="payments" size={14} /> },
             ].map(item => {
               const value = data.dirtyMoney?.[item.key as keyof typeof data.dirtyMoney] ?? 0;
               return (
@@ -436,42 +425,42 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
         </div> */}
 
         <div className="tablet-home-unlocks">
-          <h3><Lock size={14} /> Avantages débloqués</h3>
+          <h3><Icon name="lock" size={14} /> Avantages débloqués</h3>
           <div className="tablet-home-unlock-list">
             {data.hasWeaponSell && (
               <div className="tablet-home-unlock-item unlocked">
-                <Swords size={14} />
+                <Icon name="swords" size={14} />
                 <span>Vente d'armes</span>
               </div>
             )}
             {data.hasWeaponCraft && (
               <div className="tablet-home-unlock-item unlocked">
-                <Package size={14} />
+                <Icon name="package_2" size={14} />
                 <span>Fabrication d'armes</span>
               </div>
             )}
             {data.blackmarketDiscount > 0 && (
               <div className="tablet-home-unlock-item unlocked">
-                <Percent size={14} />
+                <Icon name="percent" size={14} />
                 <span>{data.blackmarketDiscount}% réduction BlackMarket</span>
               </div>
             )}
             {data.unlocks?.dealwp_tier && Number(data.unlocks.dealwp_tier) >= 2 && (
               <div className="tablet-home-unlock-item unlocked">
-                <DollarSign size={14} />
+                <Icon name="payments" size={14} />
                 <span>DealWP Tier {Number(data.unlocks.dealwp_tier)} — {Number(data.unlocks.dealwp_tier) >= 3 ? 'quantités 8-30, +5% prix' : 'quantités 3-15'}</span>
               </div>
             )}
             {data.unlocks?.territory_tier && Number(data.unlocks.territory_tier) >= 2 && (
               <div className="tablet-home-unlock-item unlocked">
-                <Map size={14} />
+                <Icon name="map" size={14} />
                 <span>Territoires Tier {Number(data.unlocks.territory_tier)} — {Number(data.unlocks.territory_tier) >= 3 ? '+6 unités, +20% prix' : '+3 unités, +10% prix'}</span>
               </div>
             )}
           </div>
           {nextUnlock && (
             <div className="tablet-home-next-unlock">
-              <Lock size={14} />
+              <Icon name="lock" size={14} />
               <span>Prochain : <strong>{nextUnlock.description}</strong> (Niv. {nextUnlock.level})</span>
             </div>
           )}
@@ -480,10 +469,10 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
         {data.isBoss && (
           <div className="tablet-home-color-section">
             <div className="tablet-home-color-header" onClick={() => setShowColorPicker(!showColorPicker)}>
-              <Palette size={16} style={{ color: accentColor }} />
+              <Icon name="palette" size={16} />
               <span>Couleur du groupe</span>
               <div className="tablet-home-color-preview" style={{ backgroundColor: accentColor }} />
-              <ChevronRight size={14} className={`tablet-home-color-arrow ${showColorPicker ? 'open' : ''}`} />
+              <Icon name="chevron_right" size={14} className={`tablet-home-color-arrow ${showColorPicker ? 'open' : ''}`} />
             </div>
             {showColorPicker && (
               <div className="tablet-home-color-picker">
@@ -493,6 +482,7 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
                       key={color}
                       className={`tablet-home-color-swatch ${accentColor === color ? 'active' : ''}`}
                       style={{ backgroundColor: color }}
+
                       onClick={async () => {
                         await nuiCallback('illegalTablet:changeColor', { color });
                         showNotification('Couleur du groupe modifiée', 'success');
@@ -535,7 +525,7 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
             ← Retour
           </button>
           <div className="tablet-member-detail-header">
-            <div className="tablet-member-avatar" style={{ borderColor: selectedMember.online ? '#2ecc71' : '#555' }}>
+            <div className="tablet-member-avatar">
               {selectedMember.firstname[0]}{selectedMember.lastname[0]}
             </div>
             <div>
@@ -564,7 +554,7 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
                     }}
                   >
                     {g.label}
-                    {g.grade === selectedMember.grade && <Check size={14} />}
+                    {g.grade === selectedMember.grade && <Icon name="check" size={14} />}
                   </button>
                 ))}
               </div>
@@ -576,7 +566,7 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
                   setSelectedMember(null);
                 }}
               >
-                <UserMinus size={16} />
+                <Icon name="person_remove" size={16} />
                 Exclure du groupe
               </button>
             </div>
@@ -588,8 +578,8 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
     return (
       <div className="tablet-members">
         <div className="tablet-section-header">
-          <div className="tablet-section-header-icon" style={{ backgroundColor: `${accentColor}15`, color: accentColor }}>
-            <Users size={20} />
+          <div className="tablet-section-header-icon">
+            <Icon name="group" size={20} />
           </div>
           <div>
             <h2>Membres</h2>
@@ -608,7 +598,7 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
                   showNotification('Recrutement du joueur le plus proche...', 'success');
                 }}
               >
-                <UserPlus size={16} />
+                <Icon name="person_add" size={16} />
                 <span>Recruter le plus proche</span>
               </button>
               <button
@@ -618,7 +608,7 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
                   showNotification('Renvoi du joueur le plus proche...', 'success');
                 }}
               >
-                <UserMinus size={16} />
+                <Icon name="person_remove" size={16} />
                 <span>Virer le plus proche</span>
               </button>
               <button
@@ -628,7 +618,7 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
                   showNotification('Promotion du joueur le plus proche...', 'success');
                 }}
               >
-                <ArrowUpDown size={16} />
+                <Icon name="swap_vert" size={16} />
                 <span>Promouvoir le plus proche</span>
               </button>
               <button
@@ -638,7 +628,7 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
                   showNotification('Rétrogradation du joueur le plus proche...', 'success');
                 }}
               >
-                <ArrowUpDown size={16} />
+                <Icon name="swap_vert" size={16} />
                 <span>Rétrograder le plus proche</span>
               </button>
             </div>
@@ -652,7 +642,7 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
               className={`tablet-member-item ${canManage ? 'clickable' : ''}`}
               onClick={() => canManage && setSelectedMember(member)}
             >
-              <div className="tablet-member-avatar-small" style={{ borderColor: member.online ? '#2ecc71' : '#555' }}>
+              <div className="tablet-member-avatar-small">
                 {member.firstname[0]}{member.lastname[0]}
               </div>
               <div className="tablet-member-info">
@@ -660,7 +650,7 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
                 <span className="tablet-member-grade">{member.gradeLabel}</span>
               </div>
               <span className={`tablet-member-dot ${member.online ? 'online' : 'offline'}`} />
-              {canManage && <ChevronRight size={14} className="tablet-member-arrow" />}
+              {canManage && <Icon name="chevron_right" size={14} className="tablet-member-arrow" />}
             </div>
           ))}
         </div>
@@ -685,9 +675,9 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
             ← Retour
           </button>
           <div className="tablet-rank-detail-header">
-            <Shield size={24} style={{ color: accentColor }} />
+            <Icon name="shield" size={24} />
             <h3>{selectedGrade.label}</h3>
-            {selectedGrade.name === 'boss' && <Crown size={16} style={{ color: '#f1c40f' }} />}
+            {selectedGrade.name === 'boss' && <Icon name="workspace_premium" size={16} />}
           </div>
           {selectedGrade.name !== 'boss' && data.isBoss && (
             <>
@@ -748,8 +738,8 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
     return (
       <div className="tablet-ranks">
         <div className="tablet-section-header">
-          <div className="tablet-section-header-icon" style={{ backgroundColor: `${accentColor}15`, color: accentColor }}>
-            <Shield size={20} />
+          <div className="tablet-section-header-icon">
+            <Icon name="shield" size={20} />
           </div>
           <div>
             <h2>Rangs</h2>
@@ -763,12 +753,12 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
               className={`tablet-rank-item ${data.isBoss ? 'clickable' : ''}`}
               onClick={() => data.isBoss && setSelectedGrade(grade)}
             >
-              <Shield size={16} style={{ color: grade.name === 'boss' ? '#f1c40f' : accentColor }} />
+              <Icon name="shield" size={16} />
               <div className="tablet-rank-info">
                 <span className="tablet-rank-label">{grade.label}</span>
-                {grade.name === 'boss' && <Crown size={12} style={{ color: '#f1c40f' }} />}
+                {grade.name === 'boss' && <Icon name="workspace_premium" size={12} />}
               </div>
-              {data.isBoss && <ChevronRight size={14} className="tablet-rank-arrow" />}
+              {data.isBoss && <Icon name="chevron_right" size={14} className="tablet-rank-arrow" />}
             </div>
           ))}
         </div>
@@ -795,7 +785,7 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
                       setAddGradeMode(false);
                     }}
                   >
-                    <Check size={16} /> Créer
+                    <Icon name="check" size={16} /> Créer
                   </button>
                   <button className="tablet-add-grade-cancel" onClick={() => { setAddGradeMode(false); setNewGradeLabel(''); }}>
                     Annuler
@@ -812,7 +802,7 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
                   }
                   setAddGradeMode(true);
                 }}
-                style={{ borderColor: accentColor, color: accentColor }}
+
               >
                 + Ajouter un rang
               </button>
@@ -824,18 +814,17 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
   };
 
   const renderMissionCard = (mission: TabletMission, type: 'daily' | 'weekly') => {
-    const catColor = CATEGORY_COLORS[mission.category] || '#888';
     const progressPercent = mission.objective > 0 ? Math.min((mission.progress / mission.objective) * 100, 100) : 0;
     const isAccepted = mission.acceptedBy !== null;
 
     return (
       <div key={mission.id} className={`tablet-mission-card ${mission.completed ? 'completed' : ''} ${mission.claimed ? 'claimed' : ''}`}>
         <div className="tablet-mission-card-top">
-          <span className="tablet-mission-category" style={{ backgroundColor: `${catColor}20`, color: catColor }}>
+          <span className="tablet-mission-category">
             {CATEGORY_LABELS[mission.category] || mission.category}
           </span>
           <span className="tablet-mission-xp">
-            <Zap size={12} /> +{mission.xp} XP
+            <Icon name="bolt" size={12} /> +{mission.xp} XP
           </span>
         </div>
         <h4 className="tablet-mission-label">{mission.label}</h4>
@@ -844,7 +833,7 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
           <div className="tablet-mission-progress-bar">
             <div
               className="tablet-mission-progress-fill"
-              style={{ width: `${progressPercent}%`, backgroundColor: mission.completed ? '#2ecc71' : catColor }}
+              style={{ width: `${progressPercent}%` }}
             />
           </div>
           <span className="tablet-mission-progress-text">
@@ -853,20 +842,20 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
         </div>
         <div className="tablet-mission-card-bottom">
           {mission.claimed ? (
-            <span className="tablet-mission-claimed-badge"><Check size={14} /> Réclamé</span>
+            <span className="tablet-mission-claimed-badge"><Icon name="check" size={14} /> Réclamé</span>
           ) : mission.completed ? (
             <button
               className="tablet-mission-claim-btn"
               onClick={() => nuiCallback('illegalTablet:claimMission', { missionId: mission.id, missionType: type })}
             >
-              <Award size={14} /> Réclamer {mission.xp} XP
+              <Icon name="military_tech" size={14} /> Réclamer {mission.xp} XP
             </button>
           ) : isAccepted ? (
-            <span className="tablet-mission-accepted-badge"><Clock size={14} /> En cours</span>
+            <span className="tablet-mission-accepted-badge"><Icon name="schedule" size={14} /> En cours</span>
           ) : (
             <button
               className="tablet-mission-accept-btn"
-              style={{ borderColor: catColor, color: catColor }}
+
               onClick={() => nuiCallback('illegalTablet:acceptMission', { missionId: mission.id, missionType: type })}
             >
               Accepter
@@ -882,8 +871,8 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
     return (
       <div className="tablet-missions">
         <div className="tablet-section-header">
-          <div className="tablet-section-header-icon" style={{ backgroundColor: `${accentColor}15`, color: accentColor }}>
-            <Target size={20} />
+          <div className="tablet-section-header-icon">
+            <Icon name="target" size={20} />
           </div>
           <div>
             <h2>Missions</h2>
@@ -893,7 +882,7 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
 
         <div className="tablet-missions-section">
           <h3 className="tablet-missions-type-title">
-            <Clock size={16} /> Missions Quotidiennes
+            <Icon name="schedule" size={16} /> Missions Quotidiennes
           </h3>
           <div className="tablet-missions-grid">
             {data.missions.daily.map(m => renderMissionCard(m, 'daily'))}
@@ -902,7 +891,7 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
 
         <div className="tablet-missions-section">
           <h3 className="tablet-missions-type-title">
-            <Star size={16} /> Missions Hebdomadaires
+            <Icon name="star" size={16} /> Missions Hebdomadaires
           </h3>
           <div className="tablet-missions-grid">
             {data.missions.weekly.map(m => renderMissionCard(m, 'weekly'))}
@@ -917,8 +906,8 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
     return (
       <div className="tablet-ranking">
         <div className="tablet-section-header">
-          <div className="tablet-section-header-icon" style={{ backgroundColor: `${accentColor}15`, color: accentColor }}>
-            <Trophy size={20} />
+          <div className="tablet-section-header-icon">
+            <Icon name="trophy" size={20} />
           </div>
           <div>
             <h2>Classement</h2>
@@ -928,18 +917,17 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
         <div className="tablet-ranking-list">
           {data.ranking.map((entry, index) => {
             const isOwn = entry.name === data.gangname;
-            const medalColor = index === 0 ? '#f1c40f' : index === 1 ? '#bdc3c7' : index === 2 ? '#cd7f32' : undefined;
             return (
               <div key={entry.name} className={`tablet-ranking-item ${isOwn ? 'own' : ''}`}>
-                <div className="tablet-ranking-position" style={medalColor ? { color: medalColor } : {}}>
-                  {index < 3 ? <Trophy size={18} /> : <span>#{index + 1}</span>}
+                <div className="tablet-ranking-position">
+                  <span>#{index + 1}</span>
                 </div>
                 <div className="tablet-ranking-info">
                   <span className="tablet-ranking-name">{entry.label}</span>
                   <div className="tablet-ranking-details">
-                    <span><TrendingUp size={12} /> Niv. {entry.level}</span>
-                    <span><Users size={12} /> {entry.memberCount}</span>
-                    <span><Map size={12} /> {entry.totalTerritoriesWon} terr.</span>
+                    <span><Icon name="trending_up" size={12} /> Niv. {entry.level}</span>
+                    <span><Icon name="group" size={12} /> {entry.memberCount}</span>
+                    <span><Icon name="map" size={12} /> {entry.totalTerritoriesWon} terr.</span>
                   </div>
                 </div>
                 <div className="tablet-ranking-level">
@@ -960,8 +948,8 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
     return (
       <div className="tablet-territories">
         <div className="tablet-section-header">
-          <div className="tablet-section-header-icon" style={{ backgroundColor: `${accentColor}15`, color: accentColor }}>
-            <Map size={20} />
+          <div className="tablet-section-header-icon">
+            <Icon name="map" size={20} />
           </div>
           <div>
             <h2>Territoires</h2>
@@ -978,7 +966,7 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
             return (
               <div key={territory.id} className={`tablet-territory-card ${isOwned ? 'owned' : ''}`}>
                 <div className="tablet-territory-header">
-                  <Map size={16} style={{ color: isOwned ? '#2ecc71' : '#e74c3c' }} />
+                  <Icon name="map" size={16} />
                   <span className="tablet-territory-name">{territory.name}</span>
                   {isOwned && <span className="tablet-territory-owned-badge">✓ Contrôlé</span>}
                 </div>
@@ -995,7 +983,7 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
                   </div>
                   <div className="tablet-territory-row">
                     <span>Vos points</span>
-                    <span className="tablet-territory-value" style={{ color: accentColor }}>{myPoints}</span>
+                    <span className="tablet-territory-value">{myPoints}</span>
                   </div>
                 </div>
                 {!isOwned && ownerPoints > 0 && (
@@ -1024,7 +1012,7 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
           })}
           {territories.length === 0 && (
             <div className="tablet-empty">
-              <Map size={48} />
+              <Icon name="map" size={48} />
               <p>Aucun territoire disponible</p>
             </div>
           )}
@@ -1039,35 +1027,35 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
         id: 'fouiller',
         label: 'Fouiller',
         description: 'Fouiller le joueur le plus proche (mains en l\'air)',
-        icon: <Search size={18} />,
+        icon: <Icon name="search" size={18} />,
         callback: 'illegalTablet:fouiller',
       },
       ...(data.isBoss ? [{
         id: 'facture',
         label: 'Facture',
         description: 'Envoyer une facture au joueur le plus proche',
-        icon: <FileText size={18} />,
+        icon: <Icon name="description" size={18} />,
         callback: 'illegalTablet:facture',
       }] : []),
       {
         id: 'putInVehicle',
         label: 'Mettre dans le véhicule',
         description: 'Mettre le joueur le plus proche dans votre véhicule (mains en l\'air)',
-        icon: <Car size={18} />,
+        icon: <Icon name="directions_car" size={18} />,
         callback: 'illegalTablet:putInVehicle',
       },
       {
         id: 'outVehicle',
         label: 'Sortir du véhicule',
         description: 'Sortir le joueur le plus proche du véhicule',
-        icon: <CarFront size={18} />,
+        icon: <Icon name="directions_car" size={18} />,
         callback: 'illegalTablet:outVehicle',
       },
      // {
       //  id: 'forceOpen',
       //  label: 'Ouvrir / fermer de force',
       //  description: 'Crocheter le véhicule le plus proche',
-      //  icon: <Unlock size={18} />,
+      //  icon: <Icon name="lock_open" size={18} />,
       //  callback: 'illegalTablet:forceOpen',
     //  },
     ];
@@ -1075,8 +1063,8 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
     return (
       <div className="tablet-page">
         <div className="tablet-section-header">
-          <div className="tablet-section-header-icon" style={{ backgroundColor: `${accentColor}15`, color: accentColor }}>
-            <Zap size={20} />
+          <div className="tablet-section-header-icon">
+            <Icon name="bolt" size={20} />
           </div>
           <div>
             <h2>Actions</h2>
@@ -1099,7 +1087,7 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
                 <span className="tablet-action-label">{action.label}</span>
                 <span className="tablet-action-desc">{action.description}</span>
               </div>
-              <ChevronRight size={14} className="tablet-action-arrow" />
+              <Icon name="chevron_right" size={14} className="tablet-action-arrow" />
             </button>
           ))}
         </div>
@@ -1116,8 +1104,8 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
     return (
       <div className="tablet-create-group">
         <div className="tablet-section-header">
-          <div className="tablet-section-header-icon" style={{ backgroundColor: '#e74c3c15', color: '#e74c3c' }}>
-            <Crown size={20} />
+          <div className="tablet-section-header-icon">
+            <Icon name="workspace_premium" size={20} />
           </div>
           <div>
             <h2>Créer votre groupe</h2>
@@ -1126,9 +1114,9 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
         </div>
 
         <div className="tablet-create-group-tier-preview">
-          <div className="tablet-create-group-tier-badge" style={{ borderColor: tierInfo?.color || '#95a5a6' }}>
-            <Crown size={18} style={{ color: tierInfo?.color || '#95a5a6' }} />
-            <span style={{ color: tierInfo?.color || '#95a5a6' }}>{tierInfo?.name || 'Petite frappe'}</span>
+          <div className="tablet-create-group-tier-badge">
+            <Icon name="workspace_premium" size={18} />
+            <span>{tierInfo?.name || 'Petite frappe'}</span>
           </div>
           <p className="tablet-create-group-tier-desc">{tierInfo?.description || ''}</p>
           <div className="tablet-create-group-tier-spec">
@@ -1137,20 +1125,20 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
         </div>
 
         <div className="tablet-create-group-tiers-overview">
-          <h3><TrendingUp size={14} /> Progression des titres</h3>
+          <h3><Icon name="trending_up" size={14} /> Progression des titres</h3>
           <div className="tablet-create-group-tiers-list">
             {Object.entries(tiers).map(([key, tier]) => {
               const tierNum = Number(key) + 1;
               return (
                 <div key={key} className={`tablet-create-group-tier-item ${tierNum === 1 ? 'current' : 'locked'}`}>
-                  <div className="tablet-create-group-tier-dot" style={{ backgroundColor: tier.color }} />
+                  <div className="tablet-create-group-tier-dot" />
                   <div className="tablet-create-group-tier-item-info">
-                    <span className="tablet-create-group-tier-item-name" style={{ color: tierNum === 1 ? tier.color : '#666' }}>
+                    <span className="tablet-create-group-tier-item-name">
                       Niv. {tierNum} — {tier.name}
                     </span>
                     <span className="tablet-create-group-tier-item-spec">{tier.specialization}</span>
                   </div>
-                  {tierNum > 1 && <Lock size={12} style={{ color: '#555' }} />}
+                  {tierNum > 1 && <Icon name="lock" size={12} />}
                 </div>
               );
             })}
@@ -1158,9 +1146,9 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
         </div>
 
         <div className="tablet-create-group-form">
-          <h3><FileText size={14} /> Informations du groupe</h3>
+          <h3><Icon name="description" size={14} /> Informations du groupe</h3>
           <div className={`tablet-create-group-field ${cgNameError ? 'has-error' : cgName.length >= cfg.minNameLength && !cgValidating && !cgNameError ? 'has-success' : ''}`}>
-            <label>Nom interne <span className="tablet-create-group-hint">(minuscules, chiffres, underscores)</span></label>
+            <label>Nom interne <span className="tablet-create-group-hint">(minuscules, chiffres et tirets bas)</span></label>
             <input
               type="text"
               value={cgName}
@@ -1172,7 +1160,7 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
             <span className="tablet-create-group-counter">{cgName.length}/{cfg.maxNameLength}</span>
             {cgNameError && <span className="tablet-create-group-error">{cgNameError}</span>}
             {!cgNameError && cgName.length >= cfg.minNameLength && !cgValidating && (
-              <span className="tablet-create-group-success"><Check size={12} /> Disponible</span>
+              <span className="tablet-create-group-success"><Icon name="check" size={12} /> Disponible</span>
             )}
           </div>
           <div className={`tablet-create-group-field ${cgLabelError ? 'has-error' : cgLabel.length >= cfg.minLabelLength && !cgValidating && !cgLabelError ? 'has-success' : ''}`}>
@@ -1188,13 +1176,13 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
             <span className="tablet-create-group-counter">{cgLabel.length}/{cfg.maxLabelLength}</span>
             {cgLabelError && <span className="tablet-create-group-error">{cgLabelError}</span>}
             {!cgLabelError && cgLabel.length >= cfg.minLabelLength && !cgValidating && (
-              <span className="tablet-create-group-success"><Check size={12} /> Disponible</span>
+              <span className="tablet-create-group-success"><Icon name="check" size={12} /> Disponible</span>
             )}
           </div>
 
           {cfg.price > 0 && (
             <div className="tablet-create-group-price">
-              <DollarSign size={14} />
+              <Icon name="payments" size={14} />
               <span>Coût : <strong>${cfg.price.toLocaleString()}</strong> en argent sale</span>
             </div>
           )}
@@ -1212,11 +1200,11 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
             }}
           >
             {cgLoading ? (
-              <><Clock size={16} /> Création en cours...</>
+              <><Icon name="schedule" size={16} /> Création en cours...</>
             ) : cgValidating ? (
-              <><Clock size={16} /> Vérification...</>
+              <><Icon name="schedule" size={16} /> Vérification...</>
             ) : (
-              <><Crown size={16} /> Fonder le groupe — ${cfg.price.toLocaleString()}</>
+              <><Icon name="workspace_premium" size={16} /> Fonder le groupe — ${cfg.price.toLocaleString()}</>
             )}
           </button>
         </div>
@@ -1232,8 +1220,8 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
       return (
         <div className="tablet-blackmarket">
           <div className="tablet-section-header">
-            <div className="tablet-section-header-icon" style={{ backgroundColor: `${accentColor}15`, color: accentColor }}>
-              <ShoppingCart size={20} />
+            <div className="tablet-section-header-icon">
+              <Icon name="shopping_cart" size={20} />
             </div>
             <div>
               <h2>BlackMarket</h2>
@@ -1241,7 +1229,7 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
             </div>
           </div>
           <div className="tablet-blackmarket-locked">
-            <Lock size={48} />
+            <Icon name="lock" size={48} />
             <h3>BlackMarket verrouillé</h3>
             <p>
               {!data.kitArme || (data.kitArme !== 1 && data.kitArme !== true)
@@ -1258,16 +1246,16 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
     return (
       <div className="tablet-blackmarket">
         <div className="tablet-section-header">
-          <div className="tablet-section-header-icon" style={{ backgroundColor: `${accentColor}15`, color: accentColor }}>
-            <ShoppingCart size={20} />
+          <div className="tablet-section-header-icon">
+            <Icon name="shopping_cart" size={20} />
           </div>
           <div>
             <h2>BlackMarket</h2>
             <p>Marché noir — Paiement en argent sale</p>
           </div>
           {bm.discount > 0 && (
-            <div className="tablet-blackmarket-discount-badge" style={{ backgroundColor: accentColor }}>
-              <Percent size={12} />
+            <div className="tablet-blackmarket-discount-badge">
+              <Icon name="percent" size={12} />
               <span>-{bm.discount}%</span>
             </div>
           )}
@@ -1275,14 +1263,14 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
 
         {!canBuy && (
           <div className="tablet-blackmarket-warning">
-            <AlertTriangle size={16} />
+            <Icon name="warning" size={16} />
             <span>Vous n'avez pas la permission d'acheter. Contactez votre chef.</span>
           </div>
         )}
 
         {bm.weapons && bm.weapons.length > 0 && (
           <div className="tablet-blackmarket-section">
-            <h3><Swords size={14} /> Armes</h3>
+            <h3><Icon name="swords" size={14} /> Armes</h3>
             <div className="tablet-blackmarket-grid">
               {bm.weapons.map(weapon => (
                 <BlackmarketCard
@@ -1304,7 +1292,7 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
 
         {bm.items && bm.items.length > 0 && (
           <div className="tablet-blackmarket-section">
-            <h3><Package size={14} /> Équipements</h3>
+            <h3><Icon name="package_2" size={14} /> Équipements</h3>
             <div className="tablet-blackmarket-grid">
               {bm.items.map(item => (
                 <BlackmarketCard
@@ -1343,42 +1331,35 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
 
   if (!visible || (!data && !createGroupData)) return null;
 
+  // Message de retour : hors du cadre, au-dessus
+  const toast = notification && (
+    <div className={`tablet-notification ${notification.type} vt-tablet-toast`}>
+      {notification.type === 'success' ? <Icon name="check" size={16} /> : <Icon name="close" size={16} />}
+      <span>{notification.message}</span>
+    </div>
+  );
+
   // ========== CREATE GROUP MODE (unemployed2 players) ==========
+  // Un seul écran : pas de sections, l'accent du serveur
   if (createGroupData) {
     return (
-      <div className={`tablet-overlay ${hiding ? 'tablet-hiding' : ''}`}>
-        <div className="tablet-container tablet-container-single" style={tabletCreateVars as React.CSSProperties}>
-          <div className="tablet-create-group-layout">
-            <div className="tablet-create-group-sidebar">
-              <div className="tablet-sidebar-header">
-                <div className="tablet-sidebar-icon" style={{ background: 'linear-gradient(135deg, #e74c3c, #e74c3c88)' }}>
-                  <Crown size={20} />
-                </div>
-                <div className="tablet-sidebar-title">
-                  <h1>Organisation</h1>
-                  <p>Création de groupe</p>
-                </div>
-              </div>
-              <div className="tablet-sidebar-footer">
-                <button className="tablet-close-btn" onClick={handleClose}>
-                  <X size={16} />
-                  <span>Fermer</span>
-                </button>
-              </div>
-            </div>
-            <div className="tablet-content">
-              {renderCreateGroup()}
-            </div>
+      <>
+        <TabletShell
+          className="tablet-v3"
+          apps={[]}
+          active="createGroup"
+          onSelect={() => {}}
+          eyebrow={<>Organisation · Création de groupe</>}
+          title="Créer votre groupe"
+          hiding={hiding}
+          accent={primaryColor || undefined}
+        >
+          <div className="tablet-v3-legacy" style={{ zoom: screenScale } as React.CSSProperties}>
+            {renderCreateGroup()}
           </div>
-
-          {notification && (
-            <div className={`tablet-notification ${notification.type}`}>
-              {notification.type === 'success' ? <Check size={16} /> : <X size={16} />}
-              <span>{notification.message}</span>
-            </div>
-          )}
-        </div>
-      </div>
+        </TabletShell>
+        {toast}
+      </>
     );
   }
 
@@ -1390,83 +1371,43 @@ const IllegalTablet: React.FC<IllegalTabletProps> = ({ visible, onClose, primary
     || data.permissions.perms_recruter[String(data.playerGrade)] === true
     || data.permissions.perms_promouvoir[String(data.playerGrade)] === true;
 
-  const sidebarItems: { id: TabletPage; label: string; icon: React.ReactNode }[] = [
-    { id: 'home', label: 'Accueil', icon: <Home size={18} /> },
-    ...(canManageMembers ? [{ id: 'members' as TabletPage, label: 'Membres', icon: <Users size={18} /> }] : []),
-    ...(data.isBoss ? [{ id: 'ranks' as TabletPage, label: 'Rangs', icon: <Shield size={18} /> }] : []),
-    { id: 'missions', label: 'Missions', icon: <Target size={18} /> },
-    { id: 'ranking', label: 'Classement', icon: <Trophy size={18} /> },
-    { id: 'territories', label: 'Territoires', icon: <Map size={18} /> },
-    { id: 'actions', label: 'Actions', icon: <Zap size={18} /> },
-    ...(data.blackmarket ? [{ id: 'blackmarket' as TabletPage, label: 'BlackMarket', icon: <ShoppingCart size={18} /> }] : []),
+  // Sections de la barre : libellé court (10 caractères au plus), titre complet dans l'en-tête
+  const sidebarItems: { id: TabletPage; label: string; title: string; icon: string }[] = [
+    { id: 'home', label: 'Accueil', title: data.ganglabel, icon: 'home' },
+    ...(canManageMembers ? [{ id: 'members' as TabletPage, label: 'Membres', title: 'Membres', icon: 'group' }] : []),
+    ...(data.isBoss ? [{ id: 'ranks' as TabletPage, label: 'Rangs', title: 'Rangs', icon: 'shield' }] : []),
+    { id: 'missions', label: 'Missions', title: 'Missions', icon: 'target' },
+    { id: 'ranking', label: 'Classement', title: 'Classement', icon: 'trophy' },
+    { id: 'territories', label: 'Zones', title: 'Territoires', icon: 'map' },
+    { id: 'actions', label: 'Actions', title: 'Actions', icon: 'bolt' },
+    ...(data.blackmarket ? [{ id: 'blackmarket' as TabletPage, label: 'Marché', title: 'Marché noir', icon: 'shopping_cart' }] : []),
   ];
+  const pageTitle = sidebarItems.find(i => i.id === currentPage)?.title || data.ganglabel;
+  const playerGradeLabel = data.grades.find(g => g.grade === data.playerGrade)?.label;
 
   return (
-    <div className={`tablet-overlay ${hiding ? 'tablet-hiding' : ''}`}>
-      <div className="tablet-container" style={tabletAccentVars as React.CSSProperties}>
-        {/* Sidebar */}
-        <div className="tablet-sidebar">
-          <div className="tablet-sidebar-header">
-            <div className="tablet-sidebar-icon" style={{ background: `linear-gradient(135deg, ${accentColor}, ${accentColor}88)` }}>
-              <Crown size={20} />
-            </div>
-            <div className="tablet-sidebar-title">
-              <h1>{data.ganglabel}</h1>
-              <p>Niveau {data.level}</p>
-            </div>
-          </div>
-
-          <div className="tablet-sidebar-xp">
-            <div className="tablet-sidebar-xp-bar">
-              <div className="tablet-sidebar-xp-fill" style={{ width: `${xpPercent}%`, backgroundColor: accentColor }} />
-            </div>
-            <span className="tablet-sidebar-xp-text">{data.xp} / {data.requiredXP} XP</span>
-          </div>
-
-          <nav className="tablet-sidebar-nav">
-            {sidebarItems.map(item => (
-              <button
-                key={item.id}
-                className={`tablet-sidebar-item ${currentPage === item.id ? 'active' : ''}`}
-                onClick={() => handlePageChange(item.id)}
-                style={currentPage === item.id ? {
-                  backgroundColor: accentColor,
-                } : {}}
-              >
-                {item.icon}
-                <span>{item.label}</span>
-                {item.id === 'missions' && (
-                  <span className="tablet-sidebar-badge" style={{ backgroundColor: accentColor }}>
-                    {data.missions.daily.filter(m => !m.claimed).length + data.missions.weekly.filter(m => !m.claimed).length}
-                  </span>
-                )}
-                <ChevronRight size={14} className="tablet-sidebar-arrow" />
-              </button>
-            ))}
-          </nav>
-
-          <div className="tablet-sidebar-footer">
-            <button className="tablet-close-btn" onClick={handleClose}>
-              <X size={16} />
-              <span>Fermer</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Content */}
-        <div className={`tablet-content ${pageTransition ? 'tablet-page-transition' : ''}`}>
+    <>
+      <TabletShell
+        className="tablet-v3"
+        apps={sidebarItems.map(i => ({ id: i.id, label: i.label, icon: i.icon, count: i.id === 'missions' ? [...data.missions.daily, ...data.missions.weekly].filter(m => m.completed && !m.claimed).length : 0 }))}
+        active={currentPage}
+        onSelect={(id) => handlePageChange(id as TabletPage)}
+        eyebrow={currentPage === 'home'
+          ? <>Organisation · Niveau {data.level}{playerGradeLabel ? <> · {playerGradeLabel}</> : null}</>
+          : <>{data.ganglabel} · Niveau {data.level}</>}
+        title={pageTitle}
+        hiding={hiding}
+        accent={accentColor}
+      >
+        <div
+          className={`tablet-v3-legacy ${pageTransition ? 'tablet-page-transition' : ''}`}
+          style={{ zoom: screenScale, ...tabletAccentVars } as React.CSSProperties}
+        >
           {renderContent()}
         </div>
-
-        {/* Notification */}
-        {notification && (
-          <div className={`tablet-notification ${notification.type}`}>
-            {notification.type === 'success' ? <Check size={16} /> : <X size={16} />}
-            <span>{notification.message}</span>
-          </div>
-        )}
-      </div>
-    </div>
+      </TabletShell>
+      {toast}
+    </>
   );
 };
 

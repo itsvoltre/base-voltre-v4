@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { generateAccentVars } from '@/utils/accentColors';
 import { BoutiqueProps, BoutiqueItem, DailyShopItem, UserInfo, BoutiquePage, PlayerWeaponSummary, NightMarketCard } from './types';
-import { X, ArrowLeft, ExternalLink, Star, Swords, Check, Flame } from 'lucide-react';
+import { Icon, useScreenScale } from '@/kit';
+import TabletShell from '@/kit/TabletShell';
 import BoutiqueHome from './pages/BoutiqueHome';
 import BoutiqueDailyShop from './pages/BoutiqueDailyShop';
 import BoutiqueItems from './pages/BoutiqueItems';
@@ -10,8 +11,9 @@ import BoutiqueDetail from './components/BoutiqueDetail';
 import BoutiqueNightMarket from './pages/BoutiqueNightMarket';
 import BoutiqueVIP from './pages/BoutiqueVIP';
 import BoutiqueBattlePass from './pages/BoutiqueBattlePass';
-import WaveBackground from '@/components/WaveBackground';
 import './Boutique.css';
+import './BoutiqueV3.gen.css';
+import './BoutiqueV3.css';
 
 const GetParentResourceName = () => 'voltre-core';
 
@@ -30,8 +32,22 @@ const PAGE_TITLES: Record<BoutiquePage, string> = {
   battlepass: 'Passe de Combat',
 };
 
+// Sections de la barre du cadre : celles qu'on atteint depuis l'accueil (libellé de 10 caractères au plus)
+const SECTIONS: { id: BoutiquePage; court: string; icon: string }[] = [
+  { id: 'home', court: 'Accueil', icon: 'storefront' },
+  { id: 'daily', court: 'Du jour', icon: 'today' },
+  { id: 'nightmarket', court: 'Nocturne', icon: 'local_fire_department' },
+  { id: 'vehicles', court: 'Véhicules', icon: 'directions_car' },
+  { id: 'weapons', court: 'Armes', icon: 'swords' },
+  { id: 'customization', court: 'Custom', icon: 'tune' },
+  { id: 'packs', court: 'Packs', icon: 'package_2' },
+  { id: 'vip', court: 'VIP', icon: 'workspace_premium' },
+  { id: 'battlepass', court: 'Passe', icon: 'military_tech' },
+];
+
 const Boutique: React.FC<BoutiqueProps> = ({ visible, onClose, primaryColor, serverConfig }) => {
   const overlayRef = useRef<HTMLDivElement | null>(null);
+  const screenScale = useScreenScale();
   const [serverBackground, setServerBackground] = useState<string>(serverConfig.serverBackground || '');
 
   useEffect(() => {
@@ -321,7 +337,7 @@ const Boutique: React.FC<BoutiqueProps> = ({ visible, onClose, primaryColor, ser
           />
         ) : (
           <div className="boutique-nm-inactive">
-            <Flame size={48} className="boutique-nm-inactive-icon" />
+            <Icon name="local_fire_department" size={48} className="boutique-nm-inactive-icon" />
             <p>Aucun Night Market en cours</p>
             <span>Reviens plus tard, un événement sera peut-être lancé !</span>
           </div>
@@ -355,7 +371,7 @@ const Boutique: React.FC<BoutiqueProps> = ({ visible, onClose, primaryColor, ser
                         });
                       }}
                     >
-                      <div className="boutique-wcustom-card-icon"><Swords size={28} /></div>
+                      <div className="boutique-wcustom-card-icon"><Icon name="swords" size={28} /></div>
                       <div className="boutique-wcustom-card-info">
                         <span className="boutique-wcustom-card-name">{weapon.label}</span>
                         {hasCustom ? (
@@ -367,7 +383,7 @@ const Boutique: React.FC<BoutiqueProps> = ({ visible, onClose, primaryColor, ser
                         )}
                       </div>
                       {hasCustom && weapon.installedCount === weapon.componentCount && (
-                        <div className="boutique-wcustom-card-complete"><Check size={16} /></div>
+                        <div className="boutique-wcustom-card-complete"><Icon name="check" size={16} /></div>
                       )}
                     </div>
                   );
@@ -375,7 +391,7 @@ const Boutique: React.FC<BoutiqueProps> = ({ visible, onClose, primaryColor, ser
               </div>
             ) : (
               <div className="boutique-empty">
-                <Swords size={48} className="boutique-empty-icon" />
+                <Icon name="swords" size={48} className="boutique-empty-icon" />
                 <p>Tu ne possèdes aucune arme</p>
               </div>
             )}
@@ -409,46 +425,27 @@ const Boutique: React.FC<BoutiqueProps> = ({ visible, onClose, primaryColor, ser
   const fidelityPct = Math.min((fidelity / 5000) * 100, 100);
   const isHome = currentPage === 'home';
 
-  return (
-    <div
-      ref={overlayRef}
-      className={`boutique-overlay ${hiding ? 'boutique-hiding' : ''} ${previewMode ? 'boutique-preview-active' : ''}`}
-      style={boutiqueAccentVars as React.CSSProperties}
-    >
-      <div className="bq-container">
-        {/* <WaveBackground accentColor={serverConfig.serverColor || '#4e8bee'} /> */}
-        {/* Top bar */}
-        <header className="bq-topbar">
-          <div className="bq-topbar-left">
-            {isHome ? (
-              <>
-                {serverConfig.serverIcon && (
-                  <img src={serverConfig.serverIcon} alt="" className="bq-topbar-logo" />
-                )}
-                <div className="bq-topbar-brand">
-                  <span className="bq-topbar-brand-name">{serverConfig.serverName || 'Voltre'}</span>
-                  <span className="bq-topbar-brand-sub">Boutique officielle</span>
-                </div>
-              </>
-            ) : (
-              <>
-                <button className="bq-back-btn" onClick={() => handlePageChange('home')} aria-label="Retour">
-                  <ArrowLeft size={16} />
-                  <span>Retour</span>
-                </button>
-                <div className="bq-topbar-page">
-                  <span className="bq-topbar-page-label">{PAGE_TITLES[currentPage]}</span>
-                </div>
-              </>
-            )}
-          </div>
+  // Le Night Market n'apparaît dans la barre que pendant l'évènement
+  const sections = SECTIONS.filter(sec => sec.id !== 'nightmarket' || nightMarketActive);
+  const serverName = serverConfig.serverName || 'Voltre';
 
-          <div className="bq-topbar-right">
+  return (
+    <>
+      <TabletShell
+        className={`boutique-v3 ${previewMode ? 'boutique-preview-active' : ''}`}
+        apps={sections.map(sec => ({ id: sec.id, label: sec.court, icon: sec.icon }))}
+        active={currentPage}
+        onSelect={(id) => handlePageChange(id as BoutiquePage)}
+        logo={serverConfig.serverIcon || undefined}
+        eyebrow={isHome ? 'Boutique officielle' : <>{serverName} · Boutique</>}
+        title={isHome ? serverName : PAGE_TITLES[currentPage]}
+        headerRight={
+          <div className="bq-v3-wallet">
             <div className="bq-fidelity-inline" title={`${fidelity.toLocaleString()} / 5 000 points`}>
-              {/* <Star size={13} /> */}
+              <span className="bq-fidelity-label">Fidélité</span>
               <div className="bq-fidelity-bar"><div className="bq-fidelity-fill" style={{ width: `${fidelityPct}%` }} /></div>
               <span className="bq-fidelity-value">{fidelity.toLocaleString()}</span>
-              <span className="bq-fidelity-label">/5,000</span>
+              <span className="bq-fidelity-max">/ 5 000</span>
             </div>
 
             <div className="bq-coins-inline">
@@ -458,43 +455,44 @@ const Boutique: React.FC<BoutiqueProps> = ({ visible, onClose, primaryColor, ser
 
             {boutiqueLink && (
               <button className="bq-tebex-btn" onClick={handleOpenTebex}>
-                <ExternalLink size={14} />
+                <Icon name="add_card" />
                 <span>Recharger</span>
               </button>
             )}
-
-            <button className="bq-icon-btn" onClick={handleClose} aria-label="Fermer">
-              <X size={16} />
-            </button>
           </div>
-        </header>
+        }
+        hiding={hiding}
+        accent={primaryColor}
+      >
+        <div
+          ref={overlayRef}
+          className="boutique-v3-legacy"
+          style={{ zoom: screenScale, ...boutiqueAccentVars } as React.CSSProperties}
+        >
+          {/* Content */}
+          <div className={`bq-content ${pageTransition ? 'bq-content-transitioning' : 'bq-content-visible'}`}>
+            {renderContent()}
+          </div>
 
-        {/* Content */}
-        <div className={`bq-content ${pageTransition ? 'bq-content-transitioning' : 'bq-content-visible'}`}>
-          {renderContent()}
+          {detailOpen && selectedItem && (
+            <BoutiqueDetail
+              item={selectedItem}
+              primaryColor={primaryColor}
+              userCoins={userInfo.coins}
+              onClose={() => { setDetailOpen(false); setSelectedItem(null); }}
+              onPurchase={handlePurchase}
+              onPreview={handlePreviewVehicle}
+            />
+          )}
         </div>
+      </TabletShell>
 
-        {detailOpen && selectedItem && (
-          <BoutiqueDetail
-            item={selectedItem}
-            primaryColor={primaryColor}
-            userCoins={userInfo.coins}
-            onClose={() => { setDetailOpen(false); setSelectedItem(null); }}
-            onPurchase={handlePurchase}
-            onPreview={handlePreviewVehicle}
-          />
-        )}
-
-        {notification && (
-          <div
-            className={`boutique-notification boutique-notification-${notification.type}`}
-            style={notification.type === 'success' ? { borderColor: primaryColor } : {}}
-          >
-            {notification.message}
-          </div>
-        )}
-      </div>
-    </div>
+      {notification && (
+        <div className={`boutique-notification boutique-notification-${notification.type} vt-tablet-toast`}>
+          {notification.message}
+        </div>
+      )}
+    </>
   );
 };
 

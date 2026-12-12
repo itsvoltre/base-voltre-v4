@@ -1,5 +1,5 @@
 import React from 'react';
-import { Palette, Moon, Sun, Layout, RotateCcw } from 'lucide-react';
+import { Icon } from '@/kit';
 
 export interface GlobalConfig {
   primaryColor: string;
@@ -29,7 +29,7 @@ const GlobalConfigPanel: React.FC<GlobalConfigPanelProps> = ({
       <section>
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2">
-            <Palette className="w-4 h-4" style={{ color: primaryColor }} />
+            <Icon name="palette" size={16} style={{ color: 'var(--text-primary)' }} />
             <h3 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
               Couleur primaire
             </h3>
@@ -40,7 +40,7 @@ const GlobalConfigPanel: React.FC<GlobalConfigPanelProps> = ({
             style={{ backgroundColor: 'var(--bg-secondary)', color: 'var(--text-primary)' }}
             title="Réinitialiser la couleur"
           >
-            <RotateCcw size={14} />
+            <Icon name="undo" size={14} />
           </button>
         </div>
         <p className="text-xs mb-3" style={{ color: 'var(--text-secondary)' }}>
@@ -55,7 +55,7 @@ const GlobalConfigPanel: React.FC<GlobalConfigPanelProps> = ({
             value={primaryColor}
             onChange={(e) => onChange({ primaryColor: e.target.value, primaryColorCustom: true })}
             className="w-9 h-9 rounded cursor-pointer bg-transparent"
-            style={{ border: '1px solid var(--bg-tertiary)' }}
+            style={{ border: 0 }}
           />
           <input
             type="text"
@@ -76,11 +76,7 @@ const GlobalConfigPanel: React.FC<GlobalConfigPanelProps> = ({
       <section className={devMode ? '' : 'relative'}>
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2">
-            {theme === 'dark' ? (
-              <Moon className="w-4 h-4" style={{ color: 'var(--text-primary)' }} />
-            ) : (
-              <Sun className="w-4 h-4" style={{ color: 'var(--text-primary)' }} />
-            )}
+            <Icon name={theme === 'dark' ? 'dark_mode' : 'light_mode'} size={16} style={{ color: 'var(--text-primary)' }} />
             <h3 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
               Thème
             </h3>
@@ -89,9 +85,8 @@ const GlobalConfigPanel: React.FC<GlobalConfigPanelProps> = ({
             <span
               className="px-2 py-0.5 rounded text-[10px] uppercase tracking-wide font-medium"
               style={{
-                backgroundColor: 'rgba(255, 159, 26, 0.15)',
-                color: '#ff9f1a',
-                border: '1px solid rgba(255, 159, 26, 0.35)',
+                backgroundColor: 'var(--bg-tertiary)',
+                color: 'var(--text-secondary)',
               }}
             >
               En développement
@@ -109,10 +104,10 @@ const GlobalConfigPanel: React.FC<GlobalConfigPanelProps> = ({
             className="p-3 rounded-lg transition-all flex flex-col items-start"
             style={{
               backgroundColor: theme === 'dark' ? primaryColor : 'var(--bg-secondary)',
-              color: theme === 'dark' ? 'white' : 'var(--text-secondary)',
+              color: theme === 'dark' ? 'var(--vt-on-accent)' : 'var(--text-secondary)',
             }}
           >
-            <Moon className="w-4 h-4 mb-2" />
+            <Icon name="dark_mode" size={16} className="mb-2" />
             <span className="text-sm font-medium">Sombre</span>
             <span className="text-[10px] opacity-70 mt-0.5">Par défaut</span>
           </button>
@@ -121,10 +116,10 @@ const GlobalConfigPanel: React.FC<GlobalConfigPanelProps> = ({
             className="p-3 rounded-lg transition-all flex flex-col items-start"
             style={{
               backgroundColor: theme === 'light' ? primaryColor : 'var(--bg-secondary)',
-              color: theme === 'light' ? 'white' : 'var(--text-secondary)',
+              color: theme === 'light' ? 'var(--vt-on-accent)' : 'var(--text-secondary)',
             }}
           >
-            <Sun className="w-4 h-4 mb-2" />
+            <Icon name="light_mode" size={16} className="mb-2" />
             <span className="text-sm font-medium">Clair</span>
             <span className="text-[10px] opacity-70 mt-0.5">Lumineux</span>
           </button>
@@ -134,7 +129,7 @@ const GlobalConfigPanel: React.FC<GlobalConfigPanelProps> = ({
       {/* Style */}
       <section>
         <div className="flex items-center gap-2 mb-2">
-          <Layout className="w-4 h-4" style={{ color: 'var(--text-primary)' }} />
+          <Icon name="dashboard" size={16} style={{ color: 'var(--text-primary)' }} />
           <h3 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
             Style global
           </h3>
@@ -148,15 +143,15 @@ const GlobalConfigPanel: React.FC<GlobalConfigPanelProps> = ({
             className="p-3 rounded-lg transition-all flex flex-col items-start"
             style={{
               backgroundColor: style === 'modern' ? primaryColor : 'var(--bg-secondary)',
-              color: style === 'modern' ? 'white' : 'var(--text-secondary)',
+              color: style === 'modern' ? 'var(--vt-on-accent)' : 'var(--text-secondary)',
             }}
           >
             <span className="text-sm font-medium">Moderne</span>
             <span className="text-[10px] opacity-70 mt-0.5">Design épuré</span>
             <div className="w-full mt-3 space-y-1.5">
-              <div className="h-1.5 rounded" style={{ backgroundColor: 'rgba(255,255,255,0.3)' }} />
-              <div className="h-1.5 rounded" style={{ backgroundColor: 'rgba(255,255,255,0.2)' }} />
-              <div className="h-1.5 rounded" style={{ backgroundColor: 'rgba(255,255,255,0.1)' }} />
+              <div className="h-1.5 rounded" style={{ backgroundColor: 'currentColor', opacity: 0.45 }} />
+              <div className="h-1.5 rounded" style={{ backgroundColor: 'currentColor', opacity: 0.3 }} />
+              <div className="h-1.5 rounded" style={{ backgroundColor: 'currentColor', opacity: 0.18 }} />
             </div>
           </button>
           <button
@@ -164,15 +159,15 @@ const GlobalConfigPanel: React.FC<GlobalConfigPanelProps> = ({
             className="p-3 rounded-lg transition-all flex flex-col items-start"
             style={{
               backgroundColor: style === 'compact' ? primaryColor : 'var(--bg-secondary)',
-              color: style === 'compact' ? 'white' : 'var(--text-secondary)',
+              color: style === 'compact' ? 'var(--vt-on-accent)' : 'var(--text-secondary)',
             }}
           >
             <span className="text-sm font-medium">Compact</span>
             <span className="text-[10px] opacity-70 mt-0.5">Minimaliste</span>
             <div className="w-full mt-3 space-y-1">
-              <div className="h-1 rounded" style={{ backgroundColor: 'rgba(255,255,255,0.3)' }} />
-              <div className="h-1 rounded" style={{ backgroundColor: 'rgba(255,255,255,0.2)' }} />
-              <div className="h-1 rounded" style={{ backgroundColor: 'rgba(255,255,255,0.1)' }} />
+              <div className="h-1 rounded" style={{ backgroundColor: 'currentColor', opacity: 0.45 }} />
+              <div className="h-1 rounded" style={{ backgroundColor: 'currentColor', opacity: 0.3 }} />
+              <div className="h-1 rounded" style={{ backgroundColor: 'currentColor', opacity: 0.18 }} />
             </div>
           </button>
         </div>

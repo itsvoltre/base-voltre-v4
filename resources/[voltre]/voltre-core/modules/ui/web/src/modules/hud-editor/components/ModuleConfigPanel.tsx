@@ -1,18 +1,7 @@
 import React from 'react';
-import { RotateCcw, Settings as SettingsIcon } from 'lucide-react';
+import { Icon } from '@/kit';
 import { HUDModule, AnchorPoint, HUD_MODULES } from '../HUDModulesConfig';
 import { getAnchorName } from '../../../utils/anchorPositioning';
-import StatusBar, { StatusBarStyle, STATUS_BAR_STYLES } from '../../hud/StatusBar';
-import PlayerInfo from '../../hud/PlayerInfo';
-import PlayerInfoModern from '../../hud/PlayerInfoModern';
-import PlayerInfoModernMinimal from '../../hud/PlayerInfoModernMinimal';
-
-const PINFO_PREVIEW_SERVER = {
-  serverName: 'VOLTRE',
-  serverColor: '#ffffff',
-  serverIcon: '',
-  serverDiscord: '',
-};
 
 const STATUS_BAR_META: Record<string, {
   key: 'mic' | 'health' | 'armor' | 'hunger' | 'thirst' | 'stamina' | 'oxygen';
@@ -20,13 +9,13 @@ const STATUS_BAR_META: Record<string, {
   icon: string;
   value: number;
 }> = {
-  status_bar_mic:     { key: 'mic',     label: 'Microphone', icon: 'fa-solid fa-microphone-lines', value: 66 },
-  status_bar_health:  { key: 'health',  label: 'Vie',        icon: 'fa-solid fa-heart',            value: 75 },
-  status_bar_armor:   { key: 'armor',   label: 'Armure',     icon: 'fa-solid fa-shield',           value: 60 },
-  status_bar_hunger:  { key: 'hunger',  label: 'Faim',       icon: 'fa-solid fa-burger',           value: 80 },
-  status_bar_thirst:  { key: 'thirst',  label: 'Soif',       icon: 'fa-solid fa-droplet',          value: 55 },
-  status_bar_stamina: { key: 'stamina', label: 'Stamina',    icon: 'fa-solid fa-person-running',   value: 90 },
-  status_bar_oxygen:  { key: 'oxygen',  label: 'Oxygène',    icon: 'fa-solid fa-lungs',            value: 45 },
+  status_bar_mic:     { key: 'mic',     label: 'Microphone', icon: 'mic', value: 66 },
+  status_bar_health:  { key: 'health',  label: 'Vie',        icon: 'favorite',            value: 75 },
+  status_bar_armor:   { key: 'armor',   label: 'Armure',     icon: 'shield',           value: 60 },
+  status_bar_hunger:  { key: 'hunger',  label: 'Faim',       icon: 'lunch_dining',           value: 80 },
+  status_bar_thirst:  { key: 'thirst',  label: 'Soif',       icon: 'water_drop',          value: 55 },
+  status_bar_stamina: { key: 'stamina', label: 'Stamina',    icon: 'sprint',   value: 90 },
+  status_bar_oxygen:  { key: 'oxygen',  label: 'Oxygène',    icon: 'pulmonology',            value: 45 },
 };
 
 interface ModuleConfigPanelProps {
@@ -128,7 +117,7 @@ const ModuleConfigPanel: React.FC<ModuleConfigPanelProps> = ({
                   className="px-3 py-2 rounded-lg text-xs font-medium transition-all"
                   style={{
                     backgroundColor: active ? primaryColor : 'var(--bg-secondary)',
-                    color: active ? 'white' : 'var(--text-secondary)',
+                    color: active ? 'var(--vt-on-accent)' : 'var(--text-secondary)',
                   }}
                 >
                   {getAnchorName(option)}
@@ -160,66 +149,11 @@ const ModuleConfigPanel: React.FC<ModuleConfigPanelProps> = ({
                   className="flex items-center gap-3 px-3 py-2 rounded-lg transition-all hover:opacity-90"
                   style={{ backgroundColor: 'var(--bg-secondary)' }}
                 >
-                  <i className={meta.icon} style={{ color: barColor, fontSize: 16 }} />
+                  <Icon name={meta.icon} size={16} style={{ color: barColor }} />
                   <span className="text-xs flex-1 text-left" style={{ color: 'var(--text-primary)' }}>
                     {meta.label}
                   </span>
-                  <SettingsIcon size={12} style={{ color: 'var(--text-tertiary)' }} />
-                </button>
-              );
-            })}
-          </div>
-        </section>
-      )}
-
-      {/* Style des barres (status_bars parent OU sous-barre) */}
-      {(isStatusBarsParent || isStatusBarSub) && (
-        <section>
-          <h3 className="text-sm font-semibold mb-1" style={{ color: 'var(--text-primary)' }}>
-            Style des barres
-          </h3>
-          <p className="text-xs mb-3" style={{ color: 'var(--text-secondary)' }}>
-            Apparence appliquée à toutes les barres de statut
-          </p>
-          <div className="grid grid-cols-4 gap-2">
-            {STATUS_BAR_STYLES.map((styleId) => {
-              const isActive = (colors?.barStyle || 1) === styleId;
-              const previewKey = subMeta?.key || 'health';
-              const previewIcon = subMeta?.icon || 'fa-solid fa-heart';
-              const previewColor = colors?.[previewKey] || primaryColor;
-              return (
-                <button
-                  key={styleId}
-                  onClick={() => patchColors({ barStyle: styleId })}
-                  className="rounded-lg text-xs font-medium transition-all flex flex-col items-center justify-between gap-1 py-2 px-1"
-                  style={{
-                    backgroundColor: isActive ? 'var(--bg-tertiary)' : 'var(--bg-secondary)',
-                    color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)',
-                    border: `1px solid ${isActive ? primaryColor : 'var(--bg-tertiary)'}`,
-                  }}
-                >
-                  <div
-                    className="flex items-center justify-center"
-                    style={{
-                      width: '100%',
-                      height: 52,
-                      overflow: 'hidden',
-                      transform: 'scale(0.85)',
-                      pointerEvents: 'none',
-                    }}
-                  >
-                    <StatusBar
-                      barId={previewKey}
-                      value={75}
-                      icon={previewIcon}
-                      color={previewColor}
-                      style={styleId as StatusBarStyle}
-                      previewMode={true}
-                      previewPosition={{ x: 0, y: 0 }}
-                      visible={true}
-                    />
-                  </div>
-                  <span>Style {styleId}</span>
+                  <Icon name="settings" size={12} style={{ color: 'var(--text-tertiary)' }} />
                 </button>
               );
             })}
@@ -245,7 +179,7 @@ const ModuleConfigPanel: React.FC<ModuleConfigPanelProps> = ({
               style={{ backgroundColor: 'var(--bg-secondary)', color: 'var(--text-primary)' }}
               title="Réinitialiser les couleurs"
             >
-              <RotateCcw size={14} />
+              <Icon name="undo" size={14} />
             </button>
           </div>
           <div className="grid grid-cols-2 gap-2">
@@ -265,7 +199,7 @@ const ModuleConfigPanel: React.FC<ModuleConfigPanelProps> = ({
                   value={colors?.[key] || primaryColor}
                   onChange={(e) => patchColors({ [key]: e.target.value })}
                   className="w-8 h-8 rounded cursor-pointer bg-transparent"
-                  style={{ border: '1px solid var(--bg-tertiary)' }}
+                  style={{ border: 0 }}
                 />
               </div>
             ))}
@@ -295,12 +229,12 @@ const ModuleConfigPanel: React.FC<ModuleConfigPanelProps> = ({
               style={{ backgroundColor: 'var(--bg-secondary)', color: 'var(--text-primary)' }}
               title="Réinitialiser"
             >
-              <RotateCcw size={14} />
+              <Icon name="undo" size={14} />
             </button>
           </div>
           <div className="flex items-center justify-between rounded-lg p-3" style={{ backgroundColor: 'var(--bg-secondary)' }}>
             <div className="flex items-center gap-3">
-              <i className={subMeta.icon} style={{ color: colors?.[subMeta.key] || primaryColor, fontSize: 18 }} />
+              <Icon name={subMeta.icon} size={18} style={{ color: colors?.[subMeta.key] || primaryColor }} />
               <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>{subMeta.label}</span>
             </div>
             <input
@@ -308,7 +242,7 @@ const ModuleConfigPanel: React.FC<ModuleConfigPanelProps> = ({
               value={colors?.[subMeta.key] || primaryColor}
               onChange={(e) => patchColors({ [subMeta.key]: e.target.value })}
               className="w-10 h-10 rounded cursor-pointer bg-transparent"
-              style={{ border: '1px solid var(--bg-tertiary)' }}
+              style={{ border: 0 }}
             />
           </div>
         </section>
@@ -333,7 +267,7 @@ const ModuleConfigPanel: React.FC<ModuleConfigPanelProps> = ({
                     className="flex-1 px-4 py-2 rounded-lg transition-colors"
                     style={{
                       backgroundColor: selected ? primaryColor : 'var(--bg-secondary)',
-                      color: selected ? 'white' : 'var(--text-secondary)',
+                      color: selected ? 'var(--vt-on-accent)' : 'var(--text-secondary)',
                     }}
                   >
                     {label}
@@ -382,7 +316,7 @@ const ModuleConfigPanel: React.FC<ModuleConfigPanelProps> = ({
               style={{ backgroundColor: 'var(--bg-secondary)', color: 'var(--text-primary)' }}
               title="Réinitialiser"
             >
-              <RotateCcw size={14} />
+              <Icon name="undo" size={14} />
             </button>
           </div>
           <div className="grid grid-cols-2 gap-3">
@@ -397,7 +331,7 @@ const ModuleConfigPanel: React.FC<ModuleConfigPanelProps> = ({
                   value={colors?.[key] || primaryColor}
                   onChange={(e) => patchColors({ [key]: e.target.value })}
                   className="w-9 h-9 rounded cursor-pointer bg-transparent"
-                  style={{ border: '1px solid var(--bg-tertiary)' }}
+                  style={{ border: 0 }}
                 />
               </div>
             ))}
@@ -426,66 +360,12 @@ const ModuleConfigPanel: React.FC<ModuleConfigPanelProps> = ({
                   onClick={() => patchColors({ variant: key })}
                   className="px-3 py-2.5 rounded-lg transition-colors flex flex-col items-start"
                   style={{
-                    backgroundColor: selected ? 'var(--bg-tertiary)' : 'var(--bg-secondary)',
-                    color: selected ? 'var(--text-primary)' : 'var(--text-secondary)',
-                    border: `1px solid ${selected ? primaryColor : 'transparent'}`,
+                    backgroundColor: selected ? primaryColor : 'var(--bg-secondary)',
+                    color: selected ? 'var(--vt-on-accent)' : 'var(--text-secondary)',
                   }}
                 >
                   <span className="text-sm font-medium">{label}</span>
                   <span className="text-[10px] opacity-70 mt-0.5">{sub}</span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-      )}
-
-      {/* Player Info variant */}
-      {module.id === 'player_info' && (
-        <section>
-          <h3 className="text-sm font-semibold mb-1" style={{ color: 'var(--text-primary)' }}>Style de l'interface</h3>
-          <p className="text-xs mb-3" style={{ color: 'var(--text-secondary)' }}>Apparence du panneau d'infos joueur</p>
-          <div className="grid grid-cols-3 gap-2">
-            {[
-              { key: 'modern', label: 'Moderne', sub: 'Design épuré', scale: 0.55, Comp: PlayerInfoModern },
-              { key: 'compact', label: 'Compact', sub: 'Design classique', scale: 0.55, Comp: PlayerInfo },
-              { key: 'minimal', label: 'Minimal', sub: "L'essentiel", scale: 0.45, Comp: PlayerInfoModernMinimal },
-            ].map(({ key, label, sub, scale, Comp }) => {
-              const selected = (colors?.variant || 'modern') === key;
-              return (
-                <button
-                  key={key}
-                  onClick={() => patchColors({ variant: key })}
-                  className="rounded-lg transition-colors flex flex-col items-stretch overflow-hidden text-left"
-                  style={{
-                    backgroundColor: selected ? 'var(--bg-tertiary)' : 'var(--bg-secondary)',
-                    color: selected ? 'var(--text-primary)' : 'var(--text-secondary)',
-                    border: `1px solid ${selected ? primaryColor : 'transparent'}`,
-                  }}
-                >
-                  <div
-                    className="w-full flex items-center justify-center"
-                    style={{
-                      height: 70,
-                      backgroundColor: 'rgba(0,0,0,0.35)',
-                      overflow: 'hidden',
-                      pointerEvents: 'none',
-                    }}
-                  >
-                    <div style={{ transform: `scale(${scale})`, transformOrigin: 'center center' }}>
-                      <Comp
-                        serverConfig={PINFO_PREVIEW_SERVER}
-                        primaryColor={primaryColor}
-                        previewMode={true}
-                        previewAnchor="top-right"
-                        globalConfig={{ primaryColor, theme: 'dark', style: 'modern' }}
-                      />
-                    </div>
-                  </div>
-                  <div className="px-3 py-2 flex flex-col">
-                    <span className="text-sm font-medium">{label}</span>
-                    <span className="text-[10px] opacity-70 mt-0.5">{sub}</span>
-                  </div>
                 </button>
               );
             })}
@@ -513,9 +393,8 @@ const ModuleConfigPanel: React.FC<ModuleConfigPanelProps> = ({
                     onClick={() => patchColors({ packMode: key })}
                     className="flex-1 px-4 py-2 rounded-lg transition-colors"
                     style={{
-                      backgroundColor: selected ? 'var(--bg-tertiary)' : 'var(--bg-secondary)',
-                      color: selected ? 'var(--text-primary)' : 'var(--text-secondary)',
-                      border: `1px solid ${selected ? primaryColor : 'transparent'}`,
+                      backgroundColor: selected ? primaryColor : 'var(--bg-secondary)',
+                      color: selected ? 'var(--vt-on-accent)' : 'var(--text-secondary)',
                     }}
                   >
                     {label}
@@ -542,9 +421,8 @@ const ModuleConfigPanel: React.FC<ModuleConfigPanelProps> = ({
                     onClick={() => patchColors({ quality: key })}
                     className="px-3 py-2.5 rounded-lg transition-colors flex flex-col items-start"
                     style={{
-                      backgroundColor: selected ? 'var(--bg-tertiary)' : 'var(--bg-secondary)',
-                      color: selected ? 'var(--text-primary)' : 'var(--text-secondary)',
-                      border: `1px solid ${selected ? primaryColor : 'transparent'}`,
+                      backgroundColor: selected ? primaryColor : 'var(--bg-secondary)',
+                      color: selected ? 'var(--vt-on-accent)' : 'var(--text-secondary)',
                     }}
                   >
                     <span className="text-sm font-medium">{label}</span>
@@ -566,7 +444,6 @@ const ModuleConfigPanel: React.FC<ModuleConfigPanelProps> = ({
               className="absolute w-3 h-3 rounded-full"
               style={{
                 backgroundColor: primaryColor,
-                border: '2px solid white',
                 left: anchor.includes('left') ? '0' : anchor.includes('right') ? '100%' : '50%',
                 top: anchor.includes('top') ? '0' : anchor.includes('bottom') ? '100%' : '50%',
                 transform: 'translate(-50%, -50%)',
@@ -575,7 +452,7 @@ const ModuleConfigPanel: React.FC<ModuleConfigPanelProps> = ({
             <div className="absolute inset-0 flex items-center justify-center">
               <div
                 className="w-16 h-12 rounded"
-                style={{ border: `2px dashed ${primaryColor}`, backgroundColor: 'rgba(255,255,255,0.04)' }}
+                style={{ backgroundColor: 'var(--vt-surface-sel)' }}
               />
             </div>
           </div>

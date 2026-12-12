@@ -1,0 +1,105 @@
+/* Marché aux puces v3 — dans le cadre commun (kit/TabletShell). DA du 11/12/2026.
+   PawnShopV3.gen.css est produit par refonte-ui/outils/neutralise.py (ne pas le retoucher) ;
+   les retouches à la main sont ici. Les pages restent en px, dans le div zoomé. */
+
+/* Variables de l'ancienne interface ramenées sur les tokens */
+.vt-tablet.pawnshop-v3 {
+  --pawnshop-accent: var(--vt-accent);
+  --bg-secondary: var(--vt-surface);
+  --bg-tertiary: var(--vt-surface-hover);
+  --text-secondary: var(--vt-text-2);
+  --text-tertiary: var(--vt-text-3);
+}
+.vt-tablet .pawnshop-v3-legacy { font-family: var(--vt-font); color: var(--vt-text); }
+.vt-tablet .pawnshop-v3-legacy :is(button, input) { font-family: var(--vt-font); }
+
+/* Argent du joueur, à droite du titre */
+.pawnshop-v3-money { display: flex; gap: calc(var(--vt-u) * 8); }
+.pawnshop-v3-money span {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--vt-u) * 8);
+  height: calc(var(--vt-u) * 40);
+  padding: 0 calc(var(--vt-u) * 14);
+  border-radius: var(--vt-r-btn);
+  background: var(--vt-surface);
+  font-size: var(--vt-fs-value);
+  font-weight: 700;
+}
+.pawnshop-v3-money .vt-icon { font-size: calc(var(--vt-u) * 18); color: var(--vt-text-3); }
+
+/* La page occupe le contenu du cadre, qui défile lui-même */
+.vt-tablet .pawnshop-content { padding: 0; overflow: visible; gap: 18px; }
+.vt-tablet :is(.pawnshop-browse-content, .pawnshop-sell-content, .pawnshop-mylistings-content, .pawnshop-revenue-content) { overflow: visible; padding-right: 0; }
+
+/* Le titre de la page est dans l'en-tête du cadre */
+.vt-tablet .pawnshop-content-header-info h2 { display: none; }
+.vt-tablet .pawnshop-content-header-info p { margin: 0; font-size: 13px; color: var(--vt-text-3); }
+.vt-tablet .pawnshop-section-title {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--vt-text-3);
+}
+.vt-tablet .pawnshop-section-title .vt-icon { font-size: 15px; }
+
+/* Recherche */
+.vt-tablet .pawnshop-search { background: var(--vt-surface); border-radius: 12px; min-width: 260px; }
+.vt-tablet .pawnshop-search .vt-icon { color: var(--vt-text-3); }
+.vt-tablet .pawnshop-search input { background: none; }
+.vt-tablet .pawnshop-search input:focus { background: none; }
+
+/* Cases d'objet : surface blanche, sans bordure ni ombre */
+.vt-tablet :is(.pawnshop-item-card, .pawnshop-inv-item, .pawnshop-listing-row, .pawnshop-revenue-row,
+  .pawnshop-sell-item-preview, .pawnshop-sell-summary, .pawnshop-revenue-total-card) {
+  background: var(--vt-surface);
+  border: 0;
+  border-radius: 16px;
+  box-shadow: none;
+}
+.vt-tablet :is(.pawnshop-item-card, .pawnshop-inv-item):hover { background: var(--vt-surface-hover); transform: none; }
+.vt-tablet .pawnshop-item-image { background: var(--vt-surface-empty); }
+.vt-tablet .pawnshop-item-image img { filter: none; }
+.vt-tablet .pawnshop-item-image-fallback { color: var(--vt-text-4); }
+.vt-tablet .pawnshop-item-price,
+.vt-tablet .pawnshop-listing-total,
+.vt-tablet .pawnshop-revenue-total-amount { color: var(--vt-text); }
+.vt-tablet .pawnshop-item-seller .vt-icon { font-size: 11px; }
+
+/* Quantité et boutons d'achat : neutres, le survol éclaircit */
+.vt-tablet .pawnshop-qty-control { background: var(--vt-surface-hover); border-radius: 10px; }
+.vt-tablet .pawnshop-qty-control button { color: var(--vt-text); }
+.vt-tablet .pawnshop-qty-control button:hover { background: var(--vt-surface-sel); }
+.vt-tablet .pawnshop-buy-btn { background: var(--vt-surface-hover); color: var(--vt-text); border: 0; border-radius: 10px; }
+.vt-tablet .pawnshop-buy-btn:hover:not(:disabled) { background: var(--vt-surface-sel); color: var(--vt-text) !important; }
+
+/* Mise en vente */
+.vt-tablet .pawnshop-back-btn { font-family: var(--vt-font); font-size: 13px; color: var(--vt-text-2); }
+.vt-tablet .pawnshop-sell-item-preview .pawnshop-item-image { background: var(--vt-surface-hover); }
+.vt-tablet .pawnshop-field input { background: var(--vt-surface); border: 0; }
+.vt-tablet .pawnshop-sell-summary-row.tax { color: var(--vt-text-2); }
+.vt-tablet .pawnshop-sell-warning { color: var(--vt-danger); }
+
+/* Bouton principal de la page : l'accent, à sa taille */
+.vt-tablet :is(.pawnshop-sell-submit, .pawnshop-collect-all-btn) {
+  align-self: flex-start;
+  padding: 12px 20px;
+  border-radius: 12px;
+  background: var(--vt-accent);
+  color: var(--vt-on-accent);
+  font-weight: 700;
+}
+.vt-tablet :is(.pawnshop-sell-submit, .pawnshop-collect-all-btn):hover:not(:disabled) { filter: none; opacity: 0.88; }
+
+/* Annonces et revenus */
+.vt-tablet .pawnshop-listing-row .pawnshop-item-image { background: var(--vt-surface-hover); }
+.vt-tablet .pawnshop-listing-cancel { background: var(--vt-surface-hover); border: 0; }
+.vt-tablet .pawnshop-listing-cancel:hover:not(:disabled) { background: var(--vt-surface-sel); }
+.vt-tablet .pawnshop-revenue-total-card > .vt-icon,
+.vt-tablet .pawnshop-revenue-row > .vt-icon { color: var(--vt-text-3); }
+.vt-tablet .pawnshop-empty { color: var(--vt-text-4); }
+
+/* Message de retour : hors du cadre (vt-tablet-toast), sans couleur de fond */
+.pawnshop-notification.vt-tablet-toast.vt-tablet-toast { background: rgba(0, 0, 0, 0.85); color: var(--vt-text); border: 0; animation: none; }
+.pawnshop-notification.error.vt-tablet-toast .vt-icon { color: var(--vt-danger); }

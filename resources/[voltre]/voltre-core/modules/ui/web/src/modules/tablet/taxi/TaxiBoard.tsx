@@ -1,9 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { cacheImg } from '@/shared/cacheVersion';
 import { generateAccentVars } from '@/utils/accentColors';
-import { ChevronRight, X, Lock, Car, Phone, Clock, MapPin, User, Check, Crosshair } from 'lucide-react';
+import { Icon, useScreenScale } from '@/kit';
+import TabletShell from '@/kit/TabletShell';
 import { TaxiBoardData, TaxiBoardProps, TaxiBrand, TaxiMissionUI, TaxiRequest } from './types';
 import './Taxi.css';
+import './TaxiV3.gen.css';
+import './TaxiV3.css';
 
 const GetParentResourceName = () => 'voltre-core';
 
@@ -25,9 +28,10 @@ const MAP_IMAGE_URL =
 
 type SectionKey = 'missions' | 'requests';
 
-const SECTIONS: Array<{ key: SectionKey; label: string }> = [
-  { key: 'missions', label: 'Missions' },
-  { key: 'requests', label: 'Demandes' },
+// icon : nom Material Symbols (barre du cadre) ; title : titre complet de la section
+const SECTIONS: Array<{ key: SectionKey; label: string; icon: string; title: string }> = [
+  { key: 'missions', label: 'Missions', icon: 'local_taxi', title: 'Missions disponibles' },
+  { key: 'requests', label: 'Demandes', icon: 'hail', title: 'Clients en attente' },
 ];
 
 function fmtElapsed(ts: number): string {
@@ -44,6 +48,7 @@ const TaxiBoard: React.FC<TaxiBoardProps> = ({ visible, onClose, primaryColor })
   const [section, setSection] = useState<SectionKey>('missions');
   const [requests, setRequests] = useState<TaxiRequest[]>([]);
   const [selectedReqId, setSelectedReqId] = useState<string | null>(null);
+  const screenScale = useScreenScale();
 
   useEffect(() => {
     const handler = (event: MessageEvent) => {
@@ -143,112 +148,48 @@ const TaxiBoard: React.FC<TaxiBoardProps> = ({ visible, onClose, primaryColor })
 
   const selectedRequest = requests.find((r) => r.id === selectedReqId) || null;
 
+  const sectionInfo = SECTIONS.find((s) => s.key === section) || SECTIONS[0];
+
   return (
-    <div className={`txt-overlay ${hiding ? 'txt-hiding' : ''}`}>
+    <TabletShell
+      className="txt-v3"
+      apps={SECTIONS.map((s) => ({ id: s.key, label: s.label, icon: s.icon, count: s.key === 'requests' ? requests.length : 0 }))}
+      active={section}
+      onSelect={(id) => setSection(id as SectionKey)}
+      logo={brandLogo || undefined}
+      eyebrow={<>{brand?.name || 'Taxi'} · {profile.playerName} · {profile.rank?.label || 'Apprenti'}</>}
+      title={section === 'missions' ? (brand?.name || 'Taxi') : sectionInfo.title}
+      hiding={hiding}
+      accent={accentColor}
+    >
       <div
-        className="txt-container"
-        style={{ ...accentVars, ...brandVars } as React.CSSProperties}
+        className="txt-v3-legacy"
+        style={{ zoom: screenScale, ...accentVars, ...brandVars } as React.CSSProperties}
       >
-        <aside className="txt-sidebar">
-          {brand ? (
-            <div
-              className="txt-brand-hero"
-              style={{ background: `linear-gradient(160deg, ${brandBg} 0%, ${brandBg}dd 60%, rgba(0,0,0,0.4) 100%)` }}
-            >
-              <div className="txt-brand-hero-shine" />
-              <div className="txt-brand-hero-inner">
-                {brandLogo ? (
-                  <img
-                    className="txt-brand-logo"
-                    src={brandLogo}
-                    alt={brand.name}
-                    onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
-                  />
-                ) : (
-                  <div className="txt-brand-logo-fallback"><Car size={28} /></div>
-                )}
-                <div className="txt-brand-hero-text">
-                  {brand.tagline && <p>{brand.tagline}</p>}
-                </div>
-              </div>
-            </div>
-          ) : null}
-          {brand ? null : (
-            <div className="txt-sidebar-header">
-              <div className="txt-sidebar-icon" style={{ background: `linear-gradient(135deg, ${accentColor}, ${accentColor}88)` }}>
-                <Car size={20} />
-              </div>
-              <div className="txt-sidebar-title">
-                <h1>Taxi</h1>
-                <p>{profile.rank?.label || 'Apprenti'}</p>
-              </div>
-            </div>
-          )}
-
-          <div className="txt-summary-section">
-            <div className="txt-summary-item">
-              <span className="txt-summary-label">Rang</span>
-              <span className="txt-summary-value">{profile.rank?.label || '—'}</span>
-            </div>
-            <div className="txt-summary-item">
-              <span className="txt-summary-label">XP</span>
-              <span className="txt-summary-value">{profile.xp}</span>
-            </div>
-          </div>
-
-          <nav className="txt-sidebar-nav">
-            {SECTIONS.map((s) => (
-              <button
-                key={s.key}
-                className={`txt-sidebar-item ${section === s.key ? 'active' : ''}`}
-                onClick={() => setSection(s.key)}
-              >
-                {section === s.key && <div className="txt-sidebar-indicator" style={{ background: accentColor }} />}
-                <span>{s.label}</span>
-                {s.key === 'requests' && requests.length > 0 && (
-                  <span className="txt-sidebar-badge" style={{ background: accentColor, color: '#000' }}>
-                    {requests.length}
-                  </span>
-                )}
-                <ChevronRight size={14} className="txt-sidebar-arrow" />
-              </button>
-            ))}
-          </nav>
-
-          <div className="txt-sidebar-footer">
-            <button className="txt-close-btn" onClick={handleClose}>
-              <X size={16} />
-              <span>Fermer</span>
-            </button>
-          </div>
-        </aside>
-
-        <div className="txt-content">
-          {section === 'missions' && (
-            <MissionsSection
-              data={data}
-              accentColor={accentColor}
-              xpProgress={xpProgress}
-              xpInRank={xpInRank}
-              xpToNext={xpToNext}
-              dailyProgress={dailyProgress}
-              onStart={handleStartMission}
-              pendingCount={requests.length}
-              onGotoRequests={() => setSection('requests')}
-            />
-          )}
-          {section === 'requests' && (
-            <RequestsSection
-              requests={requests}
-              selected={selectedRequest}
-              onSelect={setSelectedReqId}
-              onAccept={handleAcceptRequest}
-              accentColor={accentColor}
-            />
-          )}
-        </div>
+        {section === 'missions' && (
+          <MissionsSection
+            data={data}
+            accentColor={accentColor}
+            xpProgress={xpProgress}
+            xpInRank={xpInRank}
+            xpToNext={xpToNext}
+            dailyProgress={dailyProgress}
+            onStart={handleStartMission}
+            pendingCount={requests.length}
+            onGotoRequests={() => setSection('requests')}
+          />
+        )}
+        {section === 'requests' && (
+          <RequestsSection
+            requests={requests}
+            selected={selectedRequest}
+            onSelect={setSelectedReqId}
+            onAccept={handleAcceptRequest}
+            accentColor={accentColor}
+          />
+        )}
       </div>
-    </div>
+    </TabletShell>
   );
 };
 
@@ -294,7 +235,7 @@ const MissionsSection: React.FC<MissionsSectionProps> = ({
           </div>
           <div className="txt-header-pill">
             <span className="txt-header-pill-label">Gains</span>
-            <span className="txt-header-pill-value" style={{ color: accentColor }}>${profile.todayEarnings}</span>
+            <span className="txt-header-pill-value">${profile.todayEarnings}</span>
           </div>
         </div>
       </div>
@@ -303,14 +244,14 @@ const MissionsSection: React.FC<MissionsSectionProps> = ({
         <button
           className="txt-priority-banner"
           onClick={onGotoRequests}
-          style={{ borderColor: accentColor, color: accentColor }}
+
         >
-          <Phone size={14} />
+          <Icon name="call" size={14} />
           <span>
             <strong>{pendingCount} joueur{pendingCount > 1 ? 's' : ''}</strong>{' '}
             {pendingCount > 1 ? 'attendent' : 'attend'} un taxi — prenez d'abord {pendingCount > 1 ? 'leurs courses' : 'sa course'}.
           </span>
-          <ChevronRight size={14} />
+          <Icon name="chevron_right" size={14} />
         </button>
       )}
 
@@ -324,7 +265,7 @@ const MissionsSection: React.FC<MissionsSectionProps> = ({
             <div className="txt-mission-head">
               <h3 className="txt-mission-label">{m.label}</h3>
               {!m.unlocked && (
-                <span className="txt-mission-lock"><Lock size={12} /></span>
+                <span className="txt-mission-lock"><Icon name="lock" size={12} /></span>
               )}
             </div>
             <p className="txt-mission-desc">{m.description}</p>
@@ -341,7 +282,6 @@ const MissionsSection: React.FC<MissionsSectionProps> = ({
             <button
               className="txt-mission-cta"
               disabled={!m.unlocked}
-              style={m.unlocked ? { borderColor: accentColor, color: accentColor } : undefined}
             >
               {m.unlocked ? 'Commencer' : 'Verrouillé'}
             </button>
@@ -360,7 +300,7 @@ const MissionsSection: React.FC<MissionsSectionProps> = ({
           {profile.nextRank ? (
             <>
               <div className="txt-stat-progress">
-                <div className="txt-stat-progress-bar" style={{ width: `${xpProgress}%`, background: accentColor }} />
+                <div className="txt-stat-progress-bar" style={{ width: `${xpProgress}%` }} />
               </div>
               <span className="txt-stat-sub">
                 {xpInRank} / {xpToNext} XP → {profile.nextRank.label}
@@ -374,13 +314,13 @@ const MissionsSection: React.FC<MissionsSectionProps> = ({
           <span className="txt-stat-label">Aujourd'hui</span>
           <span className="txt-stat-value">{profile.todayRides} courses</span>
           <div className="txt-stat-progress">
-            <div className="txt-stat-progress-bar" style={{ width: `${dailyProgress}%`, background: accentColor }} />
+            <div className="txt-stat-progress-bar" style={{ width: `${dailyProgress}%` }} />
           </div>
           <span className="txt-stat-sub">Objectif {profile.todayRides} / {profile.dailyGoal}</span>
         </div>
         <div className="txt-stat-card">
           <span className="txt-stat-label">Gains du jour</span>
-          <span className="txt-stat-value" style={{ color: accentColor }}>${profile.todayEarnings}</span>
+          <span className="txt-stat-value">${profile.todayEarnings}</span>
           <span className="txt-stat-sub">Multi paie ×{profile.rank?.payMul?.toFixed(2) || '1.00'}</span>
         </div>
         <div className="txt-stat-card">
@@ -399,11 +339,9 @@ const MissionsSection: React.FC<MissionsSectionProps> = ({
             <div
               key={r.key}
               className={`txt-rank-step ${reached ? 'reached' : ''} ${current ? 'current' : ''}`}
-              style={current ? { borderColor: accentColor } : undefined}
             >
               <div
                 className="txt-rank-step-dot"
-                style={current ? { background: accentColor, color: '#000' } : undefined}
               >
                 {idx + 1}
               </div>
@@ -444,7 +382,7 @@ const RequestsSection: React.FC<RequestsSectionProps> = ({
         <div className="txt-header-pills">
           <div className="txt-header-pill">
             <span className="txt-header-pill-label">En file</span>
-            <span className="txt-header-pill-value" style={{ color: accentColor }}>{requests.length}</span>
+            <span className="txt-header-pill-value">{requests.length}</span>
           </div>
         </div>
       </div>
@@ -461,7 +399,7 @@ const RequestsSection: React.FC<RequestsSectionProps> = ({
           <div className="txt-requests-list">
             {requests.length === 0 && (
               <div className="txt-requests-empty">
-                <Phone size={28} />
+                <Icon name="call" size={28} />
                 <p>Aucune demande en attente</p>
               </div>
             )}
@@ -472,19 +410,18 @@ const RequestsSection: React.FC<RequestsSectionProps> = ({
                   key={r.id}
                   className={`txt-req-card ${active ? 'active' : ''}`}
                   onClick={() => onSelect(r.id)}
-                  style={active ? { borderColor: accentColor } : undefined}
                 >
-                  <div className="txt-req-avatar" style={{ background: accentColor + '22', color: accentColor }}>
-                    <User size={16} />
+                  <div className="txt-req-avatar">
+                    <Icon name="person" size={16} />
                   </div>
                   <div className="txt-req-info">
                     <span className="txt-req-name">{r.citizenName}</span>
                     <span className="txt-req-sub">
-                      <MapPin size={10} /> {r.address || 'Localisation inconnue'}
+                      <Icon name="location_on" size={10} /> {r.address || 'Localisation inconnue'}
                     </span>
                   </div>
                   <span className="txt-req-time">
-                    <Clock size={10} /> {fmtElapsed(r.createdAt)}
+                    <Icon name="schedule" size={10} /> {fmtElapsed(r.createdAt)}
                   </span>
                 </button>
               );
@@ -494,8 +431,8 @@ const RequestsSection: React.FC<RequestsSectionProps> = ({
           {selected && (
             <div className="txt-req-detail">
               <div className="txt-req-detail-head">
-                <div className="txt-req-avatar lg" style={{ background: accentColor + '22', color: accentColor }}>
-                  <User size={20} />
+                <div className="txt-req-avatar lg">
+                  <Icon name="person" size={20} />
                 </div>
                 <div>
                   <div className="txt-req-detail-name">{selected.citizenName}</div>
@@ -518,9 +455,8 @@ const RequestsSection: React.FC<RequestsSectionProps> = ({
               <button
                 className="txt-req-accept"
                 onClick={() => onAccept(selected.id)}
-                style={{ background: accentColor, color: '#000' }}
               >
-                <Check size={16} /> Accepter la course
+                <Icon name="check" size={16} /> Accepter la course
               </button>
             </div>
           )}
@@ -749,7 +685,7 @@ const RequestsMap: React.FC<RequestsMapProps> = ({ requests, selectedId, onSelec
           onClick={() => fit()}
           title="Recentrer"
         >
-          <Crosshair size={14} />
+          <Icon name="my_location" size={14} />
         </button>
       </div>
     </div>

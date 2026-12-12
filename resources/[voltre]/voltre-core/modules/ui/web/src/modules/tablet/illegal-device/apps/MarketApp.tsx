@@ -52,10 +52,8 @@ const MarketApp: React.FC<MarketAppProps> = ({ onBack }) => {
       <div className="idev-app-bar">
         <button className="idev-back" onClick={onBack}>‹ Organisation</button>
         <div className="idev-app-title">
-          <span>Marché noir</span>
           <small>Paiement en argent sale</small>
         </div>
-        <div style={{ width: 80 }} />
       </div>
 
       {loading && <div className="idev-empty">Connexion au réseau…</div>}

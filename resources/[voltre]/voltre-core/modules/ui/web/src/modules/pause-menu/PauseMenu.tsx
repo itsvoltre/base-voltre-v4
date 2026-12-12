@@ -1,23 +1,8 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { generateAccentVars } from '@/utils/accentColors';
-import {
-  Map,
-  Settings,
-  Gamepad2,
-  LogOut,
-  Layout,
-  BookOpen,
-  Skull,
-  ShoppingBag,
-  PersonStanding,
-  Briefcase,
-  Shield,
-  Hash,
-  Fingerprint,
-  ChevronRight,
-  Server,
-} from 'lucide-react';
+import { Icon, KeyCap } from '@/kit';
 import './PauseMenu.css';
+import './PauseMenuV3.css';
 
 const GetParentResourceName = () => 'voltre-core';
 
@@ -164,7 +149,7 @@ const PauseMenu: React.FC<PauseMenuProps> = ({ visible, onClose, primaryColor, s
   };
 
   return (
-    <div className={`pm-overlay ${show ? 'pm-visible' : ''}`} style={accentVars as React.CSSProperties}>
+    <div className={`pm-overlay pm-v3 ${show ? 'pm-visible' : ''}`} style={accentVars as React.CSSProperties}>
       {/* Left: Ped display area */}
       <div className="pm-left">
         <div className={`pm-ped-occluded-bg ${pedOccluded ? 'pm-ped-occluded-active' : ''}`} />
@@ -192,20 +177,20 @@ const PauseMenu: React.FC<PauseMenuProps> = ({ visible, onClose, primaryColor, s
               <img src={serverConfig.serverIcon} alt="" className="pm-server-logo" />
             ) : (
               <div className="pm-server-logo-placeholder">
-                <Server size={16} style={{ opacity: 0.3 }} />
+                <Icon name="dns" size={18} />
               </div>
             )}
-            <span className="pm-server-name" style={{ color: accent }}>
+            <span className="pm-server-name">
               {serverConfig.serverName}
             </span>
           </div>
           <div className="pm-header-right">
             <div className="pm-player-count">
-              <div className="pm-player-count-dot" style={{ background: accent }} />
+              <Icon name="group" size={16} />
               {d.playerCount} / {d.maxPlayers}
             </div>
             <div className="pm-close-hint">
-              <kbd>ESC</kbd> Fermer
+              <KeyCap>Échap</KeyCap> Fermer
             </div>
           </div>
         </div>
@@ -215,14 +200,14 @@ const PauseMenu: React.FC<PauseMenuProps> = ({ visible, onClose, primaryColor, s
           <div className="pm-section-label">Informations</div>
           <div className="pm-info-grid">
             <div className="pm-info-item">
-              <div className="pm-info-icon"><Briefcase size={15} /></div>
+              <div className="pm-info-icon"><Icon name="work" size={15} /></div>
               <div className="pm-info-text">
                 <span className="pm-info-label">Emploi</span>
                 <span className="pm-info-value">{d.job}{d.jobGrade ? ` · ${d.jobGrade}` : ''}</span>
               </div>
             </div>
             <div className="pm-info-item">
-              <div className="pm-info-icon"><Hash size={15} /></div>
+              <div className="pm-info-icon"><Icon name="tag" size={15} /></div>
               <div className="pm-info-text">
                 <span className="pm-info-label">Identifiant</span>
                 <span className="pm-info-value">ID {d.serverId}</span>
@@ -230,7 +215,7 @@ const PauseMenu: React.FC<PauseMenuProps> = ({ visible, onClose, primaryColor, s
             </div>
             {d.hasIllegalGroup && (
               <div className="pm-info-item">
-                <div className="pm-info-icon"><Shield size={15} /></div>
+                <div className="pm-info-icon"><Icon name="shield" size={15} /></div>
                 <div className="pm-info-text">
                   <span className="pm-info-label">Organisation</span>
                   <span className="pm-info-value">{d.illegalGroup}{d.illegalGrade ? ` · ${d.illegalGrade}` : ''}</span>
@@ -238,7 +223,7 @@ const PauseMenu: React.FC<PauseMenuProps> = ({ visible, onClose, primaryColor, s
               </div>
             )}
             <div className="pm-info-item">
-              <div className="pm-info-icon"><Fingerprint size={15} /></div>
+              <div className="pm-info-icon"><Icon name="fingerprint" size={15} /></div>
               <div className="pm-info-text">
                 <span className="pm-info-label">ID Unique</span>
                 <span className="pm-info-value">{d.uniqueId}</span>
@@ -252,21 +237,18 @@ const PauseMenu: React.FC<PauseMenuProps> = ({ visible, onClose, primaryColor, s
           <div className="pm-section-label">Finances</div>
           <div className="pm-money-row">
             <div className="pm-money-pill">
-              <div className="pm-money-dot" />
               <div>
                 <div className="pm-money-label">Espèces</div>
                 <div className="pm-money-value">{formatMoney(d.cash)}</div>
               </div>
             </div>
             <div className="pm-money-pill">
-              <div className="pm-money-dot" style={{ opacity: 0.5 }} />
               <div>
                 <div className="pm-money-label">Banque</div>
                 <div className="pm-money-value">{formatMoney(d.bank)}</div>
               </div>
             </div>
             <div className="pm-money-pill">
-              <div className="pm-money-dot" style={{ opacity: 0.3 }} />
               <div>
                 <div className="pm-money-label">Sale</div>
                 <div className="pm-money-value">{formatMoney(d.dirtyCash)}</div>
@@ -280,19 +262,19 @@ const PauseMenu: React.FC<PauseMenuProps> = ({ visible, onClose, primaryColor, s
           <div className="pm-section-label">Actions</div>
           <div className="pm-actions-list">
             <button className="pm-action-item" onClick={openMinimap}>
-              <Map size={16} />
+              <Icon name="map" size={16} />
               <span className="pm-action-item-label">Ouvrir la carte</span>
-              <ChevronRight size={14} className="pm-action-item-arrow" />
+              <Icon name="chevron_right" size={14} className="pm-action-item-arrow" />
             </button>
             <button className="pm-action-item" onClick={() => openModule('settings')}>
-              <Settings size={16} />
+              <Icon name="settings" size={16} />
               <span className="pm-action-item-label">Réglages</span>
-              <ChevronRight size={14} className="pm-action-item-arrow" />
+              <Icon name="chevron_right" size={14} className="pm-action-item-arrow" />
             </button>
             <button className="pm-action-item" onClick={openGTASettings}>
-              <Gamepad2 size={16} />
+              <Icon name="sports_esports" size={16} />
               <span className="pm-action-item-label">Paramètres GTA</span>
-              <ChevronRight size={14} className="pm-action-item-arrow" />
+              <Icon name="chevron_right" size={14} className="pm-action-item-arrow" />
             </button>
           </div>
         </div>
@@ -302,24 +284,24 @@ const PauseMenu: React.FC<PauseMenuProps> = ({ visible, onClose, primaryColor, s
           <div className="pm-section-label">Raccourcis</div>
           <div className="pm-modules-grid">
             <button className="pm-module-card" onClick={() => openModule('hudEditor')}>
-              <Layout size={18} />
+              <Icon name="dashboard_customize" size={18} />
               HUD Editor
             </button>
             <button className="pm-module-card" onClick={() => openModule('rules')}>
-              <BookOpen size={18} />
+              <Icon name="menu_book" size={18} />
               Règlement
             </button>
             <button className="pm-module-card" onClick={() => openModule('boutique')}>
-              <ShoppingBag size={18} />
+              <Icon name="shopping_bag" size={18} />
               Boutique
             </button>
             <button className="pm-module-card" onClick={() => openModule('animations')}>
-              <PersonStanding size={18} />
+              <Icon name="directions_walk" size={18} />
               Animations
             </button>
             {d.hasIllegalGroup && (
               <button className="pm-module-card" onClick={() => openModule('illegalTablet')}>
-                <Skull size={18} />
+                <Icon name="skull" size={18} />
                 Tablette
               </button>
             )}
@@ -329,7 +311,7 @@ const PauseMenu: React.FC<PauseMenuProps> = ({ visible, onClose, primaryColor, s
         {/* Footer */}
         <div className="pm-footer">
           <button className="pm-quit-btn" onClick={quitServer}>
-            <LogOut size={15} />
+            <Icon name="logout" size={15} />
             Quitter le serveur
           </button>
         </div>

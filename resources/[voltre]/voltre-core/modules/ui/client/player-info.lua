@@ -39,6 +39,7 @@ function SendPlayerInfo()
     end
     local money = 0
     local dirtyMoney = 0
+    local bank = 0
 
     if xPlayer.accounts then
         for _, account in ipairs(xPlayer.accounts) do
@@ -46,6 +47,8 @@ function SendPlayerInfo()
                 money = account.money
             elseif account.name == "dirtycash" then
                 dirtyMoney = account.money
+            elseif account.name == "bank" then
+                bank = account.money
             end
         end
     end
@@ -84,6 +87,7 @@ function SendPlayerInfo()
         tempId = tempId,
         money = money,
         dirtyMoney = dirtyMoney,
+        bank = bank,
         job = jobLabel,
         jobGrade = jobGrade,
         illegalGroup = illegalLabel,

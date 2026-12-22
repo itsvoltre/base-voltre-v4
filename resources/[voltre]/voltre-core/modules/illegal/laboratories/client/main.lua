@@ -85,13 +85,7 @@ local function SetupLabo(id)
 
         if devmode then
             RegisterCommand("testComputer_"..id, function()
-                ESX.TriggerServerCallback("voltre:labo:getMarket", function(market) 
-                    local labodata = exports["voltre-core"]:GetLaboInfo(id)
-                    exports["cuchi_computer"]:openLaptop("laboratory", {
-                        laboratory = labodata, 
-                        market = market,
-                    })
-                end, id)
+                OpenLaboComputer(id)
             end)
         end
 
@@ -450,20 +444,14 @@ function SetupLaboInside(id)
         bucket = data.instance,
         text = "Ouvrir l'ordinateur",
         Action = function()
-            ESX.TriggerServerCallback("voltre:labo:getMarket", function(market) 
-                local result = exports["voltre-core"]:GetLaboInfo(id)
-                exports["cuchi_computer"]:openLaptop("laboratory", {
-                    laboratory = result, 
-                    market = market,
-                })
+            OpenLaboComputer(id)
 
-                local hasObjective = GetCurrentObjectives()
-                if hasObjective and hasObjective.id == "discover_lab" then
-                    SetTimeout(5000, function()
-                        SetObjectiveStep("go_stockage")
-                    end)
-                end
-            end, id)
+            local hasObjective = GetCurrentObjectives()
+            if hasObjective and hasObjective.id == "discover_lab" then
+                SetTimeout(5000, function()
+                    SetObjectiveStep("go_stockage")
+                end)
+            end
         end,
         canSee = function(cb)
             local labodata = exports["voltre-core"]:GetLaboInfo(id)
@@ -1314,7 +1302,6 @@ end)
 
 RegisterNetEvent("voltre:labo:start-weed-tutorial", function(id)
     local laptopFocusDodge = false
-    --exports["cuchi_computer"]:closeLaptop()
     --SetNuiFocus(true, false) -- to be up than laptop
     --laptopFocusDodge = true
  
@@ -1374,7 +1361,6 @@ end)
 
 RegisterNetEvent("voltre:labo:start-weed-traitement-tutorial", function(id, resume)
     local laptopFocusDodge = false
-    --exports["cuchi_computer"]:closeLaptop()
     --SetNuiFocus(true, false) -- to be up than laptop
     --laptopFocusDodge = true
  

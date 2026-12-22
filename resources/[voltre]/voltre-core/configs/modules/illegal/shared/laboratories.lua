@@ -596,6 +596,24 @@ Config.laboratoire = {
             }
         },
     },  
+    -- Catalogue Delivery-Service (ordinateur du labo) : les prix sont vérifiés par le serveur
+    delivery = {
+        maxQuantity = 100, -- par article et par commande
+        items = {
+            { name = "plantpot", label = "Pot de plante", price = 20, type = "weed" },
+            { name = "earthbag", label = "Sac de terre", price = 12, type = "weed" },
+            { name = "weed-seed-female", label = "Graine femelle", price = 10, type = "weed" },
+            { name = "weed-seed-male", label = "Graine mâle", price = 15, type = "weed" },
+            { name = "fertilizer", label = "Engrais", price = 5, type = "weed" },
+            { name = "water-canister", label = "Bidon d'eau", price = 5, type = "weed" },
+            { name = "drugs_scissors", label = "Ciseaux de jardinage", price = 30, type = "weed" },
+            { name = "pseudoephedrine", label = "Pseudoéphédrine", price = 80, type = "meth" },
+            { name = "acid-meth", label = "Acide", price = 50, type = "meth" },
+            { name = "phosphorus-meth", label = "Phosphore", price = 50, type = "meth" },
+            { name = "solvant-meth", label = "Solvant", price = 40, type = "meth" },
+            { name = "empty_pooch", label = "Pochon vide", price = 1, type = "all" },
+        },
+    },
     Permissions = {
         ["access_lab"] = {
             type = "global", 

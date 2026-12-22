@@ -248,7 +248,7 @@ local function captureClothingItem(gender, categoryId, componentType, componentI
     awaitingCapture = true
     TriggerServerEvent('voltre:imagemaker:capture', 'clothing', filename, true)
 
-    local timeout = 100
+    local timeout = 200
     while awaitingCapture and timeout > 0 do
         Delay(100)
         timeout = timeout - 1
@@ -293,7 +293,7 @@ local function captureVehicle(model)
     awaitingCapture = true
     TriggerServerEvent('voltre:imagemaker:capture', 'vehicle', model, true)
 
-    local timeout = 100
+    local timeout = 200
     while awaitingCapture and timeout > 0 do
         Delay(100)
         timeout = timeout - 1
@@ -344,7 +344,7 @@ local function captureWeapon(weaponName)
 
     TriggerServerEvent('voltre:imagemaker:capture', 'weapon', weaponName, true)
 
-    local timeout = 100
+    local timeout = 200
     while awaitingCapture and timeout > 0 do
         Delay(100)
         timeout = timeout - 1
@@ -393,7 +393,7 @@ local function capturePed(pedModel)
     awaitingCapture = true
     TriggerServerEvent('voltre:imagemaker:capture', 'ped', pedModel, true)
 
-    local timeout = 100
+    local timeout = 200
     while awaitingCapture and timeout > 0 do
         Delay(100)
         timeout = timeout - 1
@@ -430,7 +430,7 @@ local function captureProp(propModel)
     awaitingCapture = true
     TriggerServerEvent('voltre:imagemaker:capture', 'prop', propModel, true)
 
-    local timeout = 100
+    local timeout = 200
     while awaitingCapture and timeout > 0 do
         Delay(100)
         timeout = timeout - 1
@@ -573,7 +573,7 @@ local function captureUtilsItem(item, utilsInfo)
     awaitingCapture = true
     TriggerServerEvent('voltre:imagemaker:capture', 'utils', filenameBase, true)
 
-    local timeout = 100
+    local timeout = 200
     while awaitingCapture and timeout > 0 do
         Delay(100)
         timeout = timeout - 1
@@ -1053,7 +1053,7 @@ RegisterNUICallback('imagemaker:customCapture', function(data, cb)
     awaitingCapture = true
     TriggerServerEvent('voltre:imagemaker:capture', saveType, saveName, true)
 
-    local timeout = 100
+    local timeout = 200
     while awaitingCapture and timeout > 0 do
         Delay(100)
         timeout = timeout - 1

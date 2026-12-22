@@ -10,8 +10,8 @@ const RESOURCE_PATH = path.resolve(GetResourcePath(GetCurrentResourceName()));
 const IMAGES_PATH = `${RESOURCE_PATH}/images`;
 const TEMP_PATH = `${RESOURCE_PATH}/temp`;
 
-// Délai avant de signaler qu'une capture n'est jamais revenue (le client abandonne après 10 s)
-const CAPTURE_TIMEOUT = 10000;
+// Délai avant de signaler qu'une capture n'est jamais revenue (le client abandonne après 20 s)
+const CAPTURE_TIMEOUT = 20000;
 
 // Ensure temp directory exists
 try { if (!fs.existsSync(TEMP_PATH)) fs.mkdirSync(TEMP_PATH, { recursive: true }); } catch(e) {}
@@ -112,7 +112,7 @@ onNet('voltre:imagemaker:capture', async (type, filename, greenRemoval) => {
     const targetPath = getTargetPath(type, filename);
 
     const timer = setTimeout(() => {
-        console.error(`[voltre-cache] Aucune image reçue du joueur ${src} pour "${filename}" après ${CAPTURE_TIMEOUT / 1000} s (envoi HTTP vers voltre-deps bloqué ou en erreur)`);
+        console.error(`[voltre-cache] Aucune image reçue du joueur ${src} pour "${filename}" après ${CAPTURE_TIMEOUT / 1000} s (voir la console F8 du joueur)`);
     }, CAPTURE_TIMEOUT);
 
     try {

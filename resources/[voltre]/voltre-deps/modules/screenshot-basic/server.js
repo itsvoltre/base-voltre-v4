@@ -8615,98 +8615,36 @@ function moveDirAcrossDevice(source, dest, clobber, limit, cb) {
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _citizenfx_http_wrapper__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(54);
-/* harmony import */ var _citizenfx_http_wrapper__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_citizenfx_http_wrapper__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var uuid__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(55);
 /* harmony import */ var uuid__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(uuid__WEBPACK_IMPORTED_MODULE_1__);
 /* harmony import */ var fs__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(2);
 /* harmony import */ var fs__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(fs__WEBPACK_IMPORTED_MODULE_2__);
-/* harmony import */ var koa__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(56);
-/* harmony import */ var koa__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(koa__WEBPACK_IMPORTED_MODULE_3__);
-/* harmony import */ var koa_router__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(57);
-/* harmony import */ var koa_router__WEBPACK_IMPORTED_MODULE_4___default = /*#__PURE__*/__webpack_require__.n(koa_router__WEBPACK_IMPORTED_MODULE_4__);
-/* harmony import */ var koa_body__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(58);
-/* harmony import */ var koa_body__WEBPACK_IMPORTED_MODULE_5___default = /*#__PURE__*/__webpack_require__.n(koa_body__WEBPACK_IMPORTED_MODULE_5__);
-/* harmony import */ var mv__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(59);
-/* harmony import */ var mv__WEBPACK_IMPORTED_MODULE_6___default = /*#__PURE__*/__webpack_require__.n(mv__WEBPACK_IMPORTED_MODULE_6__);
-var __awaiter = (undefined && undefined.__awaiter) || function (thisArg, _arguments, P, generator) {
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : new P(function (resolve) { resolve(result.value); }).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
 
-
-
-
-
-
-
-const app = new koa__WEBPACK_IMPORTED_MODULE_3__();
-const router = new koa_router__WEBPACK_IMPORTED_MODULE_4__();
-class UploadData {
-}
+// Modifié pour voltre-deps : la page NUI est en HTTPS et le navigateur bloque
+// l'envoi vers l'adresse HTTP du serveur. L'image revient donc par un événement
+// réseau « latent » (prévu pour les gros volumes) au lieu d'un envoi HTTP.
+const UPLOAD_EXPIRY = 60000;
 const uploads = {};
-// Dossier d'envoi dans la ressource : le dossier temporaire du système peut être
-// refusé par le bac à sable de FXServer (Node 22).
-const uploadDir = `${GetResourcePath(GetCurrentResourceName())}/temp`;
-try {
-    fs__WEBPACK_IMPORTED_MODULE_2__["mkdirSync"](uploadDir, { recursive: true });
-}
-catch (e) {
-    console.error(`[screenshot-basic] Impossible de créer ${uploadDir}: ${e.message}`);
-}
-app.on('error', (err) => console.error(`[screenshot-basic] Upload error: ${err.message}`));
-router.post('/upload/:token', (ctx) => __awaiter(undefined, void 0, void 0, function* () {
-    const tkn = ctx.params['token'];
-    ctx.response.append('Access-Control-Allow-Origin', '*');
-    ctx.response.append('Access-Control-Allow-Methods', 'GET, POST');
-    if (uploads[tkn] !== undefined) {
-        const upload = uploads[tkn];
-        delete uploads[tkn];
-        const finish = (err, data) => {
-            setImmediate(() => {
-                upload.cb(err || false, data);
-            });
-        };
-        const f = ctx.request.files['file'];
-        if (f) {
-            if (upload.fileName) {
-                mv__WEBPACK_IMPORTED_MODULE_6__(f.path, upload.fileName, (err) => {
-                    if (err) {
-                        finish(err.message, null);
-                        return;
-                    }
-                    finish(null, upload.fileName);
-                });
-            }
-            else {
-                fs__WEBPACK_IMPORTED_MODULE_2__["readFile"](f.path, (err, data) => {
-                    if (err) {
-                        finish(err.message, null);
-                        return;
-                    }
-                    fs__WEBPACK_IMPORTED_MODULE_2__["unlink"](f.path, (err) => {
-                        finish(null, `data:${f.type};base64,${data.toString('base64')}`);
-                    });
-                });
-            }
-        }
-        ctx.body = { success: true };
+onNet('screenshot_basic:upload', (tkn, data) => {
+    const upload = uploads[tkn];
+    // seul le joueur à qui la capture a été demandée peut répondre
+    if (upload === undefined || upload.player !== Number(global.source))
+        return;
+    delete uploads[tkn];
+    clearTimeout(upload.timer);
+    if (typeof data !== 'string' || !data.startsWith('data:image/')) {
+        upload.cb('invalid screenshot data', null);
         return;
     }
-    ctx.body = { success: false };
-}));
-app.use(koa_body__WEBPACK_IMPORTED_MODULE_5__({
-    patchKoa: true,
-    multipart: true,
-    formidable: { uploadDir },
-}))
-    .use(router.routes())
-    .use(router.allowedMethods());
-Object(_citizenfx_http_wrapper__WEBPACK_IMPORTED_MODULE_0__["setHttpCallback"])(app.callback());
+    if (!upload.fileName) {
+        upload.cb(false, data);
+        return;
+    }
+    const content = Buffer.from(data.slice(data.indexOf(',') + 1), 'base64');
+    fs__WEBPACK_IMPORTED_MODULE_2__["writeFile"](upload.fileName, content, (err) => {
+        setImmediate(() => upload.cb(err ? err.message : false, err ? null : upload.fileName));
+    });
+});
 // Cfx stuff
 const exp = global.exports;
 const requestClientScreenshot = (player, options, cb) => {
@@ -8715,9 +8653,11 @@ const requestClientScreenshot = (player, options, cb) => {
     delete options['fileName']; // so the client won't get to know this
     uploads[tkn] = {
         fileName,
-        cb
+        cb,
+        player: Number(player),
+        timer: setTimeout(() => { delete uploads[tkn]; }, UPLOAD_EXPIRY)
     };
-    emitNet('screenshot_basic:requestScreenshot', player, options, `/${GetCurrentResourceName()}/upload/${tkn}`);
+    emitNet('screenshot_basic:requestScreenshot', player, options, tkn);
 };
 exp('requestClientScreenshot', requestClientScreenshot);
 // `provides` ne crée pas d'alias pour les exports : on répond aussi à

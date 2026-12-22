@@ -5,8 +5,13 @@ const fs = require('fs');
 const path = require('path');
 
 // Base paths - write to own resource directory
-const IMAGES_PATH = 'resources/[voltre]/voltre-cache/images';
-const TEMP_PATH = 'resources/[voltre]/voltre-cache/temp';
+// (chemin absolu : ne dépend ni du dossier de lancement de FXServer, ni de l'emplacement de [voltre])
+const RESOURCE_PATH = path.resolve(GetResourcePath(GetCurrentResourceName()));
+const IMAGES_PATH = `${RESOURCE_PATH}/images`;
+const TEMP_PATH = `${RESOURCE_PATH}/temp`;
+
+// Délai avant de signaler qu'une capture n'est jamais revenue (le client abandonne après 10 s)
+const CAPTURE_TIMEOUT = 10000;
 
 // Ensure temp directory exists
 try { if (!fs.existsSync(TEMP_PATH)) fs.mkdirSync(TEMP_PATH, { recursive: true }); } catch(e) {}
@@ -63,13 +68,10 @@ function getTargetPath(type, filename) {
     }
 }
 
-function getTempPath(filename) {
-    return `${TEMP_PATH}/${filename.replace(/[\/]/g, '_')}_${Date.now()}.png`;
-}
-
-async function processAndSave(tempPngPath, finalPath, greenRemoval) {
+async function processAndSave(dataUri, finalPath, greenRemoval) {
     try {
-        let image = await IJS.Image.load(tempPngPath);
+        const input = Buffer.from(dataUri.slice(dataUri.indexOf(',') + 1), 'base64');
+        const image = await IJS.Image.load(input);
 
         // Crop to center-right region
         const cropX = Math.floor(image.width / 4.5);
@@ -94,13 +96,9 @@ async function processAndSave(tempPngPath, finalPath, greenRemoval) {
         const pngBuffer = cropped.toBuffer({ format: 'png' });
         fs.writeFileSync(finalPath, pngBuffer);
 
-        // Cleanup temp file
-        try { fs.unlinkSync(tempPngPath); } catch(e) {}
-
         return true;
     } catch(e) {
-        console.error(`[voltre-cache] Process error: ${e.message}`);
-        try { fs.unlinkSync(tempPngPath); } catch(e2) {}
+        console.error(`[voltre-cache] Process error (${finalPath}): ${e.message}`);
         return false;
     }
 }
@@ -112,33 +110,35 @@ async function processAndSave(tempPngPath, finalPath, greenRemoval) {
 onNet('voltre:imagemaker:capture', async (type, filename, greenRemoval) => {
     const src = source;
     const targetPath = getTargetPath(type, filename);
-    const tempPath = getTempPath(filename);
 
-    // Ensure directories exist
-    ensureDir(path.dirname(targetPath));
-    ensureDir(TEMP_PATH);
+    const timer = setTimeout(() => {
+        console.error(`[voltre-cache] Aucune image reçue du joueur ${src} pour "${filename}" après ${CAPTURE_TIMEOUT / 1000} s (envoi HTTP vers voltre-deps bloqué ou en erreur)`);
+    }, CAPTURE_TIMEOUT);
 
     try {
+        // Pas de fileName : voltre-deps écrirait alors dans le dossier de voltre-cache,
+        // ce que FXServer refuse entre deux ressources. L'image revient en data URI.
         exports['screenshot-basic'].requestClientScreenshot(
             src,
             {
-                fileName: tempPath,
                 encoding: 'png',
                 quality: 1.0,
             },
-            async (err, savedPath) => {
+            async (err, dataUri) => {
+                clearTimeout(timer);
                 if (err) {
                     console.error(`[voltre-cache] Screenshot error: ${err}`);
                     emitNet('voltre:imagemaker:captureResult', src, false, filename, type);
                     return;
                 }
 
-                const processed = await processAndSave(savedPath, targetPath, greenRemoval !== false);
+                const processed = await processAndSave(dataUri, targetPath, greenRemoval !== false);
                 if (processed) bumpCacheVersion();
                 emitNet('voltre:imagemaker:captureResult', src, processed, filename, type);
             }
         );
     } catch(e) {
+        clearTimeout(timer);
         console.error(`[voltre-cache] Capture error: ${e.message}`);
         emitNet('voltre:imagemaker:captureResult', src, false, filename, type);
     }

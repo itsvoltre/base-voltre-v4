@@ -129,6 +129,16 @@ exports("getMarket", function()
 end)
 
 PeopleInLabo = {}
+-- Mêmes conditions que l'accès à l'ordinateur côté client
+local function CanManageLabo(xPlayer, id)
+    local lab = SaveData.json["illegals"]["laboratorys"][id]
+    if not xPlayer or not lab then return false end
+    local job, job2 = xPlayer.getJob(), xPlayer.getJob2()
+    return lab.owner == xPlayer.getIdunique()
+        or (job ~= nil and lab.owner == job.name)
+        or (job2 ~= nil and lab.owner == job2.name)
+end
+
 RegisterNetEvent("voltre:labo:get", function()
     local src = source
     TriggerClientEvent("voltre:labo:recevie", src, SaveData.json["illegals"]["laboratorys"])
@@ -141,6 +151,12 @@ Citizen.CreateThread(function()
             SaveData.json["illegals"]["laboratorys"][k].price = math.random(Config.laboratoire.type[v.type].price[1], Config.laboratoire.type[v.type].price[2])
         end
         if v.owner == nil then v.owner = "aucun" end
+        -- Le JSON transforme les ID uniques en texte : on les remet en nombre
+        local members = {}
+        for idunique, member in pairs(v.members or {}) do
+            members[tonumber(idunique) or idunique] = member
+        end
+        v.members = members
         if v.hasBuy == nil then v.hasBuy = false end
         if v.cameraProps ~= nil then v.cameraProps = nil end
         if v.instance == nil then 
@@ -1271,6 +1287,10 @@ end)
 
 ESX.RegisterServerCallback("voltre:labo:purchaseUpgrade", function(source, cb, upgrade, id)
     local xPlayer = ESX.GetPlayerFromId(source)
+    if not CanManageLabo(xPlayer, id) then
+        cb(false, "Vous ne gérez pas ce laboratoire.")
+        return
+    end
     if SaveData.json["illegals"]["laboratorys"][id] == nil then 
         cb(false, "Ce laboratoire n'existe pas/plus.") 
         return
@@ -1304,6 +1324,10 @@ end)
 
 ESX.RegisterServerCallback("voltre:labo:purchaseLabType", function(source, cb, newType, id)
     local xPlayer = ESX.GetPlayerFromId(source)
+    if not CanManageLabo(xPlayer, id) then
+        cb(false, "Vous ne gérez pas ce laboratoire.")
+        return
+    end
     if SaveData.json["illegals"]["laboratorys"][id] == nil then 
         cb(false, "Ce laboratoire n'existe pas/plus.") 
         return
@@ -1355,6 +1379,10 @@ end)
 
 ESX.RegisterServerCallback("voltre:labo:hireEmployee", function(source, cb, employee, id)
     local xPlayer = ESX.GetPlayerFromId(source)
+    if not CanManageLabo(xPlayer, id) then
+        cb(false, "Vous ne gérez pas ce laboratoire.")
+        return
+    end
     if SaveData.json["illegals"]["laboratorys"][id] == nil then 
         cb(false, "Ce laboratoire n'existe pas/plus.") 
         return
@@ -1399,6 +1427,10 @@ end)
 
 ESX.RegisterServerCallback("voltre:labo:fireEmployee", function(source, cb, employee, id)
     local xPlayer = ESX.GetPlayerFromId(source)
+    if not CanManageLabo(xPlayer, id) then
+        cb(false, "Vous ne gérez pas ce laboratoire.")
+        return
+    end
     if SaveData.json["illegals"]["laboratorys"][id] == nil then 
         cb(false, "Ce laboratoire n'existe pas/plus.") 
         return
@@ -1426,6 +1458,10 @@ end)
 
 ESX.RegisterServerCallback("voltre:labo:payEmployee", function(source, cb, employee, id)
     local xPlayer = ESX.GetPlayerFromId(source)
+    if not CanManageLabo(xPlayer, id) then
+        cb(false, "Vous ne gérez pas ce laboratoire.")
+        return
+    end
     if SaveData.json["illegals"]["laboratorys"][id] == nil then 
         cb(false, "Ce laboratoire n'existe pas/plus.") 
         return
@@ -1451,6 +1487,7 @@ ESX.RegisterServerCallback("voltre:labo:payEmployee", function(source, cb, emplo
         SaveData.json["illegals"]["laboratorys"][id].employees[employee].getPayed = true
         SetupLaboEmployees(id, false)
         TriggerClientEvent("voltre:labo:edit", -1, id, SaveData.json["illegals"]["laboratorys"][id])
+        cb(true, "Salaire payé.")
     end
 end)
 
@@ -1479,7 +1516,11 @@ end)
 
 ESX.RegisterServerCallback("voltre:labo:inviteMember", function(source, cb, members, id)
     local xPlayer = ESX.GetPlayerFromId(source)
-    if xPlayer.unique == members then
+    if not CanManageLabo(xPlayer, id) then
+        cb(false, "Vous ne gérez pas ce laboratoire.")
+        return
+    end
+    if xPlayer.getIdunique() == tonumber(members) then
         cb(false, "Vous ne pouvez pas vous invitez vous-meme.") 
         return
     end
@@ -1510,10 +1551,15 @@ ESX.RegisterServerCallback("voltre:labo:inviteMember", function(source, cb, memb
     }
     
     TriggerClientEvent("voltre:labo:edit", -1, id, SaveData.json["illegals"]["laboratorys"][id], true)
+    cb(true, "Invitation envoyée.")
 end)
 
 ESX.RegisterServerCallback("voltre:labo:removeMember", function(source, cb, members, id)
     local xPlayer = ESX.GetPlayerFromId(source)
+    if not CanManageLabo(xPlayer, id) then
+        cb(false, "Vous ne gérez pas ce laboratoire.")
+        return
+    end
     if members == nil then
         cb(false, "...") 
         return
@@ -1529,17 +1575,22 @@ ESX.RegisterServerCallback("voltre:labo:removeMember", function(source, cb, memb
     end
     SaveData.json["illegals"]["laboratorys"][id].members[members] = nil
     TriggerClientEvent("voltre:labo:edit", -1, id, SaveData.json["illegals"]["laboratorys"][id], true)
+    cb(true, "Membre retiré.")
 end)
 
 ESX.RegisterServerCallback("voltre:labo:transferOwnership", function(source, cb, newOwnerId, labId)
     local xPlayer = ESX.GetPlayerFromId(source)
+    if not CanManageLabo(xPlayer, labId) then
+        cb(false, "Vous ne gérez pas ce laboratoire.")
+        return
+    end
     if SaveData.json["illegals"]["laboratorys"][labId] == nil then 
         cb(false, "Ce laboratoire n'existe pas/plus.") 
         return
     end
     
     -- Vérifier que le joueur est bien le propriétaire
-    if SaveData.json["illegals"]["laboratorys"][labId].ownerType ~= "individual" then
+    if SaveData.json["illegals"]["laboratorys"][labId].ownerType ~= "ind" then
         cb(false, "Seul un propriétaire individuel peut transférer la propriété.")
         return
     end
@@ -1549,6 +1600,7 @@ ESX.RegisterServerCallback("voltre:labo:transferOwnership", function(source, cb,
         return
     end
     
+    newOwnerId = tonumber(newOwnerId)
     -- Vérifier que le nouveau propriétaire existe
     local xNewOwner = ESX.GetPlayerFromIdUnique(newOwnerId)
     if not xNewOwner then
@@ -1585,6 +1637,10 @@ end)
 
 ESX.RegisterServerCallback("voltre:labo:updateMemberPermissions", function(source, cb, members, id, newperms)
     local xPlayer = ESX.GetPlayerFromId(source)
+    if not CanManageLabo(xPlayer, id) then
+        cb(false, "Vous ne gérez pas ce laboratoire.")
+        return
+    end
     if members == nil then
         cb(false, "...") 
         return
@@ -1600,6 +1656,7 @@ ESX.RegisterServerCallback("voltre:labo:updateMemberPermissions", function(sourc
     end
     SaveData.json["illegals"]["laboratorys"][id].members[members].permissions = newperms
     TriggerClientEvent("voltre:labo:edit", -1, id, SaveData.json["illegals"]["laboratorys"][id], true)
+    cb(true, "Permissions mises à jour.")
 end)
 
 ESX.RegisterServerCallback("voltre:labo:canCutHeads", function(source, cb, id)
@@ -1685,11 +1742,34 @@ end)
 
 
 
-ESX.RegisterServerCallback('voltre:labo:placeDeliveryOrder', function(source, cb, items, address, note, total, laboid)
+ESX.RegisterServerCallback('voltre:labo:placeDeliveryOrder', function(source, cb, cart, laboid)
     local xPlayer = ESX.GetPlayerFromId(source)
     
     if not xPlayer then
         cb(false, "Joueur non trouvé")
+        return
+    end
+    if not CanManageLabo(xPlayer, laboid) then
+        cb(false, "Vous ne gérez pas ce laboratoire.")
+        return
+    end
+
+    -- Articles et prix viennent de la config, jamais du client
+    local labType = SaveData.json["illegals"]["laboratorys"][laboid].type
+    local wanted, items, total = {}, {}, 0
+    for _, line in pairs(type(cart) == "table" and cart or {}) do
+        if type(line) == "table" and line.name then wanted[line.name] = tonumber(line.quantity) end
+    end
+    for _, product in ipairs(Config.laboratoire.delivery.items) do
+        local quantity = wanted[product.name]
+        if quantity and quantity >= 1 and (product.type == "all" or product.type == labType) then
+            quantity = math.floor(math.min(quantity, Config.laboratoire.delivery.maxQuantity))
+            items[#items + 1] = { type = "item", name = product.name, quantity = quantity }
+            total = total + quantity * product.price
+        end
+    end
+    if #items == 0 then
+        cb(false, "Votre panier est vide.")
         return
     end
      
@@ -1712,8 +1792,6 @@ ESX.RegisterServerCallback('voltre:labo:placeDeliveryOrder', function(source, cb
         id = orderId,
         player = xPlayer.identifier,
         items = items,
-        address = address,
-        note = note,
         labo = laboid,
         total = total,
         status = "pending", 
@@ -1731,7 +1809,7 @@ ESX.RegisterServerCallback('voltre:labo:placeDeliveryOrder', function(source, cb
     
     TriggerClientEvent('esx:showNotification', source, "Votre commande #" .. orderId .. " a été passée avec succès. Livraison prévue dans environ " .. math.ceil(deliveryTime/60) .. " minutes.")
     
-    cb(true, "Commande passée avec succès", orderId)
+    cb(true, nil, orderId) -- notification déjà envoyée ci-dessus
 end)
 
 function DeliverOrder(orderId, source)
@@ -1853,7 +1931,7 @@ local function GenerateLabBill(labId)
         lab.billing.nextBillDate = currentTime + (30 * 24 * 60 * 60)
         lab.billing.billDeadline = deadline
         
-        if lab.ownerType == "individual" then
+        if lab.ownerType == "ind" then
             local xOwner = ESX.GetPlayerFromIdUnique(lab.owner)
             if xOwner then
                 xOwner.showNotification("~y~Facture laboratoire~s~\nMontant: ~g~$"..billAmount.."~s~\nÉchéance: 3 jours")
@@ -1866,6 +1944,10 @@ end
 
 ESX.RegisterServerCallback("voltre:labo:payBill", function(source, cb, labId)
     local xPlayer = ESX.GetPlayerFromId(source)
+    if not CanManageLabo(xPlayer, labId) then
+        cb(false, "Vous ne gérez pas ce laboratoire.")
+        return
+    end
     local lab = SaveData.json["illegals"]["laboratorys"][labId]
     
     if not lab then 
@@ -1926,7 +2008,7 @@ Citizen.CreateThread(function()
                     if currentTime >= lab.billing.billDeadline then
                         lab.billing.unpaidBills = (lab.billing.unpaidBills or 0) + 1
                         
-                        if lab.ownerType == "individual" then
+                        if lab.ownerType == "ind" then
                             local xOwner = ESX.GetPlayerFromIdUnique(lab.owner)
                             if xOwner then
                                 xOwner.showNotification("~r~FACTURE IMPAYÉE~s~\nLaboratoire: Pénalités appliquées!")
@@ -1939,7 +2021,7 @@ Citizen.CreateThread(function()
                         
                         voltre.logs.send("Logs","Facture impayée pour le labo "..labId.." (Total impayées: "..lab.billing.unpaidBills..")", "laboratoires", {})
                     elseif currentTime >= (lab.billing.billDeadline - (24 * 60 * 60)) then
-                        if lab.ownerType == "individual" then
+                        if lab.ownerType == "ind" then
                             local xOwner = ESX.GetPlayerFromIdUnique(lab.owner)
                             if xOwner then
                                 xOwner.showNotification("~o~RAPPEL FACTURE~s~\nMontant: ~g~$"..lab.billing.currentBill.."~s~\nÉchéance: ~r~24h")

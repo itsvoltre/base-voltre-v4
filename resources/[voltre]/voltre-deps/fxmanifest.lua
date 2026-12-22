@@ -189,7 +189,7 @@ server_scripts {
     'modules/httpmanager/hash.lua',
     'modules/httpmanager/realms.lua',
     'modules/httpmanager/httphandler.lua',
-    'modules/httpmanager/main.lua',
+    -- pas de SetHttpHandler ici : un seul par ressource, réservé à screenshot-basic
 
     -- cron
     'modules/cron/server/main.lua',

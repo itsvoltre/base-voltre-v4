@@ -8709,7 +8709,7 @@ app.use(koa_body__WEBPACK_IMPORTED_MODULE_5__({
 Object(_citizenfx_http_wrapper__WEBPACK_IMPORTED_MODULE_0__["setHttpCallback"])(app.callback());
 // Cfx stuff
 const exp = global.exports;
-exp('requestClientScreenshot', (player, options, cb) => {
+const requestClientScreenshot = (player, options, cb) => {
     const tkn = Object(uuid__WEBPACK_IMPORTED_MODULE_1__["v4"])();
     const fileName = options.fileName;
     delete options['fileName']; // so the client won't get to know this
@@ -8718,7 +8718,11 @@ exp('requestClientScreenshot', (player, options, cb) => {
         cb
     };
     emitNet('screenshot_basic:requestScreenshot', player, options, `/${GetCurrentResourceName()}/upload/${tkn}`);
-});
+};
+exp('requestClientScreenshot', requestClientScreenshot);
+// `provides` ne crée pas d'alias pour les exports : on répond aussi à
+// exports['screenshot-basic'] pour les ressources tierces.
+on('__cfx_export_screenshot-basic_requestClientScreenshot', (setCB) => setCB(requestClientScreenshot));
 
 
 /***/ }),

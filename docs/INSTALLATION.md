@@ -161,6 +161,7 @@ Les étapes sont les mêmes :
 
 1. Téléchargez le zip de la nouvelle release.
 2. Arrêtez le serveur et remplacez le dossier `resources/[voltre]`.
-3. Gardez votre `server.cfg` et les images que vous avez ajoutées dans
-   `voltre-cache/images` (copiez-les de côté avant de remplacer).
+3. Gardez votre `server.cfg`, les images que vous avez ajoutées dans
+   `voltre-cache/images` et le dossier `voltre-core/cache` (données du serveur) :
+   copiez-les de côté avant de remplacer.
 4. Lisez les notes de la release : elles disent si un fichier SQL est à importer.

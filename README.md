@@ -3,7 +3,7 @@
 Base de serveur FiveM (GTA V roleplay), construite sur ESX. Ancienne base
 vendue, aujourd'hui publiée en libre accès.
 
-ESX · v4.1.1 · game build 3751
+ESX · v4.1.2 · game build 3751
 
 ## Aperçu
 

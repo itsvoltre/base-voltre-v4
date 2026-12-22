@@ -118,7 +118,7 @@ onNet('voltre:imagemaker:capture', async (type, filename, greenRemoval) => {
     try {
         // Pas de fileName : voltre-deps écrirait alors dans le dossier de voltre-cache,
         // ce que FXServer refuse entre deux ressources. L'image revient en data URI.
-        exports['screenshot-basic'].requestClientScreenshot(
+        exports['voltre-deps'].requestClientScreenshot(
             src,
             {
                 encoding: 'png',

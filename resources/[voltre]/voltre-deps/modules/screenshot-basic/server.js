@@ -8649,6 +8649,16 @@ const router = new koa_router__WEBPACK_IMPORTED_MODULE_4__();
 class UploadData {
 }
 const uploads = {};
+// Dossier d'envoi dans la ressource : le dossier temporaire du système peut être
+// refusé par le bac à sable de FXServer (Node 22).
+const uploadDir = `${GetResourcePath(GetCurrentResourceName())}/temp`;
+try {
+    fs__WEBPACK_IMPORTED_MODULE_2__["mkdirSync"](uploadDir, { recursive: true });
+}
+catch (e) {
+    console.error(`[screenshot-basic] Impossible de créer ${uploadDir}: ${e.message}`);
+}
+app.on('error', (err) => console.error(`[screenshot-basic] Upload error: ${err.message}`));
 router.post('/upload/:token', (ctx) => __awaiter(undefined, void 0, void 0, function* () {
     const tkn = ctx.params['token'];
     ctx.response.append('Access-Control-Allow-Origin', '*');
@@ -8692,6 +8702,7 @@ router.post('/upload/:token', (ctx) => __awaiter(undefined, void 0, void 0, func
 app.use(koa_body__WEBPACK_IMPORTED_MODULE_5__({
     patchKoa: true,
     multipart: true,
+    formidable: { uploadDir },
 }))
     .use(router.routes())
     .use(router.allowedMethods());

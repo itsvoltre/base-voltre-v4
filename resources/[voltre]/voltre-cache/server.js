@@ -1,6 +1,5 @@
 /// <reference types="@citizenfx/server" />
 
-const IJS = require('./image-js.js');
 const fs = require('fs');
 const path = require('path');
 
@@ -68,37 +67,18 @@ function getTargetPath(type, filename) {
     }
 }
 
-async function processAndSave(dataUri, finalPath, greenRemoval) {
+// L'image arrive déjà recadrée, détourée et compressée en webp par la page NUI de voltre-deps
+function saveImage(dataUri, finalPath) {
     try {
-        const input = Buffer.from(dataUri.slice(dataUri.indexOf(',') + 1), 'base64');
-        const image = await IJS.Image.load(input);
-
-        // Crop to center-right region
-        const cropX = Math.floor(image.width / 4.5);
-        const cropWidth = Math.min(image.height, image.width - cropX);
-        const cropped = image.crop({ x: cropX, width: cropWidth });
-
-        if (greenRemoval) {
-            // Remove green screen pixels
-            for (let x = 0; x < cropped.width; x++) {
-                for (let y = 0; y < cropped.height; y++) {
-                    const px = cropped.getPixelXY(x, y);
-                    const r = px[0], g = px[1], b = px[2];
-                    if (g > r + b) {
-                        cropped.setPixelXY(x, y, [255, 255, 255, 0]);
-                    }
-                }
-            }
+        const image = Buffer.from(dataUri.slice(dataUri.indexOf(',') + 1), 'base64');
+        if (image.toString('latin1', 0, 4) !== 'RIFF' || image.toString('latin1', 8, 12) !== 'WEBP') {
+            throw new Error('format reçu inattendu');
         }
-
-        // Save as PNG (image-js outputs PNG; CEF detects format from magic bytes)
         ensureDir(path.dirname(finalPath));
-        const pngBuffer = cropped.toBuffer({ format: 'png' });
-        fs.writeFileSync(finalPath, pngBuffer);
-
+        fs.writeFileSync(finalPath, image);
         return true;
     } catch(e) {
-        console.error(`[voltre-cache] Process error (${finalPath}): ${e.message}`);
+        console.error(`[voltre-cache] Save error (${finalPath}): ${e.message}`);
         return false;
     }
 }
@@ -107,7 +87,7 @@ async function processAndSave(dataUri, finalPath, greenRemoval) {
 // SCREENSHOT CAPTURE EVENT
 // ============================================================================
 
-onNet('voltre:imagemaker:capture', async (type, filename, greenRemoval) => {
+onNet('voltre:imagemaker:capture', (type, filename, greenRemoval) => {
     const src = source;
     const targetPath = getTargetPath(type, filename);
 
@@ -121,10 +101,11 @@ onNet('voltre:imagemaker:capture', async (type, filename, greenRemoval) => {
         exports['voltre-deps'].requestClientScreenshot(
             src,
             {
-                encoding: 'png',
-                quality: 1.0,
+                encoding: 'webp',
+                square: 768,
+                greenRemoval: greenRemoval !== false,
             },
-            async (err, dataUri) => {
+            (err, dataUri) => {
                 clearTimeout(timer);
                 if (err) {
                     console.error(`[voltre-cache] Screenshot error: ${err}`);
@@ -132,7 +113,7 @@ onNet('voltre:imagemaker:capture', async (type, filename, greenRemoval) => {
                     return;
                 }
 
-                const processed = await processAndSave(dataUri, targetPath, greenRemoval !== false);
+                const processed = saveImage(dataUri, targetPath);
                 if (processed) bumpCacheVersion();
                 emitNet('voltre:imagemaker:captureResult', src, processed, filename, type);
             }

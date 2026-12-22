@@ -154,7 +154,6 @@ Les étapes sont les mêmes :
 | Erreurs d'ox_lib ou d'oxmysql au démarrage, voix muette, connexion à la base en double | Copie séparée d'ox_lib, oxmysql, pma-voice… : supprimez-la (étape 3) |
 | `Unable to establish a connection to the database` | `mysql_connection_string` incorrect, ou base de données éteinte |
 | `Table '…' doesn't exist` | `sql/voltre_v4.sql` n'a pas été importé dans la base indiquée dans `server.cfg` |
-| `Cannot find module 'image-js'` | Fichiers de `voltre-cache` manquants : renvoyez `[voltre]` en entier |
 | Objets sans image | Normal pour les véhicules et les vêtements : générez-les en jeu avec `voltre-image-maker`. Pour un objet, ajoutez `resources/[voltre]/voltre-cache/images/items/<nom>.webp` |
 
 ## Mettre à jour la base

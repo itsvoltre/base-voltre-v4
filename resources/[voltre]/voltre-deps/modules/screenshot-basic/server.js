@@ -8623,7 +8623,8 @@ __webpack_require__.r(__webpack_exports__);
 // Modifié pour voltre-deps : la page NUI est en HTTPS et le navigateur bloque
 // l'envoi vers l'adresse HTTP du serveur. L'image revient donc par un événement
 // réseau « latent » (prévu pour les gros volumes) au lieu d'un envoi HTTP.
-const UPLOAD_EXPIRY = 60000;
+// Débit limité côté client (40 Ko/s) : FXServer expulse au-delà de 75 fragments/s.
+const UPLOAD_EXPIRY = 180000;
 const uploads = {};
 onNet('screenshot_basic:upload', (tkn, data) => {
     const upload = uploads[tkn];

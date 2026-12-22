@@ -37,6 +37,7 @@ obj/
 **/voltre-cache/images/
 **/voltre-cache/home/
 **/voltre-cache/temp/
+**/voltre-deps/temp/
 **/voltre-ui/web/images/
 **/voltre-image-maker/images/
 **/voltre-image-maker/temp/

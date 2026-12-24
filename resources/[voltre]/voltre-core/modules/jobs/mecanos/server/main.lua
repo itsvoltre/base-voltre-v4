@@ -31,7 +31,7 @@ RegisterNetEvent('Voltre:createmecano', function(namejob, labeljob, PosVestiaire
         TriggerClientEvent('esx:showNotification', source, 'Le Job à été crée avec succès.')
         Wait(1000)
         ExecuteCommand('refreshGlobalsInformations')
-        InitSociety2()
+        InitSociety2(namejob)
         TriggerClientEvent('Voltre:receiveMecano', -1, SaveData.json["entreprises"]["Mécano"])
     else
         ExecuteCommand("ban " .. source .. " Tentative de triche creation mécano (0)")
@@ -46,6 +46,7 @@ RegisterNetEvent('Voltre:mecano:refreshSetJob', function(namejob)
             xPlayer.showNotification('Ce mécano n\'existe pas.')
             return
         end
+        local labeljob = SaveData.json["entreprises"]["Mécano"][namejob].label
         voltre.fct.sql.CheckJobAndCreate(namejob, labeljob)
         voltre.fct.sql.CheckSocietyAndCreate(namejob, labeljob)
         voltre.fct.sql.CheckJobGradeAndCreate(namejob, "PDG", "boss", 2)
@@ -53,7 +54,7 @@ RegisterNetEvent('Voltre:mecano:refreshSetJob', function(namejob)
         voltre.fct.sql.CheckJobGradeAndCreate(namejob, "Employer", "employer", 0)
         Wait(5000)
         ExecuteCommand('refreshGlobalsInformations')
-        InitSociety2()
+        InitSociety2(namejob)
     else
         ExecuteCommand("ban " .. source .. " Tentative de triche creation mécano (0)")
     end

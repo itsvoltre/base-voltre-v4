@@ -6,6 +6,11 @@ local function defaultData()
     return { weapons = {}, items = {}, accounts = { cash = 0, dirtycash = 0 } }
 end
 
+-- La colonne `data` est vide tant que la société n'a pas encore été sauvegardée
+local function decodeData(data)
+    return data and json.decode(data) or defaultData()
+end
+
 local function applyEnterpriseMetadata(name)
     for _, bucket in pairs(SaveData.json["entreprises"]) do
         for _, ent in pairs(bucket) do
@@ -116,7 +121,10 @@ local function LoadSociety(name, cb)
     MySQL.Async.fetchAll('SELECT * FROM society WHERE name = @name', { ['@name'] = name }, function(data)
         if data and data[1] then
             local v = data[1]
-            SocietyCache[v.name] = { name = v.name, data = json.decode(v.data) or defaultData(), state = false }
+            -- Ne pas écraser un coffre déjà en mémoire : il peut être plus récent que la base
+            if not SocietyCache[v.name] then
+                SocietyCache[v.name] = { name = v.name, data = decodeData(v.data), state = false }
+            end
             if v.legal and not SocietyList[v.name] then
                 SocietyList[v.name] = { name = v.name, label = v.label, state = false, PlyList = {} }
                 applyEnterpriseMetadata(v.name)
@@ -137,10 +145,17 @@ local function LoadSociety(name, cb)
     end)
 end
 
+-- Charge une société créée ou réinitialisée en jeu, sans redémarrer le serveur
+function InitSociety2(name)
+    local bar = SaveData.json["entreprises"]["Bar"] and SaveData.json["entreprises"]["Bar"][name]
+    if bar then BarSocietyList[name] = { name = bar.name, label = bar.label } end
+    LoadSociety(name, function() applyEnterpriseMetadata(name) end)
+end
+
 local function InitSociety()
     MySQL.Async.fetchAll('SELECT * FROM society', {}, function(data)
         for _, v in pairs(data) do
-            SocietyCache[v.name] = { name = v.name, data = json.decode(v.data) or defaultData(), state = false }
+            SocietyCache[v.name] = { name = v.name, data = decodeData(v.data), state = false }
             if v.legal then
                 local jobName = v.name
                 SocietyList[jobName] = { name = jobName, label = v.label, state = false, PlyList = {} }

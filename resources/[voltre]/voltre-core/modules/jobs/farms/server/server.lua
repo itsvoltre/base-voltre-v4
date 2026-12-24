@@ -7,7 +7,7 @@ RegisterNetEvent('Voltre:CreateFarmEntreprise', function(namejob, labeljob, name
     local xPlayer = ESX.GetPlayerFromId(source)
 	if Config.GroupeHighPerm[xPlayer.getGroup()] ~= nil then
         if SaveData.json["entreprises"]["Farm"][namejob] ~= nil then 
-            return ESX.ShowNotification("Cette Entreprise Farm Existe déjà")
+            return xPlayer.showNotification("Cette Entreprise Farm Existe déjà")
         end
         voltre.fct.sql.CheckJobAndCreate(namejob, labeljob)
         voltre.fct.sql.CheckSocietyAndCreate(namejob, labeljob)

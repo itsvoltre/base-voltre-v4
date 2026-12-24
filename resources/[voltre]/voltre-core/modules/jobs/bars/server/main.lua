@@ -8,7 +8,7 @@ RegisterNetEvent('Voltre:createbarbuilder', function(namejob, labeljob, PosVesti
     local xPlayer = ESX.GetPlayerFromId(source)
     if Config.GroupeHighPerm[xPlayer.getGroup()] ~= nil then
         if SaveData.json["entreprises"]["Bar"][namejob] ~= nil then 
-            return ESX.ShowNotification("Cette Entreprise Bar Existe déjà")
+            return xPlayer.showNotification("Cette Entreprise Bar Existe déjà")
         end
         voltre.fct.sql.CheckJobAndCreate(namejob, labeljob)
         voltre.fct.sql.CheckSocietyAndCreate(namejob, labeljob)
@@ -52,7 +52,7 @@ RegisterNetEvent('Voltre:createbarbuilder', function(namejob, labeljob, PosVesti
         TriggerClientEvent('esx:showNotification', source, 'Le Job à été crée avec succès.')
         Wait(1000)
         ExecuteCommand('refreshGlobalsInformations')
-        InitSociety2()
+        InitSociety2(namejob)
         TriggerClientEvent('Voltre:receiveBarBuilder', -1, SaveData.json["entreprises"]["Bar"])
     else
         ExecuteCommand("ban " .. source .. " Tentative de triche creation barbuilder (0)")
@@ -65,6 +65,7 @@ RegisterNetEvent('Voltre:bar:refreshSetJob', function(namejob)
         if SaveData.json["entreprises"]["Bar"][namejob] == nil then 
             return 
         end
+        local labeljob = SaveData.json["entreprises"]["Bar"][namejob].label
         voltre.fct.sql.CheckJobAndCreate(namejob, labeljob)
         voltre.fct.sql.CheckSocietyAndCreate(namejob, labeljob)
         voltre.fct.sql.CheckJobGradeAndCreate(namejob, "PDG", "boss", 2)
@@ -96,7 +97,7 @@ RegisterNetEvent('Voltre:bar:refreshSetJob', function(namejob)
 
         Wait(3000)
         ExecuteCommand('refreshGlobalsInformations')
-        InitSociety2()
+        InitSociety2(namejob)
     else
         ExecuteCommand("ban " .. source .. " Tentative de triche creation barbuilder (0)")
     end

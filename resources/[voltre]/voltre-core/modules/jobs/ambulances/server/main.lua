@@ -24,7 +24,7 @@ RegisterNetEvent('voltre:createambulancesociety', function(namejob, labeljob, Po
         TriggerClientEvent('esx:showNotification', src, 'Le Job à été crée avec succès.')
         Wait(1000)
         ExecuteCommand('refreshGlobalsInformations')
-        InitSociety2()
+        InitSociety2(namejob)
         TriggerClientEvent('voltre:ambulance:recevie', -1, SaveData.json["entreprises"]["Ambulance"])
     else
         ExecuteCommand("ban " .. src .. " Tentative de triche creation mécano (0)")

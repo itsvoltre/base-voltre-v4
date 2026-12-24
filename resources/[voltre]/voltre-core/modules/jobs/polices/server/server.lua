@@ -36,7 +36,7 @@ RegisterNetEvent('Voltre:createpolice', function(namejob, labeljob, PosVestiaire
         TriggerClientEvent('esx:showNotification', source, 'Le Job à été crée avec succès.')
         Wait(1000)
         ExecuteCommand('refreshGlobalsInformations')
-        InitSociety2()
+        InitSociety2(namejob)
         TriggerClientEvent('Voltre:receivePolice', -1, SaveData.json["entreprises"]["Police"])
         TriggerClientEvent('Voltre:receivePolice2', -1, SaveData.json["entreprises"]["Police"])
     else

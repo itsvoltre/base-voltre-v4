@@ -78,7 +78,7 @@ local function PrintServer()
     print(voltre.getConvarKey("jsColor")..asciiArt.."^7") -- Affiche dans la console serveur
     print("")
     print("     [^5AUTHOR^7] Base developped by Nykz and Voltre")
-    print("     [^5DISCORD^7] discord.gg/voltre ^7")
+    print("     [^5DISCORD^7] discord.gg/WNSxPDC8cb ^7")
 
     if voltre.auth.infos.type ~= "lifetime" then
         print("     [^6LICENSE^7] Jours restant : ^1"..math.floor(voltre.auth.infos.daysRemaining).."^7 | Expiration : ^2"..os.date("%d/%m/%Y", voltre.auth.infos.expiresAt).."^7")

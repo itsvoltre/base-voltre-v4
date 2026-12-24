@@ -18,7 +18,7 @@ window.LOADING_CONFIG = {
 
     // Réseaux sociaux (footer)
     socials: [
-        { icon: 'fa-brands fa-discord', label: 'discord.gg/voltre' },
+        { icon: 'fa-brands fa-discord', label: 'discord.gg/WNSxPDC8cb' },
         { icon: 'fa-brands fa-tiktok',  label: '@voltrefr' },
     ],
 

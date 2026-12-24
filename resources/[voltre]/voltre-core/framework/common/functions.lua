@@ -32,10 +32,10 @@ function ESX.Config(convarName, ...)
         if value and value ~= "" then
             return string.format(value, ...)
         else
-            return nil
+            return VoltreConvarDefaults[convarName]
         end
     else
-        return nil
+        return VoltreConvarDefaults[convarName]
     end
 end
 

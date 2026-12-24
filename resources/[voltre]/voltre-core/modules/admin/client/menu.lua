@@ -790,13 +790,14 @@ AddEventHandler("voltre:staff:recevieSearchIdUniqueInfo", function(idunique, uid
         end
         voltre.DebugPrint("foundPlayerByUID", uiddata)
         if uiddata.job == nil then uiddata.job = "unemployed" end
-        if uiddata.job == nil then uiddata.job2 = "unemployed2" end
+        if uiddata.job2 == nil then uiddata.job2 = "unemployed2" end
         if type(uiddata.job) == "table" then
             uiddata.job = uiddata.job.name
         end
         if type(uiddata.job2) == "table" then
             uiddata.job2 = uiddata.job2.name
         end
+        nTable.name = uiddata.name or "Inconnu" -- joueur hors-ligne : absent de nPlayer
         nTable.playerByIdU = uiddata
         nTable.hasFoundPlayerByUID = true
     else

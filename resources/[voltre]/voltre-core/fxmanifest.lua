@@ -73,6 +73,7 @@ client_scripts {
 
     -- init
     'init/client/common.lua',
+    'init/shared/convars.lua',
     'init/client/functions.lua',
     'init/shared/languages.lua',
     'init/client/blips.lua',
@@ -156,6 +157,7 @@ server_scripts {
 
     -- init (secondary)
     'init/server/common.lua',
+    'init/shared/convars.lua',
     'init/server/functions.lua',
     'init/server/savedata.lua',
     'init/server/cache.lua',
@@ -241,6 +243,7 @@ luraph_ignore {
     "init/server/lite-mysql.lua",
     "init/server/protection.lua",
     "init/server/savedata.lua",
+    "init/shared/convars.lua",
     "init/shared/languages.lua",
     "init/shared/lph_macros.lua",
     "lib/**.lua",

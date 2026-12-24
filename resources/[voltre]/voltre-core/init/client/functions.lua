@@ -4,10 +4,10 @@ voltre.getConvarKey = function(key, ...)
         if value and value ~= "" then
             return string.format(value, ...)
         else
-            return nil
+            return VoltreConvarDefaults[key]
         end
     else
-        return nil
+        return VoltreConvarDefaults[key]
     end
 end
 

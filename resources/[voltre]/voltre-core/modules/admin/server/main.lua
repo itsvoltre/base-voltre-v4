@@ -2707,7 +2707,7 @@ AddEventHandler("Voltre:staff2:getiduinfo", function(idunique, type)
                 if inJail then
                     toSend.injail = true
                     toSend.injailraison = inJail.raison
-                    toSend.injailtime = raison.time
+                    toSend.injailtime = inJail.time
                 else
                     toSend.injail = false
                 end

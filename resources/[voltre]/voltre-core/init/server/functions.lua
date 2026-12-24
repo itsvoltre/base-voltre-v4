@@ -10,10 +10,10 @@ voltre.getConvarKey = function(key, ...)
             convarCache[key] = string.format(value, ...)
             return convarCache[key]
         else
-            return nil
+            return VoltreConvarDefaults[key]
         end
     else
-        return nil
+        return VoltreConvarDefaults[key]
     end
 end
 

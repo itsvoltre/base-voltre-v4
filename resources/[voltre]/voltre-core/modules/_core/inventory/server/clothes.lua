@@ -153,6 +153,20 @@ function Clothes.Rename(playerId, clotheId, newName, cb)
     end)
 end
 
+local function performTransfer(clotheId, sourceIdentifier, targetIdentifier, cb)
+    MySQL.Async.execute('UPDATE vclothes SET identifier = @target WHERE id = @id AND identifier = @source', {
+        ['@id'] = clotheId,
+        ['@source'] = sourceIdentifier,
+        ['@target'] = targetIdentifier
+    }, function(rowsChanged)
+        if rowsChanged > 0 then
+            Clothes.ClearCache(sourceIdentifier)
+            Clothes.ClearCache(targetIdentifier)
+        end
+        cb(rowsChanged > 0)
+    end)
+end
+
 function Clothes.Transfer(playerId, clotheId, targetId, cb)
     local xPlayer = ESX.GetPlayerFromId(playerId)
     local xTarget = ESX.GetPlayerFromId(targetId)
@@ -197,20 +211,6 @@ function Clothes.Transfer(playerId, clotheId, targetId, cb)
     end
 end
 
-local function performTransfer(clotheId, sourceIdentifier, targetIdentifier, cb)
-    MySQL.Async.execute('UPDATE vclothes SET identifier = @target WHERE id = @id AND identifier = @source', {
-        ['@id'] = clotheId,
-        ['@source'] = sourceIdentifier,
-        ['@target'] = targetIdentifier
-    }, function(rowsChanged)
-        if rowsChanged > 0 then
-            Clothes.ClearCache(sourceIdentifier)
-            Clothes.ClearCache(targetIdentifier)
-        end
-        cb(rowsChanged > 0)
-    end)
-end
-
 function Clothes.SaveEquipped(playerId, equippedClothes)
     local xPlayer = ESX.GetPlayerFromId(playerId)
     if not xPlayer then return end
@@ -243,6 +243,7 @@ RegisterNetEvent("voltre:inventory:renameClothes", function(clotheId, newName)
 end)
 
 RegisterNetEvent("voltre:inventory:transferClothes", function(clotheId, targetId)
+    local source = source -- la globale n'est plus valable dans le callback SQL
     Clothes.Transfer(source, clotheId, targetId, function(success)
         if success then
             TriggerClientEvent("inventory:sendMessage", source, "~g~Vêtement transféré")

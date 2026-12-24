@@ -445,6 +445,47 @@ function AddItemToStorage(storagename, name, number)
     return Citizen.Await(p)
 end
 
+-- Ajoute de l'argent ("cash" ou "dirtycash") dans un coffre
+function AddMoneyToStorage(storagename, account, amount)
+    amount = tonumber(amount) or 0
+    if (account ~= "cash" and account ~= "dirtycash") or amount <= 0 then return false end
+
+    local p = promise.new()
+    local cacheKey = FindStorageCacheKey(storagename)
+
+    local cached = cacheKey and InventoryCache.Get(cacheKey)
+    if cached then
+        cached.data[account] = (cached.data[account] or 0) + amount
+        InventoryCache.MarkDirty(cacheKey)
+        p:resolve(true)
+    else
+        MySQL.Async.fetchAll('SELECT coffre FROM vstorage WHERE name = @name', {
+            ['@name'] = storagename
+        }, function (result)
+            if not result[1] then
+                voltre.DebugPrint("[SQL] Storage not found: "..storagename)
+                return p:resolve(false)
+            end
+
+            local inventory = result[1].coffre and json.decode(result[1].coffre)
+            if type(inventory) ~= "table" then
+                -- Coffre vide ou corrompu : on repart d'un coffre neuf
+                inventory = json.decode(EMPTY_COFFRE)
+            end
+            inventory[account] = (inventory[account] or 0) + amount
+
+            MySQL.Async.execute('UPDATE vstorage SET coffre = @coffre WHERE name = @name', {
+                ['@coffre'] = json.encode(inventory),
+                ['@name'] = storagename
+            }, function()
+                p:resolve(true)
+            end)
+        end)
+    end
+
+    return Citizen.Await(p)
+end
+
 function RemoveItemToStorage(storagename, name, number)
     local cacheKey = FindStorageCacheKey(storagename)
     

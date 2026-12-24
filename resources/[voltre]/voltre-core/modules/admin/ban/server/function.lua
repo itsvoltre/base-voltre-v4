@@ -10,6 +10,18 @@ function IsBanned(licenseid, cb)
 	end)
 end
 
+-- Durée en secondes -> texte lisible (jours, heures, minutes)
+function SexyTime(seconds)
+	local minutes = math.ceil(seconds / 60)
+	local days = minutes // 1440
+	local hours = (minutes % 1440) // 60
+	local text = ""
+
+	if days > 0 then text = days .. Text.day end
+	if hours > 0 then text = text .. hours .. Text.hour end
+	return text .. (minutes % 60) .. Text.minute
+end
+
 function cmdban(source, args)
 	local license,identifier,liveid,xblid,discord,playerip
 	local target    = tonumber(args[1])

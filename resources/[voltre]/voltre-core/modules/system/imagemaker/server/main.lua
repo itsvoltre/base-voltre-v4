@@ -355,6 +355,17 @@ local GREEN_SCREEN = {
     hiddenSpot = vector3(-1224.22, -3349.63, 13.96),
 }
 
+-- Permission DEV (configs/modules/admin/shared/main.lua), aussi vérifiée par voltre-cache
+local function CanUseImageMaker(src)
+    local xPlayer = ESX.GetPlayerFromId(tonumber(src))
+    return xPlayer ~= nil and xPlayer.getPermission("dev") == true
+end
+exports("CanUseImageMaker", CanUseImageMaker)
+
+ESX.RegisterServerCallback('voltre:imagemaker:canUse', function(source, cb)
+    cb(CanUseImageMaker(source))
+end)
+
 -- Provide config data to client
 ESX.RegisterServerCallback('voltre:imagemaker:getConfig', function(source, cb)
     cb({
@@ -370,10 +381,7 @@ end)
 
 RegisterNetEvent('voltre:imagemaker:restart:cache', function()
     local src = source
-    if src ~= 0 then
-        local xPlayer = ESX.GetPlayerFromId(src)
-        if not xPlayer.getPermission("dev") then return end
-    end
+    if not CanUseImageMaker(src) then return end
     ExecuteCommand('ensure voltre-cache')
 end)
 

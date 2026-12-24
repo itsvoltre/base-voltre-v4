@@ -1047,7 +1047,7 @@ end)
 
 RegisterNUICallback('imagemaker:customCapture', function(data, cb)
     if not customMode then cb({ error = 'Not in custom mode' }) return end
-    local saveName = data.saveName or ('custom_' .. os.time())
+    local saveName = data.saveName or ('custom_' .. GetCloudTimeAsInt())
     local saveType = data.saveType or 'prop'
 
     awaitingCapture = true
@@ -1092,9 +1092,16 @@ end)
 
 function ImageMaker.Open()
     if isOpen then return end
-    isOpen = true
-    SendNUIMessage({ action = 'imagemaker:open' })
-    SetNuiFocus(true, true)
+    ESX.TriggerServerCallback('voltre:imagemaker:canUse', function(allowed)
+        if not allowed then
+            ESX.ShowNotification("Vous n'avez pas la permission d'utiliser l'image maker.")
+            return
+        end
+        if isOpen then return end
+        isOpen = true
+        SendNUIMessage({ action = 'imagemaker:open' })
+        SetNuiFocus(true, true)
+    end)
 end
 
 function ImageMaker.Close()

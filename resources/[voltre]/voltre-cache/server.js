@@ -7,13 +7,9 @@ const path = require('path');
 // (chemin absolu : ne dépend ni du dossier de lancement de FXServer, ni de l'emplacement de [voltre])
 const RESOURCE_PATH = path.resolve(GetResourcePath(GetCurrentResourceName()));
 const IMAGES_PATH = `${RESOURCE_PATH}/images`;
-const TEMP_PATH = `${RESOURCE_PATH}/temp`;
 
 // Délai avant de signaler qu'une capture n'est jamais revenue (le client abandonne après 20 s)
 const CAPTURE_TIMEOUT = 20000;
-
-// Ensure temp directory exists
-try { if (!fs.existsSync(TEMP_PATH)) fs.mkdirSync(TEMP_PATH, { recursive: true }); } catch(e) {}
 
 // ============================================================================
 // CACHE VERSION SYSTEM
@@ -46,24 +42,36 @@ function ensureDir(dirPath) {
     }
 }
 
+// Dossier et profondeur du nom attendus pour chaque type d'image
+//   clothing : "{gender}/{categorie}/{id}"
+//   utils    : "{gender}/{utilsType}/{id_or_nameHash}" (ex: "female/tattoos/MP_Buis_F_Chest_000")
+const IMAGE_TYPES = new Map([
+    ['vehicle', { dir: 'vehicles', depth: 1 }],
+    ['weapon', { dir: 'weapons', depth: 1 }],
+    ['ped', { dir: 'peds', depth: 1 }],
+    ['prop', { dir: 'props', depth: 1 }],
+    ['clothing', { dir: 'clothes', depth: 3 }],
+    ['utils', { dir: 'clothes/utils', depth: 3 }],
+]);
+// Lettres, chiffres, espace, _ - . + ; jamais de point au début (bloque « .. »)
+const SAFE_SEGMENT = /^[\p{L}\p{N}_+-][\p{L}\p{N} _.+-]{0,79}$/u;
+
+// Renvoie null si le type ou le nom envoyé par le client n'est pas valide
 function getTargetPath(type, filename) {
-    switch(type) {
-        case 'vehicle':
-            return `${IMAGES_PATH}/vehicles/${filename}.webp`;
-        case 'weapon':
-            return `${IMAGES_PATH}/weapons/${filename}.webp`;
-        case 'ped':
-            return `${IMAGES_PATH}/peds/${filename}.webp`;
-        case 'prop':
-            return `${IMAGES_PATH}/props/${filename}.webp`;
-        case 'clothing':
-            return `${IMAGES_PATH}/clothes/${filename}.webp`;
-        case 'utils':
-            // filename contient déjà "{gender}/{utilsType}/{id_or_nameHash}"
-            // ex: "male/hair/12" ou "female/tattoos/MP_Buis_F_Chest_000"
-            return `${IMAGES_PATH}/clothes/utils/${filename}.webp`;
-        default:
-            return `${TEMP_PATH}/${filename}.webp`;
+    const target = IMAGE_TYPES.get(type);
+    if (!target || typeof filename !== 'string') return null;
+    const segments = filename.split('/');
+    if (segments.length > target.depth || !segments.every(s => SAFE_SEGMENT.test(s))) return null;
+    return `${IMAGES_PATH}/${target.dir}/${filename}.webp`;
+}
+
+// Permission DEV, vérifiée par voltre-core. En cas de doute, on refuse.
+function isAllowed(src) {
+    try {
+        return exports['voltre-core'].CanUseImageMaker(src) === true;
+    } catch(e) {
+        console.error(`[voltre-cache] Permission check error: ${e.message}`);
+        return false;
     }
 }
 
@@ -89,7 +97,11 @@ function saveImage(dataUri, finalPath) {
 
 onNet('voltre:imagemaker:capture', (type, filename, greenRemoval) => {
     const src = source;
-    const targetPath = getTargetPath(type, filename);
+    const targetPath = isAllowed(src) ? getTargetPath(type, filename) : null;
+    if (!targetPath) {
+        emitNet('voltre:imagemaker:captureResult', src, false, String(filename), String(type));
+        return;
+    }
 
     const timer = setTimeout(() => {
         console.error(`[voltre-cache] Aucune image reçue du joueur ${src} pour "${filename}" après ${CAPTURE_TIMEOUT / 1000} s (voir la console F8 du joueur)`);
@@ -185,6 +197,7 @@ function scanUtilsDir(gender) {
 
 onNet('voltre:imagemaker:scanImages', () => {
     const src = source;
+    if (!isAllowed(src)) return;
 
     const data = {
         vehicles: scanDirectory(`${IMAGES_PATH}/vehicles`, '.webp'),
@@ -210,7 +223,11 @@ onNet('voltre:imagemaker:scanImages', () => {
 
 onNet('voltre:imagemaker:deleteImage', (type, filename) => {
     const src = source;
-    const targetPath = getTargetPath(type, filename);
+    const targetPath = isAllowed(src) ? getTargetPath(type, filename) : null;
+    if (!targetPath) {
+        emitNet('voltre:imagemaker:deleteResult', src, false, String(filename), String(type));
+        return;
+    }
     const pngPath = targetPath.replace(/\.webp$/, '.png');
 
     try {

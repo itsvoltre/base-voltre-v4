@@ -277,12 +277,12 @@ AddEventHandler("Core:AddMoneyBusiness", function(position, ActionType, societyI
     local xPlayer = ESX.GetPlayerFromId(_source)
     if not xPlayer or not SocietyCache[societyInfo.name] then return end
     if #(GetEntityCoords(GetPlayerPed(_source)) - position) >= 8 then
-        ExecuteCommand("ban " .. _source .. " 0 Tentative de triche society (6)")
+        BanPlayerBySource(_source, "Tentative de triche society (6)")
         return
     end
     if ActionType ~= "deposit" then return end
     if moneyType ~= "cash" and moneyType ~= "dirtycash" then
-        ExecuteCommand("ban " .. _source .. " 0 Tentative de triche society (5)")
+        BanPlayerBySource(_source, "Tentative de triche society (5)")
         return
     end
     if xPlayer.getAccount(moneyType).money < amount or amount <= 0 then
@@ -302,15 +302,15 @@ AddEventHandler("Core:AddMoneyToSocietyCache", function(position, ActionType, so
     if not xPlayer or not SocietyCache[societyInfo.name] then return end
     local playerJob = job2 and xPlayer.job2.name or xPlayer.job.name
     if playerJob ~= societyInfo.name then
-        ExecuteCommand("ban " .. _source .. " 0 Tentative de triche society (12)")
+        BanPlayerBySource(_source, "Tentative de triche society (12)")
         return
     end
     if #(GetEntityCoords(GetPlayerPed(_source)) - position) >= 8 then
-        ExecuteCommand("ban " .. _source .. " 0 Tentative de triche society (17)")
+        BanPlayerBySource(_source, "Tentative de triche society (17)")
         return
     end
     if moneyType ~= "cash" and moneyType ~= "dirtycash" then
-        ExecuteCommand("ban " .. _source .. " 0 Tentative de triche society (14)")
+        BanPlayerBySource(_source, "Tentative de triche society (14)")
         return
     end
     local accounts = SocietyCache[societyInfo.name].data["accounts"]
@@ -343,7 +343,7 @@ AddEventHandler("Core:AddMoneyToSocietyCache", function(position, ActionType, so
         end
         voltre.logs.send("Logs", "Le joueur : " .. xPlayer.getName() .. " (T" .. _source .. " U" .. xPlayer.getIdunique() .. ") a retiré " .. amount .. "$ (" .. moneyType .. ")", "society", { idunique_auteur = xPlayer.getIdunique(), name = xPlayer.getName() })
     else
-        ExecuteCommand("ban " .. _source .. " 0 Tentative de triche society (16)")
+        BanPlayerBySource(_source, "Tentative de triche society (16)")
         return
     end
     TriggerClientEvent("Core:UpdateCoffreSociety", _source, SocietyCache[societyInfo.name].data, 0)
@@ -461,11 +461,11 @@ AddEventHandler("Core:ActionEmployesSociety", function(position, ActionType, soc
     if not xPlayer then return end
     local playerJob = job2 and xPlayer.job2.name or xPlayer.job.name
     if playerJob ~= societyInfo.name then
-        ExecuteCommand("ban " .. _source .. " 0 Tentative de triche society (24)")
+        BanPlayerBySource(_source, "Tentative de triche society (24)")
         return
     end
     if #(GetEntityCoords(GetPlayerPed(_source)) - position) >= 8 then
-        ExecuteCommand("ban " .. _source .. " 0 Tentative de triche society (27)")
+        BanPlayerBySource(_source, "Tentative de triche society (27)")
         return
     end
     local xTarget = ESX.GetPlayerFromIdentifier(emloyesTaked.identifier)
@@ -506,14 +506,14 @@ AddEventHandler("Core:ActionEmployesSociety", function(position, ActionType, soc
             end
         end
     else
-        ExecuteCommand("ban " .. _source .. " 0 Tentative de triche society (26)")
+        BanPlayerBySource(_source, "Tentative de triche society (26)")
     end
 end)
 
 ESX.RegisterServerCallback('Core:setJob2', function(source, cb, identifier, job2, grade2, type)
     local xPlayer = ESX.GetPlayerFromId(source)
     if not xPlayer or xPlayer.job2.grade_name ~= 'boss' then
-        ExecuteCommand("ban " .. source .. " 0 Tentative de triche society (28)")
+        BanPlayerBySource(source, "Tentative de triche society (28)")
         return cb()
     end
     local xTarget = ESX.GetPlayerFromIdentifier(identifier)
@@ -536,11 +536,11 @@ AddEventHandler('Core:GetSocietyGrade', function(position, societyInfo, job2)
     if not xPlayer then return end
     local playerJob = job2 and xPlayer.job2.name or xPlayer.job.name
     if playerJob ~= societyInfo.name then
-        ExecuteCommand("ban " .. _source .. " 0 Tentative de triche society (29)")
+        BanPlayerBySource(_source, "Tentative de triche society (29)")
         return
     end
     if #(GetEntityCoords(GetPlayerPed(_source)) - position) >= 8 then
-        ExecuteCommand("ban " .. _source .. " 0 Tentative de triche society (31)")
+        BanPlayerBySource(_source, "Tentative de triche society (31)")
         return
     end
     if ESX.Jobs[societyInfo.name] then
@@ -555,11 +555,11 @@ AddEventHandler('Core:SocietyActionsGrade', function(position, societyInfo, Acti
     if not xPlayer then return end
     local playerJob = job2 and xPlayer.job2.name or xPlayer.job.name
     if playerJob ~= societyInfo.name then
-        ExecuteCommand("ban " .. _source .. " 0 Tentative de triche society (32)")
+        BanPlayerBySource(_source, "Tentative de triche society (32)")
         return
     end
     if #(GetEntityCoords(GetPlayerPed(_source)) - position) >= 8 then
-        ExecuteCommand("ban " .. _source .. " 0 Tentative de triche society (35)")
+        BanPlayerBySource(_source, "Tentative de triche society (35)")
         return
     end
     local handlers = {
@@ -572,7 +572,7 @@ AddEventHandler('Core:SocietyActionsGrade', function(position, societyInfo, Acti
         handlers[ActionType]()
         TriggerClientEvent("Core:UpdateGradeList", _source, ESX.Jobs[societyInfo.name] and ESX.Jobs[societyInfo.name].grades or {})
     else
-        ExecuteCommand("ban " .. _source .. " 0 Tentative de triche society (34)")
+        BanPlayerBySource(_source, "Tentative de triche society (34)")
     end
 end)
 

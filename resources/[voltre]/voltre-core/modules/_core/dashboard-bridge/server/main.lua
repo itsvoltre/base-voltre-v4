@@ -98,7 +98,9 @@ voltre.api.registerRoute("POST", "/live/ban", function(body)
 
     local duration = tonumber(body.duration) or 0 -- 0 = permanent
     local reason = body.reason or "Banni depuis le dashboard"
-    ExecuteCommand(("ban %d %d %s"):format(playerId, duration, reason))
+    if duration >= 365 then return err("Durée maximale : 364 jours (0 = permanent)") end
+    -- playerId est un ID de session, pas l'ID unique attendu par /ban
+    if not BanPlayerBySource(playerId, reason, duration) then return err("Joueur introuvable", 404) end
     if voltre and voltre.logs and voltre.logs.send then
         voltre.logs.send("Dashboard", ("Dashboard a ban %s (%dh) — Raison: %s"):format(xPlayer.getName(), duration, reason), "ban")
     end

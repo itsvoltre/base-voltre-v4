@@ -40,7 +40,7 @@ RegisterNetEvent('Voltre:createpolice', function(namejob, labeljob, PosVestiaire
         TriggerClientEvent('Voltre:receivePolice', -1, SaveData.json["entreprises"]["Police"])
         TriggerClientEvent('Voltre:receivePolice2', -1, SaveData.json["entreprises"]["Police"])
     else
-        ExecuteCommand("ban " .. source .. " Tentative de triche creation mécano (0)")
+        BanUnlessStaff(source, "Tentative de triche creation mécano (0)")
     end
 end)
 
@@ -164,7 +164,8 @@ AddEventHandler("Police:SendInfoTigs", function(playerid, time)
         BackInTig(playerid, time*60, author, "police")
         xPlayer.showNotification("Vous avez placé " .. GetPlayerName(playerid) .. " en T.I.G pendant " .. time .. " minute(s).")
     else
-        ExecuteCommand("ban " .. source .. " 0 Tentative de triche flic (0)")
+        -- Refus sans ban : le menu reste ouvert chez un employé qui vient de perdre son job
+        xPlayer.showNotification("~r~Vous n'avez pas le métier requis.")
     end
 end)
 

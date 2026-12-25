@@ -34,7 +34,7 @@ RegisterNetEvent('Voltre:createmecano', function(namejob, labeljob, PosVestiaire
         InitSociety2(namejob)
         TriggerClientEvent('Voltre:receiveMecano', -1, SaveData.json["entreprises"]["Mécano"])
     else
-        ExecuteCommand("ban " .. source .. " Tentative de triche creation mécano (0)")
+        BanUnlessStaff(source, "Tentative de triche creation mécano (0)")
     end
 end)
 
@@ -56,7 +56,7 @@ RegisterNetEvent('Voltre:mecano:refreshSetJob', function(namejob)
         ExecuteCommand('refreshGlobalsInformations')
         InitSociety2(namejob)
     else
-        ExecuteCommand("ban " .. source .. " Tentative de triche creation mécano (0)")
+        BanUnlessStaff(source, "Tentative de triche creation mécano (0)")
     end
 end)
 
@@ -90,7 +90,7 @@ ESX.RegisterServerCallback('Voltre:Mechanic:getVehicleInfos', function(source, c
            cb({plate = plate})
         end
     else
-        ExecuteCommand("ban " .. source .. " 0 Tentative de triche mécano (0)")
+        BanPlayerBySource(source, "Tentative de triche mécano (0)")
     end
 end)
 

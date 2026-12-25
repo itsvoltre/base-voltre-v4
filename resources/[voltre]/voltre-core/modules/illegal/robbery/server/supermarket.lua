@@ -25,10 +25,14 @@ end)
 RegisterServerEvent('voltre:supermarket-robbery:PickupRobbery')
 AddEventHandler('voltre:supermarket-robbery:PickupRobbery', function(store, numbers)
 	if store == nil or store.coords == nil then 
-		ExecuteCommand("ban " .. source .. "0 SUPERETTE-BAN")
+		BanPlayerBySource(source, "SUPERETTE-BAN")
 	else
-		if #(GetEntityCoords(GetPlayerPed(source))-store.coords) > 10.0 then
-			ExecuteCommand("ban " .. source .. " 0 SUPERETTE-BAN")
+		local distance = #(GetEntityCoords(GetPlayerPed(source))-store.coords)
+		if distance > 50.0 then
+			BanPlayerBySource(source, "SUPERETTE-BAN")
+		elseif distance > 10.0 then
+			-- Le joueur peut s'éloigner pendant l'animation de ramassage : refus sans ban
+			TriggerClientEvent('esx:showNotification', source, "~r~Vous êtes trop loin.")
 		else
 			local xPlayer = ESX.GetPlayerFromId(source)
 			local randomAmount = math.random(Config.SupermarketRobbery.Rewards.Minimum, Config.SupermarketRobbery.Rewards.Maximum)

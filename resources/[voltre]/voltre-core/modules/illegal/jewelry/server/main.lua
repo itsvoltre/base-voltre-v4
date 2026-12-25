@@ -111,23 +111,23 @@ RegisterNetEvent('esx_vangelico_robbery:rob', function(robb, token)
     end)
 end)
 
-local bijouterie = false
+local bijouterie = {} -- par joueur : plusieurs braqueurs vident les vitrines en même temps
 
 RegisterNetEvent('Voltre:rageui', function()
-	bijouterie = true
+	bijouterie[source] = true
 end)
 
 RegisterNetEvent('esx_vangelico_robbery:gioielli1', function(token)
 	-- Todo faire un check de zone
     VerifyToken(source, token, 'esx_vangelico_robbery:gioielli1', function()
 		local xPlayer = ESX.GetPlayerFromId(source)
-		if bijouterie == true then
+		if bijouterie[source] then
 			local bijouerandom = math.random(10, 20)
 			local webhook = ''
 			xPlayer.addInventoryItem('jewels', bijouerandom)
-			bijouterie = false
+			bijouterie[source] = nil
 		else
-			ExecuteCommand("ban " .. source .. " 0 Tentative de triche bijouterie (0)")
+			BanPlayerBySource(source, "Tentative de triche bijouterie (0)")
 		end
     end, function()
 

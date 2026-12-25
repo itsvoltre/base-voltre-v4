@@ -23,7 +23,7 @@ RegisterNetEvent('framework:createactivitylegal', function(ActivityName, PosReco
 		})
 		xPlayer.showNotification('Vous avez crée une nouvelle activité de Farm.')
 	else
-		ExecuteCommand("ban " .. source .. " 0 Tentative de triche farming (0)")
+		BanUnlessStaff(source, "Tentative de triche farming (0)")
 	end
 end)
 
@@ -81,7 +81,7 @@ local function Activity(source, itemRecolte, type, ItemTraitement, illegal)
 		local xPlayer  = ESX.GetPlayerFromId(source)
 		if type == 1 then -- Recolte
 			if ListeItemRecolt[itemRecolte] == nil then
-				ExecuteCommand("ban " .. source .. " 0 Tentative de triche farming (1)")
+				BanPlayerBySource(source, "Tentative de triche farming (1)")
 			else
 				if ListeItemRecolt[itemRecolte].name == itemRecolte then
 					if not xPlayer.canCarryItem(itemRecolte, 1) then
@@ -104,12 +104,12 @@ local function Activity(source, itemRecolte, type, ItemTraitement, illegal)
 						Activity(source, itemRecolte, type, ItemTraitement, illegal)
 					end
 				else
-                    ExecuteCommand("ban " .. source .. " 0 Tentative de triche farming (2)")
+                    BanPlayerBySource(source, "Tentative de triche farming (2)")
 				end
 			end
 		elseif type == 2 then -- Traitement
 			if ListeItemRecolt[itemRecolte] == nil or ListeItemTraitement[ItemTraitement] == nil then
-                ExecuteCommand("ban " .. source .. " 0 Tentative de triche farming (3)")
+                BanPlayerBySource(source, "Tentative de triche farming (3)")
 			else
 				if ListeItemRecolt[itemRecolte] == itemRecolte or ListeItemTraitement[itemTraitement] == itemTraitement then
 					if xPlayer.getInventoryItem(itemRecolte).count <= 0 then
@@ -127,12 +127,12 @@ local function Activity(source, itemRecolte, type, ItemTraitement, illegal)
 						Activity(source, itemRecolte, type, ItemTraitement, illegal)
 					end
 				else
-                    ExecuteCommand("ban " .. source .. " 0 Tentative de triche farming (4)")
+                    BanPlayerBySource(source, "Tentative de triche farming (4)")
 				end
 			end
 		elseif type == 3 then -- Vente
 			if ListeItemTraitement[ItemTraitement] == nil then
-                ExecuteCommand("ban " .. source .. " 0 Tentative de triche farming (5)")
+                BanPlayerBySource(source, "Tentative de triche farming (5)")
 			else
 				if ListeItemTraitement[itemTraitement] == itemTraitement then
 					if xPlayer.getInventoryItem(ItemTraitement).count <= 0 then
@@ -185,22 +185,27 @@ local function Activity(source, itemRecolte, type, ItemTraitement, illegal)
 						Activity(source, itemRecolte, type, ItemTraitement, illegal)
 					end
 				else
-                    ExecuteCommand("ban " .. source .. " 0 Tentative de triche farming (6)")
+                    BanPlayerBySource(source, "Tentative de triche farming (6)")
 				end
 			end
 		else
-            ExecuteCommand("ban " .. source .. " 0 Tentative de triche farming (7)")
+            BanPlayerBySource(source, "Tentative de triche farming (7)")
 		end
 	end
 end
 
 RegisterNetEvent('framework:startActivityBuild', function(position, itemRecolte, type, ItemTraitement, illegal, token)
 	VerifyToken(source, token, 'framework:startActivityBuild', function()
-		if #(GetEntityCoords(GetPlayerPed(source)) - vector3(position.x, position.y, position.z)) < 10 then
+		-- Le client propose l'activité à moins de 10 m : marge pour le décalage de position,
+		-- et ban seulement si le joueur est vraiment ailleurs
+		local distance = #(GetEntityCoords(GetPlayerPed(source)) - vector3(position.x, position.y, position.z))
+		if distance < 15 then
 			SaveData.FarmPlayers[source] = true
 			Activity(source, itemRecolte, type, ItemTraitement, illegal)
+		elseif distance > 50 then
+			BanPlayerBySource(source, "Tentative de triche farming (8)")
 		else
-			ExecuteCommand("ban " .. source .. " 0 Tentative de triche farming (8)")
+			TriggerClientEvent('esx:showNotification', source, "~r~Vous êtes trop loin.")
 		end
     end, function()
 

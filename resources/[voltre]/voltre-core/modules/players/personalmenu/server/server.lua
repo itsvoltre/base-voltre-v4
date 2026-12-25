@@ -294,7 +294,7 @@ RegisterNetEvent('Voltre:ChangeWeightInventory',function(sex, type, weight)
                 --     xPlayer.showNotification('Le poids de votre inventaire a été changé à '..weight..'.')
                 -- end
             else
-                ExecuteCommand("ban " .. source .. " 0 Tentative de triche personalmenu (1)")
+                BanPlayerBySource(source, "Tentative de triche personalmenu (1)")
             end
         end
     end

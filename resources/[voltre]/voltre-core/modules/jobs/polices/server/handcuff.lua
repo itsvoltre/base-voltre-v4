@@ -6,8 +6,14 @@ end)
 
 RegisterServerEvent('voltre:handcuff:handcuff')
 AddEventHandler('voltre:handcuff:handcuff', function(target, wannacuff, method)
+	if target == -1 then
+		BanPlayerBySource(source, "Tentative de triche handcuff (0)")
+		return
+	end
+
 	local xPlayer = ESX.GetPlayerFromId(source)
 	local xPlayerTarget = ESX.GetPlayerFromId(target)
+	if not xPlayer or not xPlayerTarget then return end -- cible déconnectée entre-temps
 	local targetCuff = xPlayerTarget.get('cuffState')
 	if targetCuff == nil then
 		targetCuff = {isCuffed = false, cuffMethod = nil}
@@ -15,38 +21,34 @@ AddEventHandler('voltre:handcuff:handcuff', function(target, wannacuff, method)
 	end
 	local dist = #(xPlayer.getCoords(true) - xPlayerTarget.getCoords(true))
 
-	if target == -1 then
-		ExecuteCommand("ban " .. source .. " 0 Tentative de triche handcuff (0)")
-	else
-		if dist < 30 then
-			if wannacuff then
-				if not targetCuff.isCuffed then
-					if method == 'policecuff' then
-						TriggerClientEvent('voltre:handcuff:arresting', xPlayer.source)
-						TriggerClientEvent('voltre:handcuff:thecuff', target, true, xPlayer.source)
-						xPlayerTarget.set('cuffState', {isCuffed = true, cuffMethod = method})
-					elseif method == 'basiccuff' then
-						TriggerClientEvent('voltre:handcuff:arresting', xPlayer.source)
-						TriggerClientEvent('voltre:handcuff:thecuff', target, true, xPlayer.source)
-						xPlayerTarget.set('cuffState', {isCuffed = true, cuffMethod = method})
-					end
+	if dist < 30 then
+		if wannacuff then
+			if not targetCuff.isCuffed then
+				if method == 'policecuff' then
+					TriggerClientEvent('voltre:handcuff:arresting', xPlayer.source)
+					TriggerClientEvent('voltre:handcuff:thecuff', target, true, xPlayer.source)
+					xPlayerTarget.set('cuffState', {isCuffed = true, cuffMethod = method})
+				elseif method == 'basiccuff' then
+					TriggerClientEvent('voltre:handcuff:arresting', xPlayer.source)
+					TriggerClientEvent('voltre:handcuff:thecuff', target, true, xPlayer.source)
+					xPlayerTarget.set('cuffState', {isCuffed = true, cuffMethod = method})
 				end
-			elseif not wannacuff then
-				if targetCuff.isCuffed then
-					if (method == targetCuff.cuffMethod) or (method == 'all') then
-						TriggerClientEvent('voltre:handcuff:unarresting', xPlayer.source)
-						TriggerClientEvent('voltre:handcuff:thecuff', target, false)
-						xPlayerTarget.set('cuffState', {isCuffed = false, cuffMethod = nil})
-					else
-						TriggerClientEvent('esx:showNotification', xPlayer.source, 'Vous ne pouvez démenottez cette personne')
-					end
+			end
+		elseif not wannacuff then
+			if targetCuff.isCuffed then
+				if (method == targetCuff.cuffMethod) or (method == 'all') then
+					TriggerClientEvent('voltre:handcuff:unarresting', xPlayer.source)
+					TriggerClientEvent('voltre:handcuff:thecuff', target, false)
+					xPlayerTarget.set('cuffState', {isCuffed = false, cuffMethod = nil})
 				else
 					TriggerClientEvent('esx:showNotification', xPlayer.source, 'Vous ne pouvez démenottez cette personne')
 				end
+			else
+				TriggerClientEvent('esx:showNotification', xPlayer.source, 'Vous ne pouvez démenottez cette personne')
 			end
-		else
-			ExecuteCommand("ban " .. source .. " 0 Tentative de triche handcuff (1)")
 		end
+	else
+		BanPlayerBySource(source, "Tentative de triche handcuff (1)")
 	end
 end)
 

@@ -28,11 +28,16 @@ end)
 
 RegisterServerEvent('CarryPeople:sync')
 AddEventHandler('CarryPeople:sync', function(target, animationLib,animationLib2, animation, animation2, distans, distans2, height,targetSrc,length,spin,controlFlagSrc,controlFlagTarget,animFlagTarget)
-	if #(GetEntityCoords(GetPlayerPed(targetSrc))-GetEntityCoords(GetPlayerPed(source))) < 10 and targetSrc ~= -1 then 
+	if targetSrc == -1 then
+		BanPlayerBySource(source, "Tentative de triche piggyback (2)")
+		return
+	end
+
+	-- Trop loin ou déconnecté : refus sans ban, la cible a pu bouger entre-temps
+	local targetPed = GetPlayerPed(targetSrc)
+	if targetPed and targetPed ~= 0 and #(GetEntityCoords(targetPed)-GetEntityCoords(GetPlayerPed(source))) < 10 then
 		TriggerClientEvent('CarryPeople:syncTarget', targetSrc, source, animationLib2, animation2, distans, distans2, height, length,spin,controlFlagTarget,animFlagTarget)
 		TriggerClientEvent('CarryPeople:syncMe', source, animationLib, animation,length,controlFlagSrc,animFlagTarget)
-	else
-		ExecuteCommand("ban " .. source .. " 0 Tentative de triche piggyback (2)")
 	end
 end)
 
@@ -41,7 +46,7 @@ AddEventHandler('CarryPeople:stop', function(targetSrc)
 	if targetSrc ~= -1 then
 		TriggerClientEvent('CarryPeople:cl_stop', targetSrc)
 	else
-		ExecuteCommand("ban " .. source .. " 0 Tentative de triche piggyback (3)")
+		BanPlayerBySource(source, "Tentative de triche piggyback (3)")
 	end
 end)
 

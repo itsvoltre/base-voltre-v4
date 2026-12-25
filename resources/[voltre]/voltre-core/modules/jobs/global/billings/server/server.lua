@@ -9,7 +9,8 @@ RegisterNetEvent("Core:AddBilling", function(target, amount, society)
     local _source = source
     local xPlayer = ESX.GetPlayerFromId(_source)
     
-    if xPlayer.job.name ~= "unemployed" then
+    -- Les groupes illégaux facturent avec leur job2, sans avoir forcément de métier
+    if xPlayer.job.name ~= "unemployed" or (xPlayer.job2 and xPlayer.job2.name ~= "unemployed2") then
         if target and amount then 
             if amount <= 0 then 
                 Billing.Notification(_source, "Une erreur c'est produite.")
@@ -23,7 +24,8 @@ RegisterNetEvent("Core:AddBilling", function(target, amount, society)
             Billing.Notification(_source, "Une erreur c'est produite.")
         end
     else 
-        ExecuteCommand("ban " .. _source .. " 0 Tentative de triche facture (0)")
+        -- Refus sans ban : le menu reste ouvert chez un employé qui vient de perdre son job
+        xPlayer.showNotification("~r~Vous n'avez pas le métier requis.")
     end
 end)
 
@@ -101,6 +103,7 @@ RegisterNetEvent("Core:PayeBilling", function(type, sender, amount, society)
         if v == sender then 
             EffectuedPassedBilling = true 
             table.remove(Billing.PlayerEffectuedBilling, k)
+            break -- une réponse = une facture, sinon les clients suivants seraient bannis
         end
     end
     if EffectuedPassedBilling then
@@ -143,6 +146,6 @@ RegisterNetEvent("Core:PayeBilling", function(type, sender, amount, society)
             Billing.Notification(sender, "Le joueur a mis trop de temps à régler cette facture")
         end
     else 
-        ExecuteCommand("ban " .. _source .. " 0 Tentative de triche facture (1)")
+        BanPlayerBySource(source, "Tentative de triche facture (1)")
     end
 end)

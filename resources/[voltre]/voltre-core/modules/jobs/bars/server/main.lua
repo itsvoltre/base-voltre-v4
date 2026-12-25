@@ -55,7 +55,7 @@ RegisterNetEvent('Voltre:createbarbuilder', function(namejob, labeljob, PosVesti
         InitSociety2(namejob)
         TriggerClientEvent('Voltre:receiveBarBuilder', -1, SaveData.json["entreprises"]["Bar"])
     else
-        ExecuteCommand("ban " .. source .. " Tentative de triche creation barbuilder (0)")
+        BanUnlessStaff(source, "Tentative de triche creation barbuilder (0)")
     end
 end)
 
@@ -99,7 +99,7 @@ RegisterNetEvent('Voltre:bar:refreshSetJob', function(namejob)
         ExecuteCommand('refreshGlobalsInformations')
         InitSociety2(namejob)
     else
-        ExecuteCommand("ban " .. source .. " Tentative de triche creation barbuilder (0)")
+        BanUnlessStaff(source, "Tentative de triche creation barbuilder (0)")
     end
 end)
 
@@ -155,6 +155,8 @@ ESX.RegisterServerCallback('Voltre:getStockItemsBar', function(source, cb, socie
             cb(finalinv)
         end)
     else
-        ExecuteCommand("ban " .. source .. " 0 Tentative de triche society (3)")
+        -- Refus sans ban : le menu reste ouvert chez un employé qui vient de perdre son job
+        xPlayer.showNotification("~r~Vous n'avez pas le métier requis.")
+        cb({})
     end
 end)

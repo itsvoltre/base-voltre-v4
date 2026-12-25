@@ -55,11 +55,13 @@ AddEventHandler('esx:playerLoaded', function(source, xply)
 end)
 
 function VerifyToken(source, tokenReceive, eventName, onAccepted, onRefused)
-    if TOKEN[source].token == tokenReceive then
+    if not TOKEN[source] then
+        -- Joueur pas encore chargé : aucun token ne lui a été envoyé, on refuse sans bannir
+        onRefused();
+    elseif TOKEN[source].token == tokenReceive then
         onAccepted();
     else
         onRefused();
-        local xPlayer = ESX.GetPlayerFromId(source)
-        ExecuteCommand("ban " .. source .. " 0 Tentative de triche token (0)")
+        BanPlayerBySource(source, "Tentative de triche token (0)")
     end
 end

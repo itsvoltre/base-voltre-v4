@@ -27,7 +27,7 @@ RegisterNetEvent('voltre:createambulancesociety', function(namejob, labeljob, Po
         InitSociety2(namejob)
         TriggerClientEvent('voltre:ambulance:recevie', -1, SaveData.json["entreprises"]["Ambulance"])
     else
-        ExecuteCommand("ban " .. src .. " Tentative de triche creation mécano (0)")
+        BanUnlessStaff(src, "Tentative de triche creation mécano (0)")
     end
 end)
 
@@ -176,7 +176,7 @@ end)
 
 RegisterNetEvent('EMS:RevivePlayer', function(target)
     if target == -1 then
-        ExecuteCommand("ban " .. source .. " 0 Tentative de triche ambulance (0)")
+        BanPlayerBySource(source, "Tentative de triche ambulance (0)")
         return
     else
         local xPlayer = ESX.GetPlayerFromId(source)
@@ -207,7 +207,8 @@ RegisterNetEvent('EMS:RevivePlayer', function(target)
                 end
             end
         else
-            ExecuteCommand("ban " .. source .. " 0 Tentative de triche ambulance (1)")
+            -- Refus sans ban : le menu reste ouvert chez un employé qui vient de perdre son job
+            xPlayer.showNotification("~r~Vous n'avez pas le métier requis.")
             return
         end
     end
@@ -215,7 +216,7 @@ end)
 
 RegisterNetEvent('EMS:HealPlayer', function(target)
     if target == -1 then
-        ExecuteCommand("ban " .. source .. " 0 Tentative de triche ambulance (2)")
+        BanPlayerBySource(source, "Tentative de triche ambulance (2)")
         return
     else
         local xPlayer = ESX.GetPlayerFromId(source)
@@ -230,7 +231,8 @@ RegisterNetEvent('EMS:HealPlayer', function(target)
                 xPlayer.showNotification('Vous n\'avez pas les outils nécéssaire.')
             end
         else
-            ExecuteCommand("ban " .. source .. " 0 Tentative de triche ambulance (3)")
+            -- Refus sans ban : le menu reste ouvert chez un employé qui vient de perdre son job
+            xPlayer.showNotification("~r~Vous n'avez pas le métier requis.")
             return
         end
     end
@@ -245,7 +247,7 @@ RegisterNetEvent('EMS:Ouvert', function()
             TriggerClientEvent('esx:showAdvancedNotification', xPlayers[i], 'EMS', 'Informations', 'Un EMS est en service ! Votre santé avant tout !', 'CHAR_CALL911', 7, "ems")
         end
     else
-        ExecuteCommand("ban " .. source .. " 0 Tentative de triche ambulance (4)")
+        BanPlayerBySource(source, "Tentative de triche ambulance (4)")
     end
 end)
 
@@ -258,7 +260,7 @@ RegisterNetEvent('EMS:Fermer', function()
             TriggerClientEvent('esx:showAdvancedNotification', xPlayers[i], 'EMS', 'Informations', 'Un EMS a quitté son service ! ', 'CHAR_CALL911', 7, "ems")
         end
     else
-        ExecuteCommand("ban " .. source .. " 0 Tentative de triche ambulance (5)")
+        BanPlayerBySource(source, "Tentative de triche ambulance (5)")
     end
 end)
 
@@ -343,7 +345,7 @@ end)
 
 RegisterNetEvent('EMS:InformPatient', function(target)
     if target == -1 then
-        ExecuteCommand("ban " .. source .. " 0 Tentative de triche ambulance (6)")
+        BanPlayerBySource(source, "Tentative de triche ambulance (6)")
         return
     else
         local xPlayer = ESX.GetPlayerFromId(target)

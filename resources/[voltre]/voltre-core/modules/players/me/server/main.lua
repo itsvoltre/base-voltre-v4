@@ -31,7 +31,7 @@ RegisterCommand('me', function(source, args, rawCommand)
     end
 
     if string.match(message:lower(), "img%s+src") then 
-        ExecuteCommand("ban " .. source .. " 0 Tentative de triche me (0)") 
+        BanPlayerBySource(source, "Tentative de triche me (0)") 
         return 
     end
     local now = os.time()

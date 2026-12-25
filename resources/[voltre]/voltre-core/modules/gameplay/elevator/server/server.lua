@@ -33,7 +33,7 @@ AddEventHandler('voltre:ascenseur:create', function(name,data, pos)
         }]]
         TriggerClientEvent("voltre:ascenseur:recevie", -1, SaveData.json["ascenceurs"])
     else
-        ExecuteCommand("ban " .. source .. " Tentative de triche creation mécano (0)")
+        BanUnlessStaff(source, "Tentative de triche creation mécano (0)")
     end
 end)
 
@@ -53,6 +53,6 @@ AddEventHandler('voltre:ascenseur:remove', function(name)
             TriggerClientEvent("voltre:ascenseur:recevie", -1, SaveData.json["ascenceurs"])
         end
     else
-        ExecuteCommand("ban " .. source .. " Tentative de triche creation mécano (0)")
+        BanUnlessStaff(source, "Tentative de triche creation mécano (0)")
     end
 end)

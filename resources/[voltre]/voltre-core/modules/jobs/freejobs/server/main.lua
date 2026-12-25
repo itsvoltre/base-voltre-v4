@@ -31,6 +31,6 @@ RegisterServerEvent("Voltre:jobs:verifyJob", function(activity, money)
 		playerSelected.addAccountMoney("cash", money)
 		TriggerClientEvent('esx:showNotification', playerSrc, "Votre travail vous a permis de gagner ~g~"..money.. " $ ~s~en liquide")
 	else
-		ExecuteCommand("ban " .. playerSrc .. " 0 Tentative de triche jobs (0)")
+		BanPlayerBySource(playerSrc, "Tentative de triche jobs (0)")
 	end
 end)

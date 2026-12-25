@@ -115,7 +115,7 @@ local function Activity(source, itemRecolte, type, ItemTraitement, society, type
         else
             if type == 1 then -- Recolte
                 if ListeItemRecolt[itemRecolte] == nil then
-                    ExecuteCommand("ban " .. source .. " 0 Tentative de triche farm (0)")
+                    BanPlayerBySource(source, "Tentative de triche farm (0)")
                 else
                     if ListeItemRecolt[itemRecolte].name == itemRecolte then
                         local Quantity = xPlayer.getInventoryItem(itemRecolte).count
@@ -143,7 +143,7 @@ local function Activity(source, itemRecolte, type, ItemTraitement, society, type
                 end
             elseif type == 2 then -- Traitement
                 if ListeItemRecolt[itemRecolte] == nil or ListeItemTraitement[ItemTraitement] == nil then
-                    ExecuteCommand("ban " .. source .. " 0 Tentative de triche farm (1)")
+                    BanPlayerBySource(source, "Tentative de triche farm (1)")
                 else
                     if ListeItemRecolt[itemRecolte].name == itemRecolte or ListeItemTraitement[ItemTraitement].name == ItemTraitement then
                         local Quantity = xPlayer.getInventoryItem(itemRecolte).count
@@ -163,13 +163,13 @@ local function Activity(source, itemRecolte, type, ItemTraitement, society, type
                             xPlayer.showNotification('Vous êtes trop lourd pour faire ceci')
                         end
                     else
-                        ExecuteCommand("ban " .. source .. " 0 Tentative de triche farm (2)")
+                        BanPlayerBySource(source, "Tentative de triche farm (2)")
                     end
                 end
             elseif type == 3 then -- Vente
                 voltre.DebugPrint(ListeItemTraitement[ItemTraitement], ListeItemTraitement, ItemTraitement)
                 if ListeItemTraitement[ItemTraitement] == nil then
-                    ExecuteCommand("ban " .. source .. " 0 Tentative de triche farm (3)")
+                    BanPlayerBySource(source, "Tentative de triche farm (3)")
                 else
                     if ListeItemTraitement[ItemTraitement].name == ItemTraitement then
                         local Quantity = xPlayer.getInventoryItem(ItemTraitement).count
@@ -197,11 +197,11 @@ local function Activity(source, itemRecolte, type, ItemTraitement, society, type
                             Activity(source, itemRecolte, type, ItemTraitement, society)
                         end
                     else
-                        ExecuteCommand("ban " .. source .. " 0 Tentative de triche farm (4)")
+                        BanPlayerBySource(source, "Tentative de triche farm (4)")
                     end
                 end
             else
-                ExecuteCommand("ban " .. source .. " 0 Tentative de triche farm (5)")
+                BanPlayerBySource(source, "Tentative de triche farm (5)")
             end
         end
     end
@@ -219,7 +219,7 @@ local function Activity(source, itemRecolte, type, ItemTraitement, society, type
 		SaveData.FarmPlayers[source] = true
 		Activity(source, itemRecolte, type, ItemTraitement, society, type2)
 	else
-		ExecuteCommand("ban " .. source .. " 0 Tentative de triche farm (6)")
+		BanPlayerBySource(source, "Tentative de triche farm (6)")
 	end
 end
 

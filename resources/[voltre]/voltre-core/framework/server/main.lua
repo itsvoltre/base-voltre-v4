@@ -500,15 +500,16 @@ RegisterServerEvent('esx:giveInventoryItem')
 AddEventHandler('esx:giveInventoryItem', function(target, type, itemName, itemCount)
 	if GameTimer[source] == nil or GetGameTimer() > GameTimer[source] then
 		if target == -1 then 
-			ExecuteCommand("ban " .. source .. " 0 Tentative de triche framework (0)") 
+			BanPlayerBySource(source, "Tentative de triche framework (0)") 
 			return 
 		end
 		local _source = source
-		local distance = #(GetEntityCoords(GetPlayerPed(_source)) - GetEntityCoords(GetPlayerPed(target)))
-		if distance > 50 then 
-			ExecuteCommand("ban " .. source .. " 0 Tentative de triche framework (1)") 
-			return 
-		end 
+		-- Refus sans ban : la cible a pu partir ou se déconnecter pendant la saisie de la quantité
+		local targetPed = GetPlayerPed(target)
+		if not targetPed or targetPed == 0 or #(GetEntityCoords(GetPlayerPed(_source)) - GetEntityCoords(targetPed)) > 50 then
+			TriggerClientEvent('esx:showNotification', _source, "~r~Ce joueur n'est plus à portée.")
+			return
+		end
 		local sourceXPlayer = ESX.GetPlayerFromId(_source)
 		local targetXPlayer = ESX.GetPlayerFromId(target)
 		local author = GetPlayerName(_source)
@@ -606,7 +607,8 @@ AddEventHandler('esx:giveInventoryItem', function(target, type, itemName, itemCo
 		end
 		GameTimer[source] = GetGameTimer() + 1000
 	else
-		ExecuteCommand("ban " .. source .. " 0 Tentative de triche framework (2)")
+		-- Refus sans ban : deux dons rapprochés suffisent, le délai client est plus court
+		TriggerClientEvent('esx:showNotification', source, "~r~Merci de ne pas aller trop vite.")
 	end
 end)
 
@@ -879,14 +881,15 @@ AddEventHandler('zgeg:DeleteVehicle', function(vehicle, type)
 			DeleteEntity(Vehicle)
 		end
 	else
-		ExecuteCommand("ban " .. source .. " 0 Tentative de triche framework (4)")
+		BanPlayerBySource(source, "Tentative de triche framework (4)")
 	end
 end)
 
 
 RegisterNetEvent('framework:spawnVehicleLocal')
 AddEventHandler('framework:spawnVehicleLocal', function(src, vehicleName)
-	local playerSrc = src
+	-- L'ID envoyé par un client n'est pas fiable : il ferait bannir quelqu'un d'autre
+	local playerSrc = tonumber(source) or src
 	local xPlayer = ESX.GetPlayerFromId(playerSrc)
 
 	if xPlayer.getGroup() ~= 'user' then 
@@ -894,7 +897,7 @@ AddEventHandler('framework:spawnVehicleLocal', function(src, vehicleName)
 
 		TriggerClientEvent('esx:spawnVehicleLocal_client', playerSrc, vehicleName, PlayerPos)
 	else
-		ExecuteCommand("ban " .. playerSrc .. " 0 Tentative de triche framework (5)")
+		BanPlayerBySource(playerSrc, "Tentative de triche framework (5)")
 	end
 end)
 

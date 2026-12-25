@@ -10811,7 +10811,7 @@ MenuAdmin = LPH_NO_VIRTUALIZE(function(PlayerRank, group)
             })
             RageUI.Button('Confirmer', nil, { Color = { BackgroundColor = {255,244,79, 120} } }, true, {
                 onSelected = function()
-                    TriggerServerEvent('voltre:createGang', namegang, labelgang, posCoffre, KitArme, KitArmeFab, PosZoneGang, StarterPack, nTable.TypeGangBuilder[nTable.IndexTypeGangBuilder], posFabCreation)
+                    TriggerServerEvent('voltre:createGang', namegang, labelgang, posCoffre, KitArme, KitArmeFab, PosZoneGang, StarterPack, nTable.TypeGangBuilder[nTable.IndexTypeGangBuilder], nil, posFabCreation)
                     RageUI.GoBack() 
                     if tempZoneGang ~= nil then
                         tempZoneGang:destroy()
@@ -10822,7 +10822,7 @@ MenuAdmin = LPH_NO_VIRTUALIZE(function(PlayerRank, group)
                     namegang = 'Aucun'
                     labelgang = 'Aucun'
                     StarterPack = false
-                    posFabCreation = 'Aucune'
+                    posFabCreation = nil
                     posCoffre = 'Aucune'
             end})
         end)

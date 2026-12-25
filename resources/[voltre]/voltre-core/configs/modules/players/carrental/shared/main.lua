@@ -203,7 +203,11 @@ Config.CarRental = {
 --  StarterPack Config (intégré au CarRental)
 -- ============================================================
 
-Config.StarterPack = {
+-- Config.StarterPack est partagée avec configs/main/shared/starter-pack.lua (packs des groupes) :
+-- on y ajoute les clés de la location, sans jamais réaffecter la table entière.
+if Config.StarterPack == nil then Config.StarterPack = {} end
+
+for key, value in pairs({
     MessageBan = "Tentative de Cheat StarterPack",
 
     KeySystem = true,
@@ -295,7 +299,9 @@ Config.StarterPack = {
             RightLabel = "X",
         }
     },
-}
+}) do
+    Config.StarterPack[key] = value
+end
 
 Config.StarterPack.Logs = {
     Icon = "",

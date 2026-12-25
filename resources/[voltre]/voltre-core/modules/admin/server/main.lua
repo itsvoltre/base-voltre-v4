@@ -187,10 +187,10 @@ AddEventHandler("AdminMenu:waveshield:ban", function(time,target,raison)
     local playerGroup = xPlayer.getGroup()
 
     if Config.GroupeHighPerm[xPlayer.getGroup()] ~= nil then
-        ESX.ShowNotification("Vous avez banni "..target)
+        xPlayer.showNotification("Vous avez banni "..target)
         exports["WaveShield"]:banPlayer(target, time, "Si vous pensez que c'est une erreur, veuillez faire un ticket", "Main", raison) 
     else
-        ESX.ShowNotification("Vous n'avez pas les permissions require")
+        xPlayer.showNotification("Vous n'avez pas les permissions require")
     end
 end)
 
@@ -2113,7 +2113,6 @@ RegisterNetEvent("voltre:staff:boutique:addcoins", function(idboutique, nbrtoAdd
     if xTarget then
         xPlayer.showNotification("Vous avez envoyer ~b~"..nbrtoAdd.."~s~ coins à ~b~"..xTarget.getName())
         xTarget.showNotification("Vous avez reçu ~b~"..nbrtoAdd.."~s~ coin(s)")
-        TriggerClientEvent("voltre:boutique:newCoinsAmount", xTarget.source, getPoints(xTarget.source))
     else
         xPlayer.showNotification("Vous avez envoyer ~b~"..nbrtoAdd.."~s~ à ~b~"..idboutique)
     end

@@ -366,6 +366,12 @@ AddEventHandler('playerConnecting', function(playerName, setKickReason, deferral
 	Citizen.Wait(1000)
 
 	IsBanned(licenseid, function(isBanned, banData)
+		-- Ban temporaire terminé : on le retire et le joueur se connecte normalement
+		if isBanned and tonumber(banData.permanent) ~= 1 and tonumber(banData.expiration) <= os.time() then
+			deletebanned(licenseid)
+			isBanned = false
+		end
+
 		if isBanned then
 			if tonumber(banData.permanent) == 1 then
 				local card = {
@@ -460,102 +466,98 @@ AddEventHandler('playerConnecting', function(playerName, setKickReason, deferral
 					deferrals.done()
 				end)
 			else
-				if tonumber(banData.expiration) > os.time() then
-					local timeRemaining = tonumber(banData.expiration) - os.time()
-					local card = {
-						type = "AdaptiveCard",
-						version = "1.3",
-						body = {
-							{
-								type = "Image",
-								url = ESX.Config("serverCHAR"),
-								size = "Medium",
-								horizontalAlignment = "Center",
-								separator = false,
-							},
-							{
-								type = "TextBlock",
-								text = "Vous êtes banni de "..ESX.Config("serverName"),
-								wrap = true,
-								horizontalAlignment = "Center",
-								separator = false,
-								fontType = "Sans",
-								size = "Large",
-								weight = "Default",
-								color = "Default",
-							},
-							{
-								type = "TextBlock",
-								text = "Date d'expiration : "..SexyTime(timeRemaining),
-								wrap = true,
-								horizontalAlignment = "Center",
-								separator = false,
-								height = "stretch",
-								fontType = "Sans",
-								size = "Medium",
-								weight = "Default",
-								color = "Default",
-							},
-							{
-								type = "TextBlock",
-								text = "Raison : "..banData.reason,
-								wrap = true,
-								horizontalAlignment = "Center",
-								separator = false,
-								height = "stretch",
-								fontType = "Sans",
-								size = "Medium",
-								weight = "Default",
-								color = "Default",
-							},
-							{
-								type = "TextBlock",
-								text = "Auteur : "..banData.sourceplayername,
-								wrap = true,
-								horizontalAlignment = "Center",
-								separator = false,
-								height = "stretch",
-								fontType = "Sans",
-								size = "Medium",
-								weight = "Default",
-								color = "Default",
-							},
-							{
-								type = "TextBlock",
-								text = "BAN ID : "..banData.banid,
-								wrap = true,
-								horizontalAlignment = "Center",
-								separator = false,
-								height = "stretch",
-								fontType = "Sans",
-								size = "Medium",
-								weight = "Default",
-								color = "Default",
-							},
-							{
-								type = "TextBlock",
-								text = "Si vous pensez que c'est une erreur faites un ticket sur notre discord : ["..ESX.Config("serverDiscord").."]("..ESX.Config("serverDiscord2")..")",
-								wrap = true,
-								horizontalAlignment = "Center",
-								separator = true,
-								spacing= "ExtraLarge",
-								height = "stretch",
-								fontType = "Sans",
-								size = "Small",
-								weight = "Default",
-								color = "Default",
-							},
+				local timeRemaining = tonumber(banData.expiration) - os.time()
+				local card = {
+					type = "AdaptiveCard",
+					version = "1.3",
+					body = {
+						{
+							type = "Image",
+							url = ESX.Config("serverCHAR"),
+							size = "Medium",
+							horizontalAlignment = "Center",
+							separator = false,
 						},
-						--[[backgroundImage= {
-							url= "https://media.discordapp.net/attachments/1100450604532383775/1176990919136923760/image.png?ex=66374af6&is=6635f976&hm=03f0da9b5f0bccd8cb3a69b69dd5a882fd598f58320f5e4215705451f0503944&=&format=webp&quality=lossless&width=1168&height=657"
-						}]]
-					}     
-					deferrals.presentCard(card, function(data, rawData)
-						deferrals.done()
-					end)
-				else
-					DeleteBan(licenseid)
-				end
+						{
+							type = "TextBlock",
+							text = "Vous êtes banni de "..ESX.Config("serverName"),
+							wrap = true,
+							horizontalAlignment = "Center",
+							separator = false,
+							fontType = "Sans",
+							size = "Large",
+							weight = "Default",
+							color = "Default",
+						},
+						{
+							type = "TextBlock",
+							text = "Date d'expiration : "..SexyTime(timeRemaining),
+							wrap = true,
+							horizontalAlignment = "Center",
+							separator = false,
+							height = "stretch",
+							fontType = "Sans",
+							size = "Medium",
+							weight = "Default",
+							color = "Default",
+						},
+						{
+							type = "TextBlock",
+							text = "Raison : "..banData.reason,
+							wrap = true,
+							horizontalAlignment = "Center",
+							separator = false,
+							height = "stretch",
+							fontType = "Sans",
+							size = "Medium",
+							weight = "Default",
+							color = "Default",
+						},
+						{
+							type = "TextBlock",
+							text = "Auteur : "..banData.sourceplayername,
+							wrap = true,
+							horizontalAlignment = "Center",
+							separator = false,
+							height = "stretch",
+							fontType = "Sans",
+							size = "Medium",
+							weight = "Default",
+							color = "Default",
+						},
+						{
+							type = "TextBlock",
+							text = "BAN ID : "..banData.banid,
+							wrap = true,
+							horizontalAlignment = "Center",
+							separator = false,
+							height = "stretch",
+							fontType = "Sans",
+							size = "Medium",
+							weight = "Default",
+							color = "Default",
+						},
+						{
+							type = "TextBlock",
+							text = "Si vous pensez que c'est une erreur faites un ticket sur notre discord : ["..ESX.Config("serverDiscord").."]("..ESX.Config("serverDiscord2")..")",
+							wrap = true,
+							horizontalAlignment = "Center",
+							separator = true,
+							spacing= "ExtraLarge",
+							height = "stretch",
+							fontType = "Sans",
+							size = "Small",
+							weight = "Default",
+							color = "Default",
+						},
+					},
+					--[[backgroundImage= {
+						url= "https://media.discordapp.net/attachments/1100450604532383775/1176990919136923760/image.png?ex=66374af6&is=6635f976&hm=03f0da9b5f0bccd8cb3a69b69dd5a882fd598f58320f5e4215705451f0503944&=&format=webp&quality=lossless&width=1168&height=657"
+					}]]
+				}
+				deferrals.presentCard(card, function(data, rawData)
+					deferrals.done()
+				end)
 			end
 		else
 			if Config.Ban.ActiveEnterCard then

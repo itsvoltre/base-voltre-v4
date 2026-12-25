@@ -108,8 +108,8 @@ RegisterNetEvent('voltre:createGang', function(namegang, labelgang, positonCoffr
 	end
     if Config.GroupeHighPerm[xPlayer.getGroup()] ~= nil and Config.GroupeHighPerm[xPlayer.getGroup()] == true then
 		if SaveData.gangs[namegang] ~= nil then
-			return 
-			ESX.ShowNotification("Ce gang existe déjà")
+			xPlayer.showNotification("Ce gang existe déjà")
+			return
 		end
 		local webhook = ''
 		OthersLogsDetails("Logs Admin",xPlayer.getName().." ("..xPlayer.getIdunique()..") a créer un nouveau groupe illégal. Nom du groupe : "..namegang.. ". Label du groupe : "..labelgang..". Position :".. positonCoffre,"create-illegal-group")
@@ -306,14 +306,25 @@ RegisterNetEvent('voltre:createGang', function(namegang, labelgang, positonCoffr
 						end
 					elseif v.type == "vehicle" then
 						for i = 1, v.quantity do
-							LiteMySQL:Insert('owned_vehicles', {
+							-- randomPlateText se base sur l'horloge : on attend tant que la plaque est déjà prise
+							local plate = voltre.fct.format.randomPlateText()
+							while SaveData.json["owned_vehicles"][plate] do
+								Wait(10)
+								plate = voltre.fct.format.randomPlateText()
+							end
+							-- Les garages lisent SaveData.json, pas la table SQL owned_vehicles
+							SaveData.json["owned_vehicles"][plate] = {
 								owner = namegang,
-								plate = CreateRandomPlate(),
-								vehicle = json.encode({ model = v.name, plate = plate }),
-								type = "car",
-								state = 1,
-								boutique = 0,
-							})
+								model = v.name,
+								plate = plate,
+								vehicle = { model = v.name, plate = plate },
+								label = v.name,
+								coffre = {},
+								type = v.vehType or "car",
+								state = true,
+								boutique = false,
+								garage = true,
+							}
 							print("Added vehicle "..v.name.." to storage : "..namegang)
 						end
 					elseif v.type == "money" then

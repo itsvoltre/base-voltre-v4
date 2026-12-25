@@ -1389,7 +1389,7 @@ end)
 RegisterServerEvent('voltre:staff:setGangLevel')
 AddEventHandler('voltre:staff:setGangLevel', function(gangname, newLevel)
     local xPlayer = ESX.GetPlayerFromId(source)
-    if not xPlayer.getPermission("GESTION_BUILDER") then return end
+    if not xPlayer or not xPlayer.getPermission("GESTION_BUILDER") then return end
     if SaveData.gangs[gangname] == nil then return end
 
     newLevel = math.max(1, math.min(newLevel, Config.IllegalTablet.XP.MaxLevel))
@@ -1402,26 +1402,26 @@ AddEventHandler('voltre:staff:setGangLevel', function(gangname, newLevel)
     })
 
     TriggerClientEvent('voltre:SendGangListToClient', -1, SaveData.gangs)
-    ESX.ShowNotification(source, "Niveau du groupe "..gangname.." défini à "..newLevel)
+    xPlayer.showNotification("Niveau du groupe "..gangname.." défini à "..newLevel)
 end)
 
 RegisterServerEvent('voltre:staff:addGangXP')
 AddEventHandler('voltre:staff:addGangXP', function(gangname, amount)
     local xPlayer = ESX.GetPlayerFromId(source)
-    if not xPlayer.getPermission("GESTION_BUILDER") then return end
+    if not xPlayer or not xPlayer.getPermission("GESTION_BUILDER") then return end
     if SaveData.gangs[gangname] == nil then return end
 
     amount = tonumber(amount) or 0
     if amount <= 0 then return end
 
     AddGangXP(gangname, amount)
-    ESX.ShowNotification(source, "+"..amount.." XP ajouté au groupe "..gangname)
+    xPlayer.showNotification("+"..amount.." XP ajouté au groupe "..gangname)
 end)
 
 RegisterServerEvent('voltre:staff:resetGangMissions')
 AddEventHandler('voltre:staff:resetGangMissions', function(gangname)
     local xPlayer = ESX.GetPlayerFromId(source)
-    if not xPlayer.getPermission("GESTION_BUILDER") then return end
+    if not xPlayer or not xPlayer.getPermission("GESTION_BUILDER") then return end
     if SaveData.gangs[gangname] == nil then return end
 
     SaveData.gangs[gangname].missions = {}
@@ -1431,13 +1431,13 @@ AddEventHandler('voltre:staff:resetGangMissions', function(gangname)
     GenerateMissionsForGang(gangname)
     SaveGangMissions(gangname)
 
-    ESX.ShowNotification(source, "Missions du groupe "..gangname.." réinitialisées")
+    xPlayer.showNotification("Missions du groupe "..gangname.." réinitialisées")
 end)
 
 RegisterServerEvent('voltre:staff:setGangStat')
 AddEventHandler('voltre:staff:setGangStat', function(gangname, statKey, value)
     local xPlayer = ESX.GetPlayerFromId(source)
-    if not xPlayer.getPermission("GESTION_BUILDER") then return end
+    if not xPlayer or not xPlayer.getPermission("GESTION_BUILDER") then return end
 
     local validStats = { ["criminalité"] = true, ["confiance"] = true, ["honneur"] = true, ["morale"] = true }
     if not validStats[statKey] then return end
@@ -1447,13 +1447,13 @@ AddEventHandler('voltre:staff:setGangStat', function(gangname, statKey, value)
     local stats = getGroupeStat(gangname)
     stats[statKey] = value
 
-    ESX.ShowNotification(source, "Stat '"..statKey.."' du groupe "..gangname.." définie à "..value)
+    xPlayer.showNotification("Stat '"..statKey.."' du groupe "..gangname.." définie à "..value)
 end)
 
 RegisterServerEvent('voltre:staff:resetGangXP')
 AddEventHandler('voltre:staff:resetGangXP', function(gangname)
     local xPlayer = ESX.GetPlayerFromId(source)
-    if not xPlayer.getPermission("GESTION_BUILDER") then return end
+    if not xPlayer or not xPlayer.getPermission("GESTION_BUILDER") then return end
     if SaveData.gangs[gangname] == nil then return end
 
     SaveData.gangs[gangname].level = 1
@@ -1464,5 +1464,5 @@ AddEventHandler('voltre:staff:resetGangXP', function(gangname)
     })
 
     TriggerClientEvent('voltre:SendGangListToClient', -1, SaveData.gangs)
-    ESX.ShowNotification(source, "XP et niveau du groupe "..gangname.." réinitialisés")
+    xPlayer.showNotification("XP et niveau du groupe "..gangname.." réinitialisés")
 end)

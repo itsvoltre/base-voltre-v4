@@ -205,23 +205,51 @@ local function Activity(source, itemRecolte, type, ItemTraitement, society, type
             end
         end
     end
+end
 
-    RegisterNetEvent('framework:stopActivity', function()
-        local src = source
-        SaveData.FarmPlayers[src] = false
-        Wait(3000)
-        SaveData.FarmsJobTotalPerPlayers["vente"][src] = 0
-        SaveData.FarmsJobTotalPerPlayers["traitement"][src] = 0
-        SaveData.FarmsJobTotalPerPlayers["recolte"][src] = 0
-    end)
-    
+local FarmLoops = {} -- joueurs dont une boucle Activity tourne encore
+
+-- Le client envoie aussi position, items et entreprise : on les relit ici d'après le métier du joueur.
+RegisterNetEvent('framework:startActivity', function(_, itemRecolte, type)
+	local source = source
+	local xPlayer = ESX.GetPlayerFromId(source)
+	if not xPlayer then return end
+
+	local society = xPlayer.getJob().name
+	local farm = SaveData.json["entreprises"]["Farm"][society]
+	if not farm then return end
+
+	local type2, ItemTraitement, position = farm.type, farm.TraitementItem, nil
+	if type2 == "Restaurant" then
+		position = farm.PosTraitement
+	else
+		itemRecolte = farm.RecolteItem
+		if type == 1 then position = farm.PosRecolte
+		elseif type == 2 then position = farm.PosTraitement
+		elseif type == 3 then position = farm.PosVente end
+	end
+	if not position then return end
+
+	-- Une seule boucle par joueur, sinon les gains se cumulent
+	if FarmLoops[source] then
+		xPlayer.showNotification('Merci de ne pas aller trop vite')
+		return
+	end
+
 	if #(GetEntityCoords(GetPlayerPed(source)) - vector3(position.x, position.y, position.z)) < 100 then
 		SaveData.FarmPlayers[source] = true
-		Activity(source, itemRecolte, type, ItemTraitement, society, type2)
+		FarmLoops[source] = true
+		local ok, err = pcall(Activity, source, itemRecolte, type, ItemTraitement, society, type2)
+		FarmLoops[source] = nil
+		if not ok then print(("[^1FARM^7] %s : %s"):format(society, err)) end
 	else
 		BanPlayerBySource(source, "Tentative de triche farm (6)")
 	end
-end
+end)
+
+AddEventHandler('playerDropped', function()
+	SaveData.FarmPlayers[source] = nil
+end)
 
 RegisterNetEvent('framework:stopActivity', function()
     local src = source

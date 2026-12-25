@@ -341,7 +341,6 @@ AddEventHandler("voltre:pawnshop:collectAll", function()
 end)
 
 -- Notify player on login if they have pending sales
-RegisterNetEvent('esx:playerLoaded')
 AddEventHandler('esx:playerLoaded', function(source)
     local xPlayer = ESX.GetPlayerFromId(source)
     if not xPlayer then return end
@@ -349,8 +348,10 @@ AddEventHandler('esx:playerLoaded', function(source)
     MySQL.Async.fetchAll("SELECT SUM(amount) as total FROM pawnshop_sales WHERE identifier = @id", {
         ["@id"] = xPlayer.identifier,
     }, function(result)
-        if result and result[1] and result[1].total and result[1].total > 0 then
-            xPlayer.showNotification("Vous avez ~g~$" .. result[1].total .. "~s~ de ventes en attente au marche aux puces !")
+        -- SUM peut revenir en texte selon le pilote MySQL
+        local total = result and result[1] and tonumber(result[1].total) or 0
+        if total > 0 then
+            xPlayer.showNotification("Vous avez ~g~$" .. math.floor(total) .. "~s~ de ventes en attente au marche aux puces !")
         end
     end)
 end)

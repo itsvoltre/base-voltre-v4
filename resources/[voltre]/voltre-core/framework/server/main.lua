@@ -349,13 +349,6 @@ LoadUser = LPH_JIT_MAX(function(source, identifier, isNew)
 			ESX.Players[source] = xPlayer
 			xPlayer.set('clothes_equiped', userData.clothes_equiped)
 
-			-- Citizen.CreateThread(LPH_JIT_MAX(function()
-			-- 	while ESX.Players[source].name == nil do
-			-- 		Wait(100)  -- 10 checks/sec
-			-- 	end
-			-- 	TriggerEvent('esx:playerLoaded', source, xPlayer)
-			-- end))
-
 			--if xPlayer.getAta() < 0 then
 			--	xPlayer.setAta(xPlayer.getAta())
 			--end
@@ -398,6 +391,13 @@ LoadUser = LPH_JIT_MAX(function(source, identifier, isNew)
 			--xPlayer.triggerEvent('esx:createMissingPickups', ESX.Pickups)
 			xPlayer.triggerEvent('esx:initItems', ESX.Items)
 			xPlayer.triggerEvent('chat:addSuggestions', ESX.CommandsSuggestions)
+
+			-- Event interne au serveur (tokens, prison, statuts, logs...), après l'envoi des données au client.
+			-- Ne jamais l'ouvrir au réseau : un client pourrait l'appeler avec l'ID d'un autre joueur.
+			-- GetPlayerName est nil si le joueur est parti pendant le chargement.
+			if GetPlayerName(source) then
+				TriggerEvent('esx:playerLoaded', source, xPlayer)
+			end
 		end)
 	end)
 end)
@@ -415,6 +415,7 @@ function RegisterUser(source, identifier)
 end
 
 local GameTimer = {}
+local joinedPlayers = {} -- un seul chargement par connexion
 
 AddEventHandler('playerConnecting', function(playerName, setKickReason, deferrals)
 	local _source = source
@@ -450,6 +451,7 @@ end)
 AddEventHandler('playerDropped', function(reason)
 	local _source = source
 	local xPlayer = ESX.GetPlayerFromId(_source)
+	joinedPlayers[_source] = nil
 
 	if xPlayer then
 		--MySQL.Async.insert("INSERT INTO `vhistorycodeco` (`idu`, `name`, `type`, `date`) VALUES (@idu, @name, @type, @date)", {['@idu'] = xPlayer.getIdunique(),['@name'] = xPlayer.getName(), ["@type"] = "deco", ["date"]=os.date("%Y/%m/%d %X")})
@@ -480,6 +482,9 @@ RegisterServerEvent('esx:firstJoinProper')
 AddEventHandler('esx:firstJoinProper', function()
 	local _source = source
 	--TriggerEvent("ratelimit", source, "esx:firstJoinProper")
+	-- Le client ne l'envoie qu'une fois : un second appel rechargerait le joueur depuis la BDD
+	if joinedPlayers[_source] then return end
+	joinedPlayers[_source] = true
 
 	Citizen.CreateThread(LPH_NO_VIRTUALIZE(function()
 		local identifier = ESX.GetIdentifierFromId(_source)

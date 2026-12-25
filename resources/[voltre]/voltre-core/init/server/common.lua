@@ -117,7 +117,6 @@ local function GetDaysBetween(date1, date2)
     return diff_in_days
 end
 
-RegisterNetEvent('esx:playerLoaded')
 AddEventHandler('esx:playerLoaded', function(source, xPlayer)
     table.insert(playerLogs, {
         type = 'connect',

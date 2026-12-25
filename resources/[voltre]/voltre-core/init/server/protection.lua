@@ -36,7 +36,6 @@ function RegisterNetEvent(eventName, handler)
     end
 end
 
-RegisterServerEvent('esx:playerLoaded')
 AddEventHandler('esx:playerLoaded', function(source, xply)
     local xPlayer = xply
     local src = source

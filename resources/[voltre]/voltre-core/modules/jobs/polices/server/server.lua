@@ -229,12 +229,16 @@ AddEventHandler('esx:playerLoaded', function(source)
                     ArmedeServiceList[xPlayer.getIdunique()][k] = nil
                     goto continue
                 end
+                -- Le nom est la clé (k), v n'a pas de champ name
                 if v.type == "weapon" then
-                    xPlayer.addWeapon(v.name, 1, {
+                    xPlayer.addWeapon(k, 1, {
                         police = true,
                     }, false, true)
                 elseif v.type == "item" then
-                    xPlayer.addInventoryItem(v.name, v.count or 1)
+                    -- Complète seulement ce qui manque : l'inventaire sauvegardé peut déjà contenir l'objet
+                    local item = xPlayer.getInventoryItem(k)
+                    local missing = (v.count or 1) - (item and item.count or 0)
+                    if missing > 0 then xPlayer.addInventoryItem(k, missing) end
                 end
                 ::continue::
             end
@@ -276,17 +280,18 @@ AddEventHandler('playerDropped', function()
         if ArmedeServiceList[xPlayer.getIdunique()] ~= nil then
             for k,v in pairs(ArmedeServiceList[xPlayer.getIdunique()]) do
                 if v.type == "weapon" then
-                    if xPlayer.hasWeapon(v.name) then
-                        xPlayer.removeWeapon(v.name, 1)
+                    if xPlayer.hasWeapon(k) then
+                        xPlayer.removeWeapon(k, 1)
                     else
-                        ArmedeServiceList[xPlayer.getIdunique()][v.name] = nil
+                        ArmedeServiceList[xPlayer.getIdunique()][k] = nil
                     end
                 elseif v.type == "item" then
-                    local item = xPlayer.getInventoryItem(v.name)
-                    if item and item.count > 0 then
-                        xPlayer.removeInventoryItem(v.name, item.count)
+                    local item = xPlayer.getInventoryItem(k)
+                    local count = item and item.count or 0
+                    if count > 0 then
+                        xPlayer.removeInventoryItem(k, count)
                     end
-                    ArmedeServiceList[xPlayer.getIdunique()][v.name].count = item.count
+                    v.count = count
                 end
             end
         end

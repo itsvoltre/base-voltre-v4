@@ -595,12 +595,21 @@ RegisterNetEvent("voltre:labo:forceenter", function(id, time)
 end)
 
 
-AddEventHandler('esx:playerLoaded', function(source)
+-- Joueur déconnecté dans un labo : on l'y remet une fois l'écran d'entrée passé.
+-- Au esx:playerLoaded son ped est encore parqué loin du labo, il en serait aussitôt ressorti.
+AddEventHandler('voltre:loading:playerLoaded', function()
     local src = source
     local xPlayer = ESX.GetPlayerFromId(src)
-    if PeopleInLabo[xPlayer.getIdunique()] == nil then return end
-    
-    voltre.fct.instance.Set(src, SaveData.json["illegals"]["laboratorys"][PeopleInLabo[xPlayer.getIdunique()]].instance, "Laboratoire")
+    if not xPlayer then return end
+    local id = PeopleInLabo[xPlayer.getIdunique()]
+    if id == nil then return end
+    local labo = SaveData.json["illegals"]["laboratorys"][id]
+    if labo == nil then
+        PeopleInLabo[xPlayer.getIdunique()] = nil
+        return
+    end
+
+    voltre.fct.instance.Set(src, labo.instance, "Laboratoire")
     TriggerClientEvent("voltre:labo:enter", src, id, false)
 end)
 
@@ -1878,7 +1887,6 @@ function DeliverOrder(orderId, source)
     end]]
 end
 
-RegisterNetEvent('esx:playerLoaded')
 AddEventHandler('esx:playerLoaded', function(source)
     local xPlayer = ESX.GetPlayerFromId(source)
     if not xPlayer then return end

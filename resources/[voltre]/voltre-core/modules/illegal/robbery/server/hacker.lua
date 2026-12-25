@@ -133,7 +133,6 @@ function initBraquageWaiting(source)
     end)
 end
 
-RegisterNetEvent('esx:playerLoaded')
 AddEventHandler('esx:playerLoaded', function(source, xPlayer)
     if WaitingPlayerForFinishDemande[xPlayer.getIdunique()] ~= nil then
         WaitingPlayerForFinishDemande[xPlayer.getIdunique()] = nil

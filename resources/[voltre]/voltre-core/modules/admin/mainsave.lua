@@ -287,7 +287,6 @@ CreateThread(function()
     end
 end)
 
-RegisterNetEvent('esx:playerLoaded')
 AddEventHandler('esx:playerLoaded', function(source, xPlayer)
     SaveData.Players.Online[xPlayer.getIdunique()] = InitPlayersTable(xPlayer)
     SaveData.Admin.PlayersBlips[xPlayer.getIdunique()] = GetEntityCoords(GetPlayerPed(xPlayer.source))

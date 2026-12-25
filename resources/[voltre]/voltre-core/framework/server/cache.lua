@@ -31,7 +31,6 @@ Citizen.CreateThread(function()
     end
 end)
 
-RegisterServerEvent('esx:playerLoaded')
 AddEventHandler('esx:playerLoaded', function(source, xPlayer)
     if ESX.Cache.Jobs[xPlayer.job.name] then 
         if not ESX.Cache.Jobs[xPlayer.job.name][xPlayer.source] then 

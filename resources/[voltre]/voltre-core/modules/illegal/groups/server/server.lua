@@ -933,7 +933,6 @@ AddEventHandler('Voltre:GangInfoSetJob2', function(source)
 	voltreopti = voltreopti + 1
 end)
 
-RegisterNetEvent('esx:playerLoaded')
 AddEventHandler('esx:playerLoaded', function(source)
     local xPlayer = ESX.GetPlayerFromId(source)
 	local gangname = xPlayer.getJob2().name

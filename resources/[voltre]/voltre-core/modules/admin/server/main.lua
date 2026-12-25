@@ -263,7 +263,6 @@ CreateThread(function()
     end
 end)
 
-RegisterNetEvent('esx:playerLoaded')
 AddEventHandler('esx:playerLoaded', function(source, xPlayer)
     SaveData.Admin.PlayersBlips[xPlayer.idunique] = GetEntityCoords(GetPlayerPed(xPlayer.source))
     if xPlayer.getGroup() ~= "user" then

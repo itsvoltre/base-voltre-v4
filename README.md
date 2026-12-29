@@ -3,7 +3,7 @@
 Base de serveur FiveM (GTA V roleplay), construite sur ESX. Ancienne base
 vendue, aujourd'hui publiée en libre accès.
 
-ESX · v4.1.6 · game build 3751
+ESX · v4.1.7 · game build 3751
 
 ## Aperçu
 
@@ -49,7 +49,10 @@ le serveur ; une centaine de serveurs seraient déjà compromis. C'est ainsi que
 la V4 a fuité (code exécuté côté serveur sur une démo, injecté dans le cache
 Lua, puis sorti de la sandbox).
 
-Cette version ne contient aucune backdoor ni aucun lien vers une API.
+Les versions v4.1.0 à v4.1.6 publiées ici contenaient elles aussi une backdoor,
+dans `sessionmanager`. Elle est supprimée depuis la v4.1.7 : si vous utilisez une
+version plus ancienne, mettez à jour et suivez les
+[notes de la v4.1.7](docs/releases/v4.1.7.md).
 
 Pour vérifier si vos propres ressources sont infectées, un outil gratuit est
 disponible : https://github.com/itsvoltre/fivem-anti-backdoor
